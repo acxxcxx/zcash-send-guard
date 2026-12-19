@@ -14,6 +14,52 @@ the pool your funds are in, and what your wallet can build:
 - a `tu` address with only a post-quantum receiver needs a wallet that can write post-quantum outputs;
 - a Revision 2 address can carry an expiry height or time.
 
+## The problem
+
+```mermaid
+flowchart LR
+    A["User pastes an address<br/>u1... with Sapling + transparent receivers"] --> B["Wallet picks the Sapling receiver<br/>(ZIP 316: most preferred it supports)"]
+    B --> C{"Funds are in Ironwood,<br/>chain is past NU8"}
+    C -->|"without Send Guard"| D["ZIP 219 forbids funding Sapling<br/>from outside Sapling"]
+    D --> E["Transaction fails at build time<br/>SaplingPoolDeposit: a confusing error,<br/>after the user pressed send"]
+    C -->|"with Send Guard"| F["checkRecipient(address, context)<br/>before the user presses send"]
+    F --> G["cannot_pay_from_these_funds<br/>plus a plain message: pay from Sapling funds,<br/>or ask the recipient for a new address"]
+```
+
+The same happens to a `zs1` address paid from Ironwood or transparent funds, to a TEX address paid from shielded funds
+by a wallet without ZIP 320, to a post-quantum-only address paid by a wallet that can't write PQ outputs, and to an
+address whose expiry has passed. Each looks like any other valid address until the send fails.
+
+## How a verdict is decided
+
+```mermaid
+flowchart TD
+    S["Address + context<br/>network, height, funds, sender features"] --> D{"Decodes?<br/>checksum, lengths, receiver keys on the curve"}
+    D -->|no| INV["invalid"]
+    D -->|yes| N{"Right network?"}
+    N -->|no| WN["wrong_network"]
+    N -->|yes| U{"Unknown MUST-understand<br/>metadata? (ZIP 316)"}
+    U -->|yes| UA["unsupported_address"]
+    U -->|no| X{"Expired at this height<br/>or time?"}
+    X -->|yes| EXP["expired"]
+    X -->|no| R["Take receivers in preference order:<br/>Orchard, post-quantum, Sapling, transparent"]
+    R --> W{"Can this wallet write<br/>that kind of output?"}
+    W -->|"no, try the next receiver"| R
+    W -->|"no receiver left"| WCP["wallet_cannot_pay"]
+    W -->|yes| H{"Active at this height?<br/>(NU5, NU6.3, NU8)"}
+    H -->|no| NYP["not_yet_payable"]
+    H -->|yes| F{"Allowed from these funds?<br/>ZIP 219 Sapling rule, ZIP 320 TEX,<br/>ZIP 326/2006 Orchard to Ironwood"}
+    F -->|no| CP["cannot_pay_from_these_funds"]
+    F -->|"yes, shielded"| PAY["pay<br/>+ where it lands"]
+    F -->|"yes, transparent"| PUB["pay_public"]
+    F -->|"TEX from shielded funds"| TWO["pay_two_steps"]
+```
+
+Simplified: a bare transparent, Sapling, TEX or Sprout address goes through the same steps with its one receiver, and a
+wallet that can't read Revision 2 addresses gets `wallet_cannot_pay` before the expiry check. A Sapling receiver that
+can't be funded is not skipped for the transparent one (ZIP 316); the draft ZIP proposes allowing that only with the
+user's consent (`sender.allowPublicFallback`).
+
 These rules live in seven ZIPs (211, 219, 273, 316, 320, 326, 2006). `zcash-send-guard` puts them in one function,
 with no dependencies, no network calls and no keys.
 
