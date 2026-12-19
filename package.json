@@ -1,9 +1,32 @@
 {
   "name": "zcash-send-guard",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Can this Zcash address be paid from these funds, and where will the payment land? Recipient payability per ZIPs 316, 320, 326, 2006, 219 and 273, with no dependencies.",
-  "type": "module",
+  "keywords": [
+    "zcash",
+    "zec",
+    "address",
+    "unified-address",
+    "tex",
+    "zip-316",
+    "zip-320",
+    "zip-219",
+    "payability",
+    "wallet",
+    "mining-pool"
+  ],
+  "homepage": "https://github.com/cryppit/zcash-send-guard#readme",
+  "bugs": {
+    "url": "https://github.com/cryppit/zcash-send-guard/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cryppit/zcash-send-guard.git"
+  },
   "license": "MIT",
+  "author": "Anirudh Tumuluru",
+  "type": "module",
+  "main": "./dist/cjs/index.js",
   "exports": {
     ".": {
       "types": "./dist/cjs/index.d.ts",
@@ -12,8 +35,19 @@
     }
   },
   "bin": {
-    "zcash-send-guard": "./src/cli.ts"
+    "zcash-send-guard": "./dist/cjs/cli.js"
   },
+  "files": [
+    "dist/cjs",
+    "site/lib",
+    "src",
+    "vectors",
+    "zip",
+    "README.md",
+    "CHANGELOG.md",
+    "SECURITY.md",
+    "LICENSE"
+  ],
   "engines": {
     "node": ">=18"
   },
@@ -21,11 +55,11 @@
     "test": "node --test test/*.test.ts",
     "typecheck": "tsc -p .",
     "vectors": "node src/make-vectors.ts > vectors/payability.json",
-    "build": "tsc -p tsconfig.build.json && tsc -p tsconfig.cjs.json && node -e \"require('fs').writeFileSync('dist/cjs/package.json', '{\\\"type\\\":\\\"commonjs\\\"}\\n')\""
+    "build": "tsc -p tsconfig.build.json && tsc -p tsconfig.cjs.json && node -e \"require('fs').writeFileSync('dist/cjs/package.json', '{\\\"type\\\":\\\"commonjs\\\"}\\n')\"",
+    "prepack": "npm run build"
   },
   "devDependencies": {
     "@types/node": "22.18.0",
     "typescript": "5.9.3"
-  },
-  "main": "./dist/cjs/index.js"
+  }
 }

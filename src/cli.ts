@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// zcash-send-guard <address> [--network main|test] [--height N] [--funds transparent|sapling|ironwood] [--json]
+// zcash-send-guard <address> [--network main|test] [--height N] [--funds transparent|sapling|ironwood|coinbase] [--json]
 // Without --funds, prints the verdict for each funding pool.
 
 import { checkRecipient, whoCanPay, type Funds } from "./guard.ts";
@@ -12,7 +12,7 @@ const flag = (name: string): string | undefined => {
 };
 const address = args.find((a, i) => !a.startsWith("--") && !(i > 0 && args[i - 1]?.startsWith("--") && args[i - 1] !== "--json"));
 if (!address) {
-  console.error("usage: zcash-send-guard <address> [--network main|test] [--height N] [--funds transparent|sapling|ironwood] [--json]");
+  console.error("usage: zcash-send-guard <address> [--network main|test] [--height N] [--funds transparent|sapling|ironwood|coinbase] [--json]");
   process.exit(2);
 }
 const network = (flag("network") ?? "main") as Network;

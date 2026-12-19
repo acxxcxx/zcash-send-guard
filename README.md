@@ -7,8 +7,9 @@ the pool your funds are in, and what your wallet can build:
 
 - a Sapling `zs1` address can only be paid from Sapling funds since NU8;
 - an older `u1` address with Sapling and transparent receivers can't be paid from Ironwood funds after NU8: ZIP 219
-  forbids funding the Sapling receiver, and ZIP 316 forbids skipping it. librustzcash wallets fail at build time
-  (`SaplingPoolDeposit`) for an address that looks like any other;
+  forbids funding the Sapling receiver, and ZIP 316 forbids skipping it. librustzcash wallets currently fail at build
+  time (`SaplingPoolDeposit`) for an address that looks like any other (zcash/librustzcash issue 3788, fix proposed in
+  PR 3789);
 - a TEX address is paid directly only from transparent funds, or in two steps from shielded funds;
 - a `tu` address with only a post-quantum receiver needs a wallet that can write post-quantum outputs;
 - a Revision 2 address can carry an expiry height or time.
@@ -32,6 +33,14 @@ checkRecipient("u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7
 ```
 
 That address is the first ZIP 316 test vector in zcash-test-vectors.
+
+## Install
+
+```
+npm install zcash-send-guard
+```
+
+Node.js 18 or later, or any modern browser. No dependencies. Both `import` and `require` work.
 
 ## Verdicts
 
@@ -75,7 +84,7 @@ picks which funds to spend.
 ## For mining pools
 
 Since NU8, whether a pool can pay a miner depends on the height and on the pool where the pool's funds sit. Zebra 8
-checks only the pool's own `miner_address`; nothing checks the miners' payout addresses.
+checks the pool's own `miner_address`. The same check helps for the miners' payout addresses.
 
 ```js
 const { checkRecipient, checkPayoutBatch, minerAddressFromUsername } = require("zcash-send-guard");
@@ -84,7 +93,7 @@ const { checkRecipient, checkPayoutBatch, minerAddressFromUsername } = require("
 const address = minerAddressFromUsername(workerName);            // "<address>.<worker>" -> "<address>"
 checkRecipient(address, { network: "main", height, funds: "ironwood" });
 
-// Before z_sendmany: hold back unpayable recipients instead of letting one of them fail the whole batch.
+// Before paying out: split the batch into recipients payable from the pool's funds and recipients to hold.
 const { pay, held } = checkPayoutBatch(amounts, { network: "main", height, funds: "ironwood" });
 
 // For the block template's miner address (coinbase rules of ZIPs 213, 219, 248):
@@ -100,14 +109,15 @@ checkRecipient(minerAddress, { network: "main", height, funds: "coinbase" });
 For a unified address with Sapling and transparent receivers after NU8, it pays the transparent receiver, as Zebra 8
 does. A transparent block reward is public, matures after 100 blocks, and must be shielded before it can be spent.
 
-The package ships a CommonJS build (`dist/cjs`) for Node.js pool software such as s-nomp, and an ES module build
-(`site/lib`). Build both with `npm run build`.
+The package ships a CommonJS build (`dist/cjs`) and an ES module build (`site/lib`). Build both with `npm run build`.
 
 ## CLI
 
 ```
-node src/cli.ts <address> [--network main|test] [--height N] [--funds transparent|sapling|ironwood] [--json]
+npx zcash-send-guard <address> [--network main|test] [--height N] [--funds transparent|sapling|ironwood|coinbase] [--json]
 ```
+
+Without `--funds`, it prints the verdict for each funding pool.
 
 ## The ZIP
 
@@ -145,5 +155,9 @@ Jubjub implementation on 300 random diversifiers and 300 random point encodings.
 - Zebra uses a v6 coinbase at heights with lockbox disbursements, where a post-quantum coinbase output can't be
   written. The guard doesn't model those heights.
 - This library checks addresses. It doesn't build, sign or send transactions.
+
+## Security
+
+See [SECURITY.md](SECURITY.md). Please report problems privately first.
 
 MIT licence.

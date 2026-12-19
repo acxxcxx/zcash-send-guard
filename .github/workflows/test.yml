@@ -1,0 +1,39 @@
+name: test
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci || npm install --no-audit --no-fund
+      - run: npx tsc -p .
+      - run: npm run build
+      - name: Build output is committed and up to date
+        run: git diff --exit-code -- dist site/lib
+      - run: npm test
+  installed:
+    # The published package on every supported Node.js version, without TypeScript.
+    needs: test
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [18, 20, 22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm pack --ignore-scripts
+      - run: |
+          mkdir /tmp/app && cd /tmp/app && npm init -y >/dev/null
+          npm install "$GITHUB_WORKSPACE"/zcash-send-guard-*.tgz --no-audit --no-fund --ignore-scripts
+          node -e "const g=require('zcash-send-guard'); const v=g.checkRecipient('t1V9mnyk5Z5cTNMCkLbaDwSskgJZucTLdgW',{network:'main',height:3700000,funds:'transparent'}); if(v.verdict!=='pay_public') throw new Error(v.verdict)"
+          node --input-type=module -e "import {checkRecipient} from 'zcash-send-guard'; const v=checkRecipient('t1V9mnyk5Z5cTNMCkLbaDwSskgJZucTLdgW',{network:'main',height:3700000,funds:'sapling'}); if(!v.verdict) throw new Error('no verdict')"
+          npx zcash-send-guard t1V9mnyk5Z5cTNMCkLbaDwSskgJZucTLdgW --height 3700000 --json

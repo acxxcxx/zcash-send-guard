@@ -8,7 +8,17 @@
     "outDir": "dist/cjs",
     "rewriteRelativeImportExtensions": true,
     "declaration": true,
-    "types": []
+    "types": [
+      "node"
+    ]
   },
-  "include": ["src/index.ts", "src/guard.ts", "src/decode.ts", "src/primitives.ts", "src/curves.ts", "src/pool.ts"]
+  "include": [
+    "src/index.ts",
+    "src/guard.ts",
+    "src/decode.ts",
+    "src/primitives.ts",
+    "src/curves.ts",
+    "src/pool.ts",
+    "src/cli.ts"
+  ]
 }
