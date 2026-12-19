@@ -1,1 +1,4 @@
 zcash/zcash-test-vectors master 6a879331667069e13b206aef42d8713fc9011ecf (fetched 2026-12-19), test-vectors/json/
+
+zcash-test-vectors is licensed under either Apache-2.0 or MIT, at the user's option; these files are used under the
+MIT licence. Its MIT licence text, with its copyright notice, is in test/fixtures/LICENSE-MIT.zcash-test-vectors.
