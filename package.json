@@ -35,7 +35,7 @@
     }
   },
   "bin": {
-    "zcash-send-guard": "./dist/cjs/cli.js"
+    "zcash-send-guard": "dist/cjs/cli.js"
   },
   "files": [
     "dist/cjs",
@@ -55,8 +55,7 @@
     "test": "node --test test/*.test.ts",
     "typecheck": "tsc -p .",
     "vectors": "node src/make-vectors.ts > vectors/payability.json",
-    "build": "tsc -p tsconfig.build.json && tsc -p tsconfig.cjs.json && node -e \"require('fs').writeFileSync('dist/cjs/package.json', '{\\\"type\\\":\\\"commonjs\\\"}\\n')\"",
-    "prepack": "npm run build"
+    "build": "tsc -p tsconfig.build.json && tsc -p tsconfig.cjs.json && node -e \"require('fs').writeFileSync('dist/cjs/package.json', '{\\\"type\\\":\\\"commonjs\\\"}\\n')\""
   },
   "devDependencies": {
     "@types/node": "22.18.0",
