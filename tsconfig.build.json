@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "outDir": "site/lib",
+    "rewriteRelativeImportExtensions": true,
+    "declaration": false,
+    "types": []
+  },
+  "include": ["src/index.ts", "src/guard.ts", "src/decode.ts", "src/primitives.ts"]
+}

@@ -75,7 +75,7 @@ export function checkRecipient(address: string, ctx: SendContext): Verdict {
   const caps = { tex: true, twoStepTex: true, revision2: true, pq: true, ...ctx.sender };
   const d = decodeRecipient(address);
   if (!d.ok) {
-    return { verdict: "invalid", rule: "ZIP 316, ZIP 320, protocol §5.6", message: `This is not a valid Zcash address (${d.error}). Check that it was copied in full.` };
+    return { verdict: "invalid", rule: "ZIP 316, ZIP 320, protocol §5.6", message: `This isn't a valid Zcash address. Check that it was copied in full. (Detail: ${d.error}.)` };
   }
   if (d.network !== ctx.network) {
     const other = d.network === "main" ? "Mainnet" : "Testnet";

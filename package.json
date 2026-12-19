@@ -10,7 +10,8 @@
   "scripts": {
     "test": "node --test test/*.test.ts",
     "typecheck": "tsc -p .",
-    "vectors": "node src/make-vectors.ts > vectors/payability.json"
+    "vectors": "node src/make-vectors.ts > vectors/payability.json",
+    "build:site": "tsc -p tsconfig.build.json"
   },
   "devDependencies": {
     "@types/node": "22.18.0",
