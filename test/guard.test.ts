@@ -1,0 +1,164 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { checkRecipient, whoCanPay, ACTIVATION } from "../src/guard.ts";
+import { encodeUnified } from "../src/decode.ts";
+import { base58CheckEncode, bech32Encode, unhex } from "../src/primitives.ts";
+
+const PQ = unhex("01198acbcfdde71dd5f75de93181ae31f614872522646523a10cced7edfbb85f40");
+const ORCHARD = unhex("d4714ee761d1ae823b6972152e20957fefa3f6e3129ea4dfb0a9e98703a63dab929589d6dc51c970f935b3");
+const SAPLING = unhex("d8ef8293d26de832e7193f296ba1922d90f122c6135bc231eebd91efdb03b1a8606771cd4fd6480574d43e");
+const P2PKH = unhex("7bb83570b8fae146e03c5331a020b1e0892f631d");
+const o = { typecode: 3, data: ORCHARD };
+const s = { typecode: 2, data: SAPLING };
+const t = { typecode: 0, data: P2PKH };
+const pq = { typecode: 4, data: PQ };
+
+const NU8 = ACTIVATION.nu8.main;
+const NU63 = ACTIVATION.nu6_3.main;
+const after = { network: "main" as const, height: NU8 + 100 };
+const T1 = "t1V9mnyk5Z5cTNMCkLbaDwSskgJZucTLdgW";
+const TEX = "tex10wur2u9clts5dcpu2vc6qg93uzyj7cca2xm732";
+const ZS = bech32Encode("zs", SAPLING, "bech32");
+
+test("activation heights match ZIPs 258 and 280", () => {
+  assert.deepEqual(ACTIVATION.nu8, { main: 3_685_000, test: 4_726_000 });
+  assert.deepEqual(ACTIVATION.nu6_3, { main: 3_428_143, test: 4_134_000 });
+});
+
+test("an Orchard receiver is paid into Ironwood after NU6.3, into Orchard before", () => {
+  const ua = encodeUnified("zu", "main", [o]);
+  assert.deepEqual(pick(checkRecipient(ua, { ...after, funds: "ironwood" })), { verdict: "pay", lands: "ironwood", receiver: "orchard", public: false, memo: true });
+  assert.equal(checkRecipient(ua, { network: "main", height: NU63 - 1, funds: "sapling" }).lands, "orchard");
+  assert.equal(checkRecipient(ua, { network: "main", height: NU63, funds: "sapling" }).lands, "ironwood");
+});
+
+test("old UA with Sapling + P2PKH after NU8: from Ironwood funds it falls back to public, with a warning", () => {
+  const ua = encodeUnified("u", "main", [t, s]);
+  const v = checkRecipient(ua, { ...after, funds: "ironwood" });
+  assert.deepEqual(pick(v), { verdict: "pay_public", lands: "transparent", receiver: "p2pkh", public: true, memo: false });
+  assert.equal(v.fallback, true);
+  assert.match(v.message, /public/i);
+  assert.match(v.rule, /ZIP 219/);
+});
+
+test("old UA with Sapling + P2PKH: from Sapling funds, or before NU8, it lands in Sapling", () => {
+  const ua = encodeUnified("u", "main", [t, s]);
+  assert.equal(checkRecipient(ua, { ...after, funds: "sapling" }).lands, "sapling");
+  const before = checkRecipient(ua, { network: "main", height: NU8 - 1, funds: "ironwood" });
+  assert.equal(before.lands, "sapling");
+  assert.equal(before.fallback, false);
+});
+
+test("Sapling-only UA after NU8 from Ironwood funds can't be paid from these funds", () => {
+  const v = checkRecipient(encodeUnified("u", "main", [s]), { ...after, funds: "ironwood" });
+  assert.equal(v.verdict, "cannot_pay_from_these_funds");
+  assert.match(v.rule, /ZIP 219/);
+});
+
+test("UA with all three receivers pays Orchard/Ironwood whatever the funds", () => {
+  const ua = encodeUnified("u", "main", [t, s, o]);
+  for (const funds of ["transparent", "sapling", "ironwood"] as const) {
+    const v = checkRecipient(ua, { ...after, funds });
+    assert.equal(v.verdict, "pay");
+    assert.equal(v.lands, "ironwood");
+    assert.equal(v.fallback, false);
+  }
+});
+
+test("zs1 after NU8: payable only from Sapling funds", () => {
+  assert.equal(checkRecipient(ZS, { ...after, funds: "ironwood" }).verdict, "cannot_pay_from_these_funds");
+  assert.equal(checkRecipient(ZS, { ...after, funds: "transparent" }).verdict, "cannot_pay_from_these_funds");
+  assert.deepEqual(pick(checkRecipient(ZS, { ...after, funds: "sapling" })), { verdict: "pay", lands: "sapling", receiver: "sapling", public: false, memo: true });
+  assert.equal(checkRecipient(ZS, { network: "main", height: NU8 - 1, funds: "ironwood" }).verdict, "pay");
+});
+
+test("TEX: direct from transparent funds, two steps from shielded funds (ZIP 320)", () => {
+  assert.deepEqual(pick(checkRecipient(TEX, { ...after, funds: "transparent" })), { verdict: "pay_public", lands: "transparent", receiver: "tex", public: true, memo: false });
+  assert.equal(checkRecipient(TEX, { ...after, funds: "ironwood" }).verdict, "pay_two_steps");
+  assert.equal(checkRecipient(TEX, { ...after, funds: "sapling" }).verdict, "pay_two_steps");
+  assert.equal(checkRecipient(TEX, { ...after, funds: "ironwood", sender: { twoStepTex: false } }).verdict, "cannot_pay_from_these_funds");
+  const no = checkRecipient(TEX, { ...after, funds: "transparent", sender: { tex: false } });
+  assert.equal(no.verdict, "wallet_cannot_pay");
+  assert.doesNotMatch(no.message, /invalid/i);
+});
+
+test("post-quantum tu address (ZIP 273)", () => {
+  const only = encodeUnified("tu", "main", [pq]);
+  assert.deepEqual(pick(checkRecipient(only, { ...after, funds: "ironwood" })), { verdict: "pay_public", lands: "pq", receiver: "pq", public: true, memo: false });
+  assert.equal(checkRecipient(only, { ...after, funds: "ironwood", sender: { pq: false } }).verdict, "wallet_cannot_pay");
+  assert.equal(checkRecipient(only, { network: "main", height: NU8 - 1, funds: "ironwood" }).verdict, "not_yet_payable");
+  const both = encodeUnified("tu", "main", [o, pq]);
+  assert.equal(checkRecipient(both, { ...after, funds: "transparent" }).lands, "ironwood");
+  assert.equal(checkRecipient(both, { ...after, funds: "transparent", sender: { pq: false } }).lands, "ironwood");
+});
+
+test("a sender without ZIP 316 Revision 2 can't read zu/tu addresses", () => {
+  const v = checkRecipient(encodeUnified("zu", "main", [o]), { ...after, funds: "ironwood", sender: { revision2: false } });
+  assert.equal(v.verdict, "wallet_cannot_pay");
+});
+
+test("address expiry height and time (ZIP 316 Revision 2)", () => {
+  // zcash-test-vectors unified_address_r2: Orchard receiver with expiry height 2296784.
+  const ua = "zu1jn75qa00cea69xtz3ncl6d4lvxqzzyxq500km3jd4g3gupc5s5hf00gxf9truqgf7n32vhwy0qg3qevvcdgk2e0my9fn269hcjvzsf2umpwq8ew2d2";
+  assert.equal(checkRecipient(ua, { network: "main", height: 2_296_784, funds: "sapling" }).verdict, "pay");
+  const v = checkRecipient(ua, { network: "main", height: 2_296_785, funds: "sapling" });
+  assert.equal(v.verdict, "expired");
+  assert.match(v.message, /new address/i);
+  const timed = encodeUnified("zu", "main", [o, { typecode: 0xe1, data: le64(1_800_000_000n) }]);
+  assert.equal(checkRecipient(timed, { ...after, time: 1_799_999_999, funds: "ironwood" }).verdict, "pay");
+  assert.equal(checkRecipient(timed, { ...after, time: 1_800_000_001, funds: "ironwood" }).verdict, "expired");
+});
+
+test("wrong network, Sprout, unknown MUST-understand metadata, invalid", () => {
+  assert.equal(checkRecipient(encodeUnified("zu", "test", [o]), { ...after, funds: "ironwood" }).verdict, "wrong_network");
+  assert.equal(checkRecipient(T1, { network: "test", funds: "transparent" }).verdict, "wrong_network");
+  const sprout = base58CheckEncode(Uint8Array.from([0x16, 0x9a, ...new Uint8Array(64)]));
+  assert.equal(checkRecipient(sprout, { ...after, funds: "ironwood" }).verdict, "closed_forever");
+  const mu = encodeUnified("zu", "main", [o, { typecode: 0xe7, data: unhex("00") }]);
+  assert.equal(checkRecipient(mu, { ...after, funds: "ironwood" }).verdict, "unsupported_address");
+  assert.equal(checkRecipient("hello", { ...after, funds: "ironwood" }).verdict, "invalid");
+  assert.equal(checkRecipient(T1.slice(0, -1) + "X", { ...after, funds: "ironwood" }).verdict, "invalid");
+});
+
+test("transparent addresses land public from any funds", () => {
+  for (const funds of ["transparent", "sapling", "ironwood"] as const) {
+    assert.deepEqual(pick(checkRecipient(T1, { ...after, funds })), { verdict: "pay_public", lands: "transparent", receiver: "p2pkh", public: true, memo: false });
+  }
+});
+
+test("Ironwood funds before NU6.3 are an impossible context and throw", () => {
+  assert.throws(() => checkRecipient(T1, { network: "main", height: NU63 - 1, funds: "ironwood" }), RangeError);
+  assert.equal(checkRecipient(T1, { network: "main", height: NU63, funds: "ironwood" }).verdict, "pay_public");
+});
+
+test("with no height given, the latest rules apply", () => {
+  assert.equal(checkRecipient(ZS, { network: "main", funds: "ironwood" }).verdict, "cannot_pay_from_these_funds");
+});
+
+test("whoCanPay gives a verdict per funding pool", () => {
+  const w = whoCanPay(ZS, after);
+  assert.deepEqual(Object.fromEntries(Object.entries(w).map(([k, v]) => [k, v.verdict])), {
+    transparent: "cannot_pay_from_these_funds",
+    sapling: "pay",
+    ironwood: "cannot_pay_from_these_funds",
+  });
+});
+
+test("every verdict carries a ZIP rule and a plain message", () => {
+  for (const a of [T1, TEX, ZS, "nope", encodeUnified("u", "main", [t, s])]) {
+    for (const funds of ["transparent", "sapling", "ironwood"] as const) {
+      const v = checkRecipient(a, { ...after, funds });
+      assert.ok(v.rule.length > 0 && v.message.length > 0, `${a} ${funds}`);
+    }
+  }
+});
+
+function pick(v: ReturnType<typeof checkRecipient>): unknown {
+  return { verdict: v.verdict, lands: v.lands, receiver: v.receiver, public: v.public, memo: v.memo };
+}
+
+function le64(n: bigint): Uint8Array {
+  const b = new Uint8Array(8);
+  new DataView(b.buffer).setBigUint64(0, n, true);
+  return b;
+}

@@ -1,0 +1,19 @@
+{
+  "name": "zcash-send-guard",
+  "version": "0.1.0",
+  "description": "Can this Zcash address be paid from these funds, and where will the payment land? Recipient payability per ZIPs 316, 320, 326, 2006, 219 and 273, with no dependencies.",
+  "type": "module",
+  "license": "MIT",
+  "exports": { ".": "./src/index.ts" },
+  "bin": { "zcash-send-guard": "./src/cli.ts" },
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "test": "node --test test/*.test.ts",
+    "typecheck": "tsc -p .",
+    "vectors": "node src/make-vectors.ts > vectors/payability.json"
+  },
+  "devDependencies": {
+    "@types/node": "22.18.0",
+    "typescript": "5.9.3"
+  }
+}

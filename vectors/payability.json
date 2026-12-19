@@ -1,0 +1,1608 @@
+{
+  "description": "Recipient payability vectors (draft ZIP Recipient Payability). context.height is the height of the block the payment is mined in; sender capabilities default to true.",
+  "source": "https://github.com/cryppit/zcash-send-guard",
+  "cases": [
+    {
+      "name": "R0 UA, P2PKH + Sapling (zcash-test-vectors unified_address #0); after NU8; from transparent",
+      "address": "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "transparent"
+      },
+      "expect": {
+        "verdict": "pay_public",
+        "lands": "transparent",
+        "receiver": "p2pkh",
+        "public": true,
+        "fallback": true
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling (zcash-test-vectors unified_address #0); after NU8; from sapling",
+      "address": "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "sapling"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "sapling",
+        "receiver": "sapling",
+        "public": false,
+        "fallback": false
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling (zcash-test-vectors unified_address #0); after NU8; from ironwood",
+      "address": "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "ironwood"
+      },
+      "expect": {
+        "verdict": "pay_public",
+        "lands": "transparent",
+        "receiver": "p2pkh",
+        "public": true,
+        "fallback": true
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling (zcash-test-vectors unified_address #0); before NU8; from transparent",
+      "address": "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf",
+      "context": {
+        "network": "main",
+        "height": 3684999,
+        "funds": "transparent"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "sapling",
+        "receiver": "sapling",
+        "public": false,
+        "fallback": false
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling (zcash-test-vectors unified_address #0); before NU8; from sapling",
+      "address": "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf",
+      "context": {
+        "network": "main",
+        "height": 3684999,
+        "funds": "sapling"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "sapling",
+        "receiver": "sapling",
+        "public": false,
+        "fallback": false
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling (zcash-test-vectors unified_address #0); before NU8; from ironwood",
+      "address": "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf",
+      "context": {
+        "network": "main",
+        "height": 3684999,
+        "funds": "ironwood"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "sapling",
+        "receiver": "sapling",
+        "public": false,
+        "fallback": false
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling (zcash-test-vectors unified_address #0); before NU6.3; from transparent",
+      "address": "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf",
+      "context": {
+        "network": "main",
+        "height": 3428142,
+        "funds": "transparent"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "sapling",
+        "receiver": "sapling",
+        "public": false,
+        "fallback": false
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling (zcash-test-vectors unified_address #0); before NU6.3; from sapling",
+      "address": "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf",
+      "context": {
+        "network": "main",
+        "height": 3428142,
+        "funds": "sapling"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "sapling",
+        "receiver": "sapling",
+        "public": false,
+        "fallback": false
+      }
+    },
+    {
+      "name": "R0 UA, Sapling only; after NU8; from transparent",
+      "address": "u1eu3dyegpyue9fkk6e0ac8x3jdylk90uu8uxfvwshwd4xylgfc9h8x2wfxvrttgf5xrfr2je9w8ur8qgrc29cex2ddd6gwhfxgvtkyszf",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "transparent"
+      },
+      "expect": {
+        "verdict": "cannot_pay_from_these_funds",
+        "lands": null,
+        "receiver": "sapling",
+        "public": null,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R0 UA, Sapling only; after NU8; from sapling",
+      "address": "u1eu3dyegpyue9fkk6e0ac8x3jdylk90uu8uxfvwshwd4xylgfc9h8x2wfxvrttgf5xrfr2je9w8ur8qgrc29cex2ddd6gwhfxgvtkyszf",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "sapling"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "sapling",
+        "receiver": "sapling",
+        "public": false,
+        "fallback": false
+      }
+    },
+    {
+      "name": "R0 UA, Sapling only; after NU8; from ironwood",
+      "address": "u1eu3dyegpyue9fkk6e0ac8x3jdylk90uu8uxfvwshwd4xylgfc9h8x2wfxvrttgf5xrfr2je9w8ur8qgrc29cex2ddd6gwhfxgvtkyszf",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "ironwood"
+      },
+      "expect": {
+        "verdict": "cannot_pay_from_these_funds",
+        "lands": null,
+        "receiver": "sapling",
+        "public": null,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R0 UA, Sapling only; before NU8; from transparent",
+      "address": "u1eu3dyegpyue9fkk6e0ac8x3jdylk90uu8uxfvwshwd4xylgfc9h8x2wfxvrttgf5xrfr2je9w8ur8qgrc29cex2ddd6gwhfxgvtkyszf",
+      "context": {
+        "network": "main",
+        "height": 3684999,
+        "funds": "transparent"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "sapling",
+        "receiver": "sapling",
+        "public": false,
+        "fallback": false
+      }
+    },
+    {
+      "name": "R0 UA, Sapling only; before NU8; from sapling",
+      "address": "u1eu3dyegpyue9fkk6e0ac8x3jdylk90uu8uxfvwshwd4xylgfc9h8x2wfxvrttgf5xrfr2je9w8ur8qgrc29cex2ddd6gwhfxgvtkyszf",
+      "context": {
+        "network": "main",
+        "height": 3684999,
+        "funds": "sapling"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "sapling",
+        "receiver": "sapling",
+        "public": false,
+        "fallback": false
+      }
+    },
+    {
+      "name": "R0 UA, Sapling only; before NU8; from ironwood",
+      "address": "u1eu3dyegpyue9fkk6e0ac8x3jdylk90uu8uxfvwshwd4xylgfc9h8x2wfxvrttgf5xrfr2je9w8ur8qgrc29cex2ddd6gwhfxgvtkyszf",
+      "context": {
+        "network": "main",
+        "height": 3684999,
+        "funds": "ironwood"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "sapling",
+        "receiver": "sapling",
+        "public": false,
+        "fallback": false
+      }
+    },
+    {
+      "name": "R0 UA, Sapling only; before NU6.3; from transparent",
+      "address": "u1eu3dyegpyue9fkk6e0ac8x3jdylk90uu8uxfvwshwd4xylgfc9h8x2wfxvrttgf5xrfr2je9w8ur8qgrc29cex2ddd6gwhfxgvtkyszf",
+      "context": {
+        "network": "main",
+        "height": 3428142,
+        "funds": "transparent"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "sapling",
+        "receiver": "sapling",
+        "public": false,
+        "fallback": false
+      }
+    },
+    {
+      "name": "R0 UA, Sapling only; before NU6.3; from sapling",
+      "address": "u1eu3dyegpyue9fkk6e0ac8x3jdylk90uu8uxfvwshwd4xylgfc9h8x2wfxvrttgf5xrfr2je9w8ur8qgrc29cex2ddd6gwhfxgvtkyszf",
+      "context": {
+        "network": "main",
+        "height": 3428142,
+        "funds": "sapling"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "sapling",
+        "receiver": "sapling",
+        "public": false,
+        "fallback": false
+      }
+    },
+    {
+      "name": "R0 UA, P2SH + Sapling; after NU8; from transparent",
+      "address": "u1j8jgd2veckfxv4lx5snl65cck7afde2hv0hd6hhzdqg65kxyxl7w4jgmjzdcattpmq5p5nm74822kw8hmj8j425f4ljhxu7lxnype5nhfzc6kx3v0qlrv24x2hrtrmlvqspvwq3rqes",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "transparent"
+      },
+      "expect": {
+        "verdict": "pay_public",
+        "lands": "transparent",
+        "receiver": "p2sh",
+        "public": true,
+        "fallback": true
+      }
+    },
+    {
+      "name": "R0 UA, P2SH + Sapling; after NU8; from sapling",
+      "address": "u1j8jgd2veckfxv4lx5snl65cck7afde2hv0hd6hhzdqg65kxyxl7w4jgmjzdcattpmq5p5nm74822kw8hmj8j425f4ljhxu7lxnype5nhfzc6kx3v0qlrv24x2hrtrmlvqspvwq3rqes",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "sapling"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "sapling",
+        "receiver": "sapling",
+        "public": false,
+        "fallback": false
+      }
+    },
+    {
+      "name": "R0 UA, P2SH + Sapling; after NU8; from ironwood",
+      "address": "u1j8jgd2veckfxv4lx5snl65cck7afde2hv0hd6hhzdqg65kxyxl7w4jgmjzdcattpmq5p5nm74822kw8hmj8j425f4ljhxu7lxnype5nhfzc6kx3v0qlrv24x2hrtrmlvqspvwq3rqes",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "ironwood"
+      },
+      "expect": {
+        "verdict": "pay_public",
+        "lands": "transparent",
+        "receiver": "p2sh",
+        "public": true,
+        "fallback": true
+      }
+    },
+    {
+      "name": "R0 UA, P2SH + Sapling; before NU8; from transparent",
+      "address": "u1j8jgd2veckfxv4lx5snl65cck7afde2hv0hd6hhzdqg65kxyxl7w4jgmjzdcattpmq5p5nm74822kw8hmj8j425f4ljhxu7lxnype5nhfzc6kx3v0qlrv24x2hrtrmlvqspvwq3rqes",
+      "context": {
+        "network": "main",
+        "height": 3684999,
+        "funds": "transparent"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "sapling",
+        "receiver": "sapling",
+        "public": false,
+        "fallback": false
+      }
+    },
+    {
+      "name": "R0 UA, P2SH + Sapling; before NU8; from sapling",
+      "address": "u1j8jgd2veckfxv4lx5snl65cck7afde2hv0hd6hhzdqg65kxyxl7w4jgmjzdcattpmq5p5nm74822kw8hmj8j425f4ljhxu7lxnype5nhfzc6kx3v0qlrv24x2hrtrmlvqspvwq3rqes",
+      "context": {
+        "network": "main",
+        "height": 3684999,
+        "funds": "sapling"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "sapling",
+        "receiver": "sapling",
+        "public": false,
+        "fallback": false
+      }
+    },
+    {
+      "name": "R0 UA, P2SH + Sapling; before NU8; from ironwood",
+      "address": "u1j8jgd2veckfxv4lx5snl65cck7afde2hv0hd6hhzdqg65kxyxl7w4jgmjzdcattpmq5p5nm74822kw8hmj8j425f4ljhxu7lxnype5nhfzc6kx3v0qlrv24x2hrtrmlvqspvwq3rqes",
+      "context": {
+        "network": "main",
+        "height": 3684999,
+        "funds": "ironwood"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "sapling",
+        "receiver": "sapling",
+        "public": false,
+        "fallback": false
+      }
+    },
+    {
+      "name": "R0 UA, P2SH + Sapling; before NU6.3; from transparent",
+      "address": "u1j8jgd2veckfxv4lx5snl65cck7afde2hv0hd6hhzdqg65kxyxl7w4jgmjzdcattpmq5p5nm74822kw8hmj8j425f4ljhxu7lxnype5nhfzc6kx3v0qlrv24x2hrtrmlvqspvwq3rqes",
+      "context": {
+        "network": "main",
+        "height": 3428142,
+        "funds": "transparent"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "sapling",
+        "receiver": "sapling",
+        "public": false,
+        "fallback": false
+      }
+    },
+    {
+      "name": "R0 UA, P2SH + Sapling; before NU6.3; from sapling",
+      "address": "u1j8jgd2veckfxv4lx5snl65cck7afde2hv0hd6hhzdqg65kxyxl7w4jgmjzdcattpmq5p5nm74822kw8hmj8j425f4ljhxu7lxnype5nhfzc6kx3v0qlrv24x2hrtrmlvqspvwq3rqes",
+      "context": {
+        "network": "main",
+        "height": 3428142,
+        "funds": "sapling"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "sapling",
+        "receiver": "sapling",
+        "public": false,
+        "fallback": false
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling + Orchard; after NU8; from transparent",
+      "address": "u1m2p65qdnhexpfcmejjf6hjqd485xwfsrlf3cvc6wx5xhwrcq8myrdlqyhdpklz5d87ct0epfty0cr9d6q9fqtycx0j3vdhc2tzmkeejhtdqj3zrjqk3dd5ufpqkmueg89e6a6alvpaaxcx4fxsxqk4yj7g8dayn94d3afrsx66m3vq4rk03hc0ufmtkcm8wca7xja42f9kjau9708z7",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "transparent"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "ironwood",
+        "receiver": "orchard",
+        "public": false,
+        "fallback": false
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling + Orchard; after NU8; from sapling",
+      "address": "u1m2p65qdnhexpfcmejjf6hjqd485xwfsrlf3cvc6wx5xhwrcq8myrdlqyhdpklz5d87ct0epfty0cr9d6q9fqtycx0j3vdhc2tzmkeejhtdqj3zrjqk3dd5ufpqkmueg89e6a6alvpaaxcx4fxsxqk4yj7g8dayn94d3afrsx66m3vq4rk03hc0ufmtkcm8wca7xja42f9kjau9708z7",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "sapling"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "ironwood",
+        "receiver": "orchard",
+        "public": false,
+        "fallback": false
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling + Orchard; after NU8; from ironwood",
+      "address": "u1m2p65qdnhexpfcmejjf6hjqd485xwfsrlf3cvc6wx5xhwrcq8myrdlqyhdpklz5d87ct0epfty0cr9d6q9fqtycx0j3vdhc2tzmkeejhtdqj3zrjqk3dd5ufpqkmueg89e6a6alvpaaxcx4fxsxqk4yj7g8dayn94d3afrsx66m3vq4rk03hc0ufmtkcm8wca7xja42f9kjau9708z7",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "ironwood"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "ironwood",
+        "receiver": "orchard",
+        "public": false,
+        "fallback": false
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling + Orchard; before NU8; from transparent",
+      "address": "u1m2p65qdnhexpfcmejjf6hjqd485xwfsrlf3cvc6wx5xhwrcq8myrdlqyhdpklz5d87ct0epfty0cr9d6q9fqtycx0j3vdhc2tzmkeejhtdqj3zrjqk3dd5ufpqkmueg89e6a6alvpaaxcx4fxsxqk4yj7g8dayn94d3afrsx66m3vq4rk03hc0ufmtkcm8wca7xja42f9kjau9708z7",
+      "context": {
+        "network": "main",
+        "height": 3684999,
+        "funds": "transparent"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "ironwood",
+        "receiver": "orchard",
+        "public": false,
+        "fallback": false
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling + Orchard; before NU8; from sapling",
+      "address": "u1m2p65qdnhexpfcmejjf6hjqd485xwfsrlf3cvc6wx5xhwrcq8myrdlqyhdpklz5d87ct0epfty0cr9d6q9fqtycx0j3vdhc2tzmkeejhtdqj3zrjqk3dd5ufpqkmueg89e6a6alvpaaxcx4fxsxqk4yj7g8dayn94d3afrsx66m3vq4rk03hc0ufmtkcm8wca7xja42f9kjau9708z7",
+      "context": {
+        "network": "main",
+        "height": 3684999,
+        "funds": "sapling"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "ironwood",
+        "receiver": "orchard",
+        "public": false,
+        "fallback": false
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling + Orchard; before NU8; from ironwood",
+      "address": "u1m2p65qdnhexpfcmejjf6hjqd485xwfsrlf3cvc6wx5xhwrcq8myrdlqyhdpklz5d87ct0epfty0cr9d6q9fqtycx0j3vdhc2tzmkeejhtdqj3zrjqk3dd5ufpqkmueg89e6a6alvpaaxcx4fxsxqk4yj7g8dayn94d3afrsx66m3vq4rk03hc0ufmtkcm8wca7xja42f9kjau9708z7",
+      "context": {
+        "network": "main",
+        "height": 3684999,
+        "funds": "ironwood"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "ironwood",
+        "receiver": "orchard",
+        "public": false,
+        "fallback": false
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling + Orchard; before NU6.3; from transparent",
+      "address": "u1m2p65qdnhexpfcmejjf6hjqd485xwfsrlf3cvc6wx5xhwrcq8myrdlqyhdpklz5d87ct0epfty0cr9d6q9fqtycx0j3vdhc2tzmkeejhtdqj3zrjqk3dd5ufpqkmueg89e6a6alvpaaxcx4fxsxqk4yj7g8dayn94d3afrsx66m3vq4rk03hc0ufmtkcm8wca7xja42f9kjau9708z7",
+      "context": {
+        "network": "main",
+        "height": 3428142,
+        "funds": "transparent"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "orchard",
+        "receiver": "orchard",
+        "public": false,
+        "fallback": false
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling + Orchard; before NU6.3; from sapling",
+      "address": "u1m2p65qdnhexpfcmejjf6hjqd485xwfsrlf3cvc6wx5xhwrcq8myrdlqyhdpklz5d87ct0epfty0cr9d6q9fqtycx0j3vdhc2tzmkeejhtdqj3zrjqk3dd5ufpqkmueg89e6a6alvpaaxcx4fxsxqk4yj7g8dayn94d3afrsx66m3vq4rk03hc0ufmtkcm8wca7xja42f9kjau9708z7",
+      "context": {
+        "network": "main",
+        "height": 3428142,
+        "funds": "sapling"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "orchard",
+        "receiver": "orchard",
+        "public": false,
+        "fallback": false
+      }
+    },
+    {
+      "name": "R2 zu, Orchard only; after NU8; from transparent",
+      "address": "zu1vwlpny68nkeeltp20e6sxyhkh34uf30yctn4pk4jmucqaw9tj4j4c05czhk9hs3y8jw907az65uedwvh7u2vsyns2st8rukef5zmmx36",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "transparent"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "ironwood",
+        "receiver": "orchard",
+        "public": false,
+        "fallback": false
+      }
+    },
+    {
+      "name": "R2 zu, Orchard only; after NU8; from sapling",
+      "address": "zu1vwlpny68nkeeltp20e6sxyhkh34uf30yctn4pk4jmucqaw9tj4j4c05czhk9hs3y8jw907az65uedwvh7u2vsyns2st8rukef5zmmx36",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "sapling"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "ironwood",
+        "receiver": "orchard",
+        "public": false,
+        "fallback": false
+      }
+    },
+    {
+      "name": "R2 zu, Orchard only; after NU8; from ironwood",
+      "address": "zu1vwlpny68nkeeltp20e6sxyhkh34uf30yctn4pk4jmucqaw9tj4j4c05czhk9hs3y8jw907az65uedwvh7u2vsyns2st8rukef5zmmx36",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "ironwood"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "ironwood",
+        "receiver": "orchard",
+        "public": false,
+        "fallback": false
+      }
+    },
+    {
+      "name": "R2 zu, Orchard only; before NU8; from transparent",
+      "address": "zu1vwlpny68nkeeltp20e6sxyhkh34uf30yctn4pk4jmucqaw9tj4j4c05czhk9hs3y8jw907az65uedwvh7u2vsyns2st8rukef5zmmx36",
+      "context": {
+        "network": "main",
+        "height": 3684999,
+        "funds": "transparent"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "ironwood",
+        "receiver": "orchard",
+        "public": false,
+        "fallback": false
+      }
+    },
+    {
+      "name": "R2 zu, Orchard only; before NU8; from sapling",
+      "address": "zu1vwlpny68nkeeltp20e6sxyhkh34uf30yctn4pk4jmucqaw9tj4j4c05czhk9hs3y8jw907az65uedwvh7u2vsyns2st8rukef5zmmx36",
+      "context": {
+        "network": "main",
+        "height": 3684999,
+        "funds": "sapling"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "ironwood",
+        "receiver": "orchard",
+        "public": false,
+        "fallback": false
+      }
+    },
+    {
+      "name": "R2 zu, Orchard only; before NU8; from ironwood",
+      "address": "zu1vwlpny68nkeeltp20e6sxyhkh34uf30yctn4pk4jmucqaw9tj4j4c05czhk9hs3y8jw907az65uedwvh7u2vsyns2st8rukef5zmmx36",
+      "context": {
+        "network": "main",
+        "height": 3684999,
+        "funds": "ironwood"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "ironwood",
+        "receiver": "orchard",
+        "public": false,
+        "fallback": false
+      }
+    },
+    {
+      "name": "R2 zu, Orchard only; before NU6.3; from transparent",
+      "address": "zu1vwlpny68nkeeltp20e6sxyhkh34uf30yctn4pk4jmucqaw9tj4j4c05czhk9hs3y8jw907az65uedwvh7u2vsyns2st8rukef5zmmx36",
+      "context": {
+        "network": "main",
+        "height": 3428142,
+        "funds": "transparent"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "orchard",
+        "receiver": "orchard",
+        "public": false,
+        "fallback": false
+      }
+    },
+    {
+      "name": "R2 zu, Orchard only; before NU6.3; from sapling",
+      "address": "zu1vwlpny68nkeeltp20e6sxyhkh34uf30yctn4pk4jmucqaw9tj4j4c05czhk9hs3y8jw907az65uedwvh7u2vsyns2st8rukef5zmmx36",
+      "context": {
+        "network": "main",
+        "height": 3428142,
+        "funds": "sapling"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "orchard",
+        "receiver": "orchard",
+        "public": false,
+        "fallback": false
+      }
+    },
+    {
+      "name": "R2 zu, Orchard, expiry height 2296784 (zcash-test-vectors unified_address_r2); after NU8; from transparent",
+      "address": "zu1jn75qa00cea69xtz3ncl6d4lvxqzzyxq500km3jd4g3gupc5s5hf00gxf9truqgf7n32vhwy0qg3qevvcdgk2e0my9fn269hcjvzsf2umpwq8ew2d2",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "transparent"
+      },
+      "expect": {
+        "verdict": "expired",
+        "lands": null,
+        "receiver": null,
+        "public": null,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R2 zu, Orchard, expiry height 2296784 (zcash-test-vectors unified_address_r2); after NU8; from sapling",
+      "address": "zu1jn75qa00cea69xtz3ncl6d4lvxqzzyxq500km3jd4g3gupc5s5hf00gxf9truqgf7n32vhwy0qg3qevvcdgk2e0my9fn269hcjvzsf2umpwq8ew2d2",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "sapling"
+      },
+      "expect": {
+        "verdict": "expired",
+        "lands": null,
+        "receiver": null,
+        "public": null,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R2 zu, Orchard, expiry height 2296784 (zcash-test-vectors unified_address_r2); after NU8; from ironwood",
+      "address": "zu1jn75qa00cea69xtz3ncl6d4lvxqzzyxq500km3jd4g3gupc5s5hf00gxf9truqgf7n32vhwy0qg3qevvcdgk2e0my9fn269hcjvzsf2umpwq8ew2d2",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "ironwood"
+      },
+      "expect": {
+        "verdict": "expired",
+        "lands": null,
+        "receiver": null,
+        "public": null,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R2 zu, Orchard, expiry time 1800000000; after NU8; from transparent",
+      "address": "zu1848rp0ju5kncc274k587nz9qhdgppw2p8e0hh5sf6g58fattlas5wdv5lry058zq807dvzs3pgfyv5wuk3jcwqp3mg9aaaknxwd7fez757dwcf54pchrlxsn",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "transparent",
+        "time": 1800000001
+      },
+      "expect": {
+        "verdict": "expired",
+        "lands": null,
+        "receiver": null,
+        "public": null,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R2 zu, Orchard, expiry time 1800000000; after NU8; from sapling",
+      "address": "zu1848rp0ju5kncc274k587nz9qhdgppw2p8e0hh5sf6g58fattlas5wdv5lry058zq807dvzs3pgfyv5wuk3jcwqp3mg9aaaknxwd7fez757dwcf54pchrlxsn",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "sapling",
+        "time": 1800000001
+      },
+      "expect": {
+        "verdict": "expired",
+        "lands": null,
+        "receiver": null,
+        "public": null,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R2 zu, Orchard, expiry time 1800000000; after NU8; from ironwood",
+      "address": "zu1848rp0ju5kncc274k587nz9qhdgppw2p8e0hh5sf6g58fattlas5wdv5lry058zq807dvzs3pgfyv5wuk3jcwqp3mg9aaaknxwd7fez757dwcf54pchrlxsn",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "ironwood",
+        "time": 1800000001
+      },
+      "expect": {
+        "verdict": "expired",
+        "lands": null,
+        "receiver": null,
+        "public": null,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R2 zu, Orchard + unknown MUST-understand 0xE7; after NU8; from transparent",
+      "address": "zu1xvtv50fccl5mapu7nyhd8zhy8wjuer38dd3n48tzc6drvqs89h43pufevukp03dvt2qgmm0qm49ra4s4yur9qxcjul6s9jjr4hfzm2g4znu7y",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "transparent"
+      },
+      "expect": {
+        "verdict": "unsupported_address",
+        "lands": null,
+        "receiver": null,
+        "public": null,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R2 zu, Orchard + unknown MUST-understand 0xE7; after NU8; from sapling",
+      "address": "zu1xvtv50fccl5mapu7nyhd8zhy8wjuer38dd3n48tzc6drvqs89h43pufevukp03dvt2qgmm0qm49ra4s4yur9qxcjul6s9jjr4hfzm2g4znu7y",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "sapling"
+      },
+      "expect": {
+        "verdict": "unsupported_address",
+        "lands": null,
+        "receiver": null,
+        "public": null,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R2 zu, Orchard + unknown MUST-understand 0xE7; after NU8; from ironwood",
+      "address": "zu1xvtv50fccl5mapu7nyhd8zhy8wjuer38dd3n48tzc6drvqs89h43pufevukp03dvt2qgmm0qm49ra4s4yur9qxcjul6s9jjr4hfzm2g4znu7y",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "ironwood"
+      },
+      "expect": {
+        "verdict": "unsupported_address",
+        "lands": null,
+        "receiver": null,
+        "public": null,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R2 tu, P2PKH only; after NU8; from transparent",
+      "address": "tu1y9xmxqf57nx9puzezv72ktwuppt49az5zswpjhr3uj7695werkearnejf64xu6qa25x",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "transparent"
+      },
+      "expect": {
+        "verdict": "pay_public",
+        "lands": "transparent",
+        "receiver": "p2pkh",
+        "public": true,
+        "fallback": false
+      }
+    },
+    {
+      "name": "R2 tu, P2PKH only; after NU8; from sapling",
+      "address": "tu1y9xmxqf57nx9puzezv72ktwuppt49az5zswpjhr3uj7695werkearnejf64xu6qa25x",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "sapling"
+      },
+      "expect": {
+        "verdict": "pay_public",
+        "lands": "transparent",
+        "receiver": "p2pkh",
+        "public": true,
+        "fallback": false
+      }
+    },
+    {
+      "name": "R2 tu, P2PKH only; after NU8; from ironwood",
+      "address": "tu1y9xmxqf57nx9puzezv72ktwuppt49az5zswpjhr3uj7695werkearnejf64xu6qa25x",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "ironwood"
+      },
+      "expect": {
+        "verdict": "pay_public",
+        "lands": "transparent",
+        "receiver": "p2pkh",
+        "public": true,
+        "fallback": false
+      }
+    },
+    {
+      "name": "R2 tu, PQ only (ZIP 333 receiver #0); after NU8; from transparent",
+      "address": "tu1pdfndpydh8ld7a4jvaezadqzuwp9ggculldx35d5acr6anp2jh9yd8v9e5hqweswa7mmzv5jllz55mx5gshj42wq",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "transparent"
+      },
+      "expect": {
+        "verdict": "pay_public",
+        "lands": "pq",
+        "receiver": "pq",
+        "public": true,
+        "fallback": false
+      }
+    },
+    {
+      "name": "R2 tu, PQ only (ZIP 333 receiver #0); after NU8; from sapling",
+      "address": "tu1pdfndpydh8ld7a4jvaezadqzuwp9ggculldx35d5acr6anp2jh9yd8v9e5hqweswa7mmzv5jllz55mx5gshj42wq",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "sapling"
+      },
+      "expect": {
+        "verdict": "pay_public",
+        "lands": "pq",
+        "receiver": "pq",
+        "public": true,
+        "fallback": false
+      }
+    },
+    {
+      "name": "R2 tu, PQ only (ZIP 333 receiver #0); after NU8; from ironwood",
+      "address": "tu1pdfndpydh8ld7a4jvaezadqzuwp9ggculldx35d5acr6anp2jh9yd8v9e5hqweswa7mmzv5jllz55mx5gshj42wq",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "ironwood"
+      },
+      "expect": {
+        "verdict": "pay_public",
+        "lands": "pq",
+        "receiver": "pq",
+        "public": true,
+        "fallback": false
+      }
+    },
+    {
+      "name": "R2 tu, PQ only (ZIP 333 receiver #0); before NU8; from transparent",
+      "address": "tu1pdfndpydh8ld7a4jvaezadqzuwp9ggculldx35d5acr6anp2jh9yd8v9e5hqweswa7mmzv5jllz55mx5gshj42wq",
+      "context": {
+        "network": "main",
+        "height": 3684999,
+        "funds": "transparent"
+      },
+      "expect": {
+        "verdict": "not_yet_payable",
+        "lands": null,
+        "receiver": "pq",
+        "public": null,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R2 tu, PQ only (ZIP 333 receiver #0); before NU8; from sapling",
+      "address": "tu1pdfndpydh8ld7a4jvaezadqzuwp9ggculldx35d5acr6anp2jh9yd8v9e5hqweswa7mmzv5jllz55mx5gshj42wq",
+      "context": {
+        "network": "main",
+        "height": 3684999,
+        "funds": "sapling"
+      },
+      "expect": {
+        "verdict": "not_yet_payable",
+        "lands": null,
+        "receiver": "pq",
+        "public": null,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R2 tu, PQ only (ZIP 333 receiver #0); before NU8; from ironwood",
+      "address": "tu1pdfndpydh8ld7a4jvaezadqzuwp9ggculldx35d5acr6anp2jh9yd8v9e5hqweswa7mmzv5jllz55mx5gshj42wq",
+      "context": {
+        "network": "main",
+        "height": 3684999,
+        "funds": "ironwood"
+      },
+      "expect": {
+        "verdict": "not_yet_payable",
+        "lands": null,
+        "receiver": "pq",
+        "public": null,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R2 tu, PQ only (ZIP 333 receiver #0); before NU6.3; from transparent",
+      "address": "tu1pdfndpydh8ld7a4jvaezadqzuwp9ggculldx35d5acr6anp2jh9yd8v9e5hqweswa7mmzv5jllz55mx5gshj42wq",
+      "context": {
+        "network": "main",
+        "height": 3428142,
+        "funds": "transparent"
+      },
+      "expect": {
+        "verdict": "not_yet_payable",
+        "lands": null,
+        "receiver": "pq",
+        "public": null,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R2 tu, PQ only (ZIP 333 receiver #0); before NU6.3; from sapling",
+      "address": "tu1pdfndpydh8ld7a4jvaezadqzuwp9ggculldx35d5acr6anp2jh9yd8v9e5hqweswa7mmzv5jllz55mx5gshj42wq",
+      "context": {
+        "network": "main",
+        "height": 3428142,
+        "funds": "sapling"
+      },
+      "expect": {
+        "verdict": "not_yet_payable",
+        "lands": null,
+        "receiver": "pq",
+        "public": null,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R2 tu, Orchard + PQ; after NU8; from transparent",
+      "address": "tu1tygzf20yvmem7yztyp2j3kzg3stht2wncaadduv84z8ru9auh0gwwj4jg20y9vym4uwpr7jhmtpe2nr27h8rkg02jt6787t7qyhus5at6jesfcvwndmul6nzkc3kwny3sxulga4twn25gtfg9lp7u27gdy0lwpfc",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "transparent"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "ironwood",
+        "receiver": "orchard",
+        "public": false,
+        "fallback": false
+      }
+    },
+    {
+      "name": "R2 tu, Orchard + PQ; after NU8; from sapling",
+      "address": "tu1tygzf20yvmem7yztyp2j3kzg3stht2wncaadduv84z8ru9auh0gwwj4jg20y9vym4uwpr7jhmtpe2nr27h8rkg02jt6787t7qyhus5at6jesfcvwndmul6nzkc3kwny3sxulga4twn25gtfg9lp7u27gdy0lwpfc",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "sapling"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "ironwood",
+        "receiver": "orchard",
+        "public": false,
+        "fallback": false
+      }
+    },
+    {
+      "name": "R2 tu, Orchard + PQ; after NU8; from ironwood",
+      "address": "tu1tygzf20yvmem7yztyp2j3kzg3stht2wncaadduv84z8ru9auh0gwwj4jg20y9vym4uwpr7jhmtpe2nr27h8rkg02jt6787t7qyhus5at6jesfcvwndmul6nzkc3kwny3sxulga4twn25gtfg9lp7u27gdy0lwpfc",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "ironwood"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "ironwood",
+        "receiver": "orchard",
+        "public": false,
+        "fallback": false
+      }
+    },
+    {
+      "name": "R2 tu, Orchard + PQ; before NU8; from transparent",
+      "address": "tu1tygzf20yvmem7yztyp2j3kzg3stht2wncaadduv84z8ru9auh0gwwj4jg20y9vym4uwpr7jhmtpe2nr27h8rkg02jt6787t7qyhus5at6jesfcvwndmul6nzkc3kwny3sxulga4twn25gtfg9lp7u27gdy0lwpfc",
+      "context": {
+        "network": "main",
+        "height": 3684999,
+        "funds": "transparent"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "ironwood",
+        "receiver": "orchard",
+        "public": false,
+        "fallback": false
+      }
+    },
+    {
+      "name": "R2 tu, Orchard + PQ; before NU8; from sapling",
+      "address": "tu1tygzf20yvmem7yztyp2j3kzg3stht2wncaadduv84z8ru9auh0gwwj4jg20y9vym4uwpr7jhmtpe2nr27h8rkg02jt6787t7qyhus5at6jesfcvwndmul6nzkc3kwny3sxulga4twn25gtfg9lp7u27gdy0lwpfc",
+      "context": {
+        "network": "main",
+        "height": 3684999,
+        "funds": "sapling"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "ironwood",
+        "receiver": "orchard",
+        "public": false,
+        "fallback": false
+      }
+    },
+    {
+      "name": "R2 tu, Orchard + PQ; before NU8; from ironwood",
+      "address": "tu1tygzf20yvmem7yztyp2j3kzg3stht2wncaadduv84z8ru9auh0gwwj4jg20y9vym4uwpr7jhmtpe2nr27h8rkg02jt6787t7qyhus5at6jesfcvwndmul6nzkc3kwny3sxulga4twn25gtfg9lp7u27gdy0lwpfc",
+      "context": {
+        "network": "main",
+        "height": 3684999,
+        "funds": "ironwood"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "ironwood",
+        "receiver": "orchard",
+        "public": false,
+        "fallback": false
+      }
+    },
+    {
+      "name": "R2 tu, Orchard + PQ; before NU6.3; from transparent",
+      "address": "tu1tygzf20yvmem7yztyp2j3kzg3stht2wncaadduv84z8ru9auh0gwwj4jg20y9vym4uwpr7jhmtpe2nr27h8rkg02jt6787t7qyhus5at6jesfcvwndmul6nzkc3kwny3sxulga4twn25gtfg9lp7u27gdy0lwpfc",
+      "context": {
+        "network": "main",
+        "height": 3428142,
+        "funds": "transparent"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "orchard",
+        "receiver": "orchard",
+        "public": false,
+        "fallback": false
+      }
+    },
+    {
+      "name": "R2 tu, Orchard + PQ; before NU6.3; from sapling",
+      "address": "tu1tygzf20yvmem7yztyp2j3kzg3stht2wncaadduv84z8ru9auh0gwwj4jg20y9vym4uwpr7jhmtpe2nr27h8rkg02jt6787t7qyhus5at6jesfcvwndmul6nzkc3kwny3sxulga4twn25gtfg9lp7u27gdy0lwpfc",
+      "context": {
+        "network": "main",
+        "height": 3428142,
+        "funds": "sapling"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "orchard",
+        "receiver": "orchard",
+        "public": false,
+        "fallback": false
+      }
+    },
+    {
+      "name": "R2 zu, Orchard, Testnet; after NU8; from transparent",
+      "address": "zutest1xudymsnvqz3ad73nqckt2sdzp3t0zzsvkqmlguj9dn7keedsklqlq6et8l8eu5qyeux4276gqxz20fp7t7042w299w4l6dn6dyzak6hj",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "transparent"
+      },
+      "expect": {
+        "verdict": "wrong_network",
+        "lands": null,
+        "receiver": null,
+        "public": null,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R2 zu, Orchard, Testnet; after NU8; from sapling",
+      "address": "zutest1xudymsnvqz3ad73nqckt2sdzp3t0zzsvkqmlguj9dn7keedsklqlq6et8l8eu5qyeux4276gqxz20fp7t7042w299w4l6dn6dyzak6hj",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "sapling"
+      },
+      "expect": {
+        "verdict": "wrong_network",
+        "lands": null,
+        "receiver": null,
+        "public": null,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R2 zu, Orchard, Testnet; after NU8; from ironwood",
+      "address": "zutest1xudymsnvqz3ad73nqckt2sdzp3t0zzsvkqmlguj9dn7keedsklqlq6et8l8eu5qyeux4276gqxz20fp7t7042w299w4l6dn6dyzak6hj",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "ironwood"
+      },
+      "expect": {
+        "verdict": "wrong_network",
+        "lands": null,
+        "receiver": null,
+        "public": null,
+        "fallback": null
+      }
+    },
+    {
+      "name": "Sapling zs1; after NU8; from transparent",
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "transparent"
+      },
+      "expect": {
+        "verdict": "cannot_pay_from_these_funds",
+        "lands": null,
+        "receiver": "sapling",
+        "public": null,
+        "fallback": null
+      }
+    },
+    {
+      "name": "Sapling zs1; after NU8; from sapling",
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "sapling"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "sapling",
+        "receiver": "sapling",
+        "public": false,
+        "fallback": false
+      }
+    },
+    {
+      "name": "Sapling zs1; after NU8; from ironwood",
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "ironwood"
+      },
+      "expect": {
+        "verdict": "cannot_pay_from_these_funds",
+        "lands": null,
+        "receiver": "sapling",
+        "public": null,
+        "fallback": null
+      }
+    },
+    {
+      "name": "Sapling zs1; before NU8; from transparent",
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "context": {
+        "network": "main",
+        "height": 3684999,
+        "funds": "transparent"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "sapling",
+        "receiver": "sapling",
+        "public": false,
+        "fallback": false
+      }
+    },
+    {
+      "name": "Sapling zs1; before NU8; from sapling",
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "context": {
+        "network": "main",
+        "height": 3684999,
+        "funds": "sapling"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "sapling",
+        "receiver": "sapling",
+        "public": false,
+        "fallback": false
+      }
+    },
+    {
+      "name": "Sapling zs1; before NU8; from ironwood",
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "context": {
+        "network": "main",
+        "height": 3684999,
+        "funds": "ironwood"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "sapling",
+        "receiver": "sapling",
+        "public": false,
+        "fallback": false
+      }
+    },
+    {
+      "name": "Sapling zs1; before NU6.3; from transparent",
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "context": {
+        "network": "main",
+        "height": 3428142,
+        "funds": "transparent"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "sapling",
+        "receiver": "sapling",
+        "public": false,
+        "fallback": false
+      }
+    },
+    {
+      "name": "Sapling zs1; before NU6.3; from sapling",
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "context": {
+        "network": "main",
+        "height": 3428142,
+        "funds": "sapling"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "sapling",
+        "receiver": "sapling",
+        "public": false,
+        "fallback": false
+      }
+    },
+    {
+      "name": "TEX (zcash-test-vectors zip_0320 #0); after NU8; from transparent",
+      "address": "tex10wur2u9clts5dcpu2vc6qg93uzyj7cca2xm732",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "transparent"
+      },
+      "expect": {
+        "verdict": "pay_public",
+        "lands": "transparent",
+        "receiver": "tex",
+        "public": true,
+        "fallback": false
+      }
+    },
+    {
+      "name": "TEX (zcash-test-vectors zip_0320 #0); after NU8; from sapling",
+      "address": "tex10wur2u9clts5dcpu2vc6qg93uzyj7cca2xm732",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "sapling"
+      },
+      "expect": {
+        "verdict": "pay_two_steps",
+        "lands": "transparent",
+        "receiver": "tex",
+        "public": true,
+        "fallback": false
+      }
+    },
+    {
+      "name": "TEX (zcash-test-vectors zip_0320 #0); after NU8; from ironwood",
+      "address": "tex10wur2u9clts5dcpu2vc6qg93uzyj7cca2xm732",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "ironwood"
+      },
+      "expect": {
+        "verdict": "pay_two_steps",
+        "lands": "transparent",
+        "receiver": "tex",
+        "public": true,
+        "fallback": false
+      }
+    },
+    {
+      "name": "P2PKH t1 (zcash-test-vectors zip_0320 #0); after NU8; from transparent",
+      "address": "t1V9mnyk5Z5cTNMCkLbaDwSskgJZucTLdgW",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "transparent"
+      },
+      "expect": {
+        "verdict": "pay_public",
+        "lands": "transparent",
+        "receiver": "p2pkh",
+        "public": true,
+        "fallback": false
+      }
+    },
+    {
+      "name": "P2PKH t1 (zcash-test-vectors zip_0320 #0); after NU8; from sapling",
+      "address": "t1V9mnyk5Z5cTNMCkLbaDwSskgJZucTLdgW",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "sapling"
+      },
+      "expect": {
+        "verdict": "pay_public",
+        "lands": "transparent",
+        "receiver": "p2pkh",
+        "public": true,
+        "fallback": false
+      }
+    },
+    {
+      "name": "P2PKH t1 (zcash-test-vectors zip_0320 #0); after NU8; from ironwood",
+      "address": "t1V9mnyk5Z5cTNMCkLbaDwSskgJZucTLdgW",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "ironwood"
+      },
+      "expect": {
+        "verdict": "pay_public",
+        "lands": "transparent",
+        "receiver": "p2pkh",
+        "public": true,
+        "fallback": false
+      }
+    },
+    {
+      "name": "Sprout zc; after NU8; from transparent",
+      "address": "zc8E5gYid86n4bo2Usdq1cpr7PpfoJGzttwBHEEgGhGkLUg7SPPVFNB2AkRFXZ7usfphup5426dt1buMmY3fkYeRrQGLa8y",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "transparent"
+      },
+      "expect": {
+        "verdict": "closed_forever",
+        "lands": null,
+        "receiver": null,
+        "public": null,
+        "fallback": null
+      }
+    },
+    {
+      "name": "Sprout zc; after NU8; from sapling",
+      "address": "zc8E5gYid86n4bo2Usdq1cpr7PpfoJGzttwBHEEgGhGkLUg7SPPVFNB2AkRFXZ7usfphup5426dt1buMmY3fkYeRrQGLa8y",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "sapling"
+      },
+      "expect": {
+        "verdict": "closed_forever",
+        "lands": null,
+        "receiver": null,
+        "public": null,
+        "fallback": null
+      }
+    },
+    {
+      "name": "Sprout zc; after NU8; from ironwood",
+      "address": "zc8E5gYid86n4bo2Usdq1cpr7PpfoJGzttwBHEEgGhGkLUg7SPPVFNB2AkRFXZ7usfphup5426dt1buMmY3fkYeRrQGLa8y",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "ironwood"
+      },
+      "expect": {
+        "verdict": "closed_forever",
+        "lands": null,
+        "receiver": null,
+        "public": null,
+        "fallback": null
+      }
+    },
+    {
+      "name": "TEX with a Bech32 checksum; after NU8; from transparent",
+      "address": "tex10wur2u9clts5dcpu2vc6qg93uzyj7ccal6tj5g",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "transparent"
+      },
+      "expect": {
+        "verdict": "invalid",
+        "lands": null,
+        "receiver": null,
+        "public": null,
+        "fallback": null
+      }
+    },
+    {
+      "name": "TEX with a Bech32 checksum; after NU8; from sapling",
+      "address": "tex10wur2u9clts5dcpu2vc6qg93uzyj7ccal6tj5g",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "sapling"
+      },
+      "expect": {
+        "verdict": "invalid",
+        "lands": null,
+        "receiver": null,
+        "public": null,
+        "fallback": null
+      }
+    },
+    {
+      "name": "TEX with a Bech32 checksum; after NU8; from ironwood",
+      "address": "tex10wur2u9clts5dcpu2vc6qg93uzyj7ccal6tj5g",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "ironwood"
+      },
+      "expect": {
+        "verdict": "invalid",
+        "lands": null,
+        "receiver": null,
+        "public": null,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R2 tu, PQ + Sapling (forbidden combination); after NU8; from transparent",
+      "address": "tu1afp2wnrfphehwsya7spftjyl9q5kme5wdhmvcxe43hyx58748hm2mzs5jv3vzrfm6j7affr7k4k3f0dryshtrd6emp86dakcc8uxy4qlnr7tsqnz0kpta7zg8p2fljppw98xh576kyu24qh6fqw4q0fheunamy0f",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "transparent"
+      },
+      "expect": {
+        "verdict": "invalid",
+        "lands": null,
+        "receiver": null,
+        "public": null,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R2 tu, PQ + Sapling (forbidden combination); after NU8; from sapling",
+      "address": "tu1afp2wnrfphehwsya7spftjyl9q5kme5wdhmvcxe43hyx58748hm2mzs5jv3vzrfm6j7affr7k4k3f0dryshtrd6emp86dakcc8uxy4qlnr7tsqnz0kpta7zg8p2fljppw98xh576kyu24qh6fqw4q0fheunamy0f",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "sapling"
+      },
+      "expect": {
+        "verdict": "invalid",
+        "lands": null,
+        "receiver": null,
+        "public": null,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R2 tu, PQ + Sapling (forbidden combination); after NU8; from ironwood",
+      "address": "tu1afp2wnrfphehwsya7spftjyl9q5kme5wdhmvcxe43hyx58748hm2mzs5jv3vzrfm6j7affr7k4k3f0dryshtrd6emp86dakcc8uxy4qlnr7tsqnz0kpta7zg8p2fljppw98xh576kyu24qh6fqw4q0fheunamy0f",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "ironwood"
+      },
+      "expect": {
+        "verdict": "invalid",
+        "lands": null,
+        "receiver": null,
+        "public": null,
+        "fallback": null
+      }
+    },
+    {
+      "name": "TEX, sender without ZIP 320; after NU8; from ironwood",
+      "address": "tex10wur2u9clts5dcpu2vc6qg93uzyj7cca2xm732",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "ironwood",
+        "sender": {
+          "tex": false
+        }
+      },
+      "expect": {
+        "verdict": "wallet_cannot_pay",
+        "lands": null,
+        "receiver": "tex",
+        "public": null,
+        "fallback": null
+      }
+    },
+    {
+      "name": "TEX, sender without two-step TEX; after NU8; from ironwood",
+      "address": "tex10wur2u9clts5dcpu2vc6qg93uzyj7cca2xm732",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "ironwood",
+        "sender": {
+          "twoStepTex": false
+        }
+      },
+      "expect": {
+        "verdict": "cannot_pay_from_these_funds",
+        "lands": null,
+        "receiver": "tex",
+        "public": null,
+        "fallback": null
+      }
+    },
+    {
+      "name": "PQ only, sender without ZIP 273; after NU8; from ironwood",
+      "address": "tu1pdfndpydh8ld7a4jvaezadqzuwp9ggculldx35d5acr6anp2jh9yd8v9e5hqweswa7mmzv5jllz55mx5gshj42wq",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "ironwood",
+        "sender": {
+          "pq": false
+        }
+      },
+      "expect": {
+        "verdict": "wallet_cannot_pay",
+        "lands": null,
+        "receiver": "pq",
+        "public": null,
+        "fallback": null
+      }
+    },
+    {
+      "name": "Orchard + PQ, sender without ZIP 273; after NU8; from ironwood",
+      "address": "tu1tygzf20yvmem7yztyp2j3kzg3stht2wncaadduv84z8ru9auh0gwwj4jg20y9vym4uwpr7jhmtpe2nr27h8rkg02jt6787t7qyhus5at6jesfcvwndmul6nzkc3kwny3sxulga4twn25gtfg9lp7u27gdy0lwpfc",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "ironwood",
+        "sender": {
+          "pq": false
+        }
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "ironwood",
+        "receiver": "orchard",
+        "public": false,
+        "fallback": false
+      }
+    },
+    {
+      "name": "zu, sender without ZIP 316 Revision 2; after NU8; from ironwood",
+      "address": "zu1vwlpny68nkeeltp20e6sxyhkh34uf30yctn4pk4jmucqaw9tj4j4c05czhk9hs3y8jw907az65uedwvh7u2vsyns2st8rukef5zmmx36",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "ironwood",
+        "sender": {
+          "revision2": false
+        }
+      },
+      "expect": {
+        "verdict": "wallet_cannot_pay",
+        "lands": null,
+        "receiver": null,
+        "public": null,
+        "fallback": null
+      }
+    }
+  ]
+}
