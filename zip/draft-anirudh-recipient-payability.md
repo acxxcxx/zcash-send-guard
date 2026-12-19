@@ -2,10 +2,9 @@
     Title: Recipient Payability
     Owners: Anirudh Tumuluru <171076114+Anirudh-712@users.noreply.github.com>
     Status: Draft
-    Category: Wallet
+    Category: Standards / Wallet
     Created: 2026-12-19
     License: MIT
-    Discussions-To: (to be added)
 
 
 # Terminology
@@ -16,81 +15,93 @@ interpreted as described in BCP 14 [^BCP14] when, and only when, they appear in 
 The terms "Mainnet" and "Testnet" are to be interpreted as described in § 3.12 ‘Mainnet and
 Testnet’. [^protocol-networks]
 
-The terms "Receiver", "Sender", "Producer", "Consumer", "Revision 0" and "Revision 2" are to be
-interpreted as described in ZIP 316. [^zip-0316] The terms "*Orchard pool*" and "*Ironwood pool*"
-are to be interpreted as described in ZIP 229. [^zip-0229] "TEX Address" is as defined in ZIP 320.
-[^zip-0320] "PQ receiver" is the Unified Address receiver with typecode `0x04` defined in ZIP 273.
-[^zip-0273]
+The terms "Receiver", "Sender", "Producer", "Consumer", "Metadata Item", "Revision 0" and
+"Revision 2" are to be interpreted as described in ZIP 316. [^zip-0316] The terms "*Orchard pool*"
+and "*Ironwood pool*" are to be interpreted as described in ZIP 229. [^zip-0229] "TEX Address" is
+as defined in ZIP 320. [^zip-0320] "PQ receiver" is the Unified Address Receiver with typecode
+`0x04` defined in ZIP 273, [^zip-0273] whose typecode is provisional until that ZIP reaches
+Proposed status.
 
 **Recipient string**: a string that a user gives a Sender as the destination of a payment.
 
-**Funding pool**: the pool from which a payment is funded: transparent, Sapling, or Ironwood. A
-payment in the sense of this ZIP is funded from exactly one funding pool.
+**Funding pool**: the pool that funds a payment: transparent, Sapling, or Ironwood. A payment in
+the sense of this ZIP is funded from exactly one funding pool.
 
-**Payment height**: the height of the block in which the Sender expects the payment transaction
-to be mined.
+**Payment height**: the height $h$ of the block in which the Sender expects the payment
+transaction to be mined. The chain height when the Sender builds the transaction is $h - 1$.
 
-**Lands public**: a payment *lands public* when its output reveals the amount and the recipient's
-output script on chain. Outputs to transparent receivers, TEX Addresses and PQ receivers land
-public.
+**Lands public**: a payment *lands public* when the amount and the recipient's output are visible
+on chain. This is the case for outputs to transparent Receivers and TEX Addresses, and for PQ
+outputs, which are transparent-protocol outputs. [^zip-0273-privacy]
 
 
 # Abstract
 
 Since NU6.3 and NU8, whether a valid Zcash address can be paid depends on more than the address.
-It also depends on the payment height, on the pool the Sender's funds are in, and on what the
-Sender can construct. The rules are spread across ZIPs 316, 320, 326, 2006, 219 and 273, and two of
-them conflict for Unified Addresses that carry a Sapling receiver.
+It also depends on the payment height, on the pool that funds the payment, and on what the Sender
+can build. The rules are spread across ZIPs 211, 219, 273, 316, 320 and 326. Together they leave
+one case with no payable Receiver that no ZIP addresses: a Unified Address whose most preferred
+Receiver can't be funded from the Sender's funds.
 
 This ZIP specifies one procedure. It takes a recipient string, a network, a payment height, a
-funding pool and a description of the Sender's capabilities, and returns one verdict from a fixed
-set, the Receiver chosen, the pool the payment lands in, and whether it lands public. It resolves the
-ZIP 316 / ZIP 219 conflict, and it requires that a Sender which can't pay a valid address never
-reports that address as invalid.
+funding pool and the Sender's capabilities, and returns one verdict from a fixed set, together with
+the Receiver chosen, the pool the payment lands in, and whether it lands public. It proposes an
+amendment to ZIP 316 for the unaddressed case, and it requires that a Sender never reports a valid
+address as invalid because it can't pay it.
 
 
 # Motivation
 
-Users meet four kinds of failure at the moment they paste an address:
+Users meet these failures at the moment they paste an address:
 
 1. **A valid address reported as invalid.** Wallets that can't pay TEX addresses tell the user
    "invalid address", and the user throws away a correct exchange deposit address. [^zips-1567]
-   The same will happen with `tu` addresses carrying a PQ receiver, with Revision 2 addresses in
+   The same can happen with `tu` addresses that carry a PQ receiver, with Revision 2 addresses in
    wallets that only read Revision 0, and with Sapling addresses after NU8.
-2. **A payment that silently lands public.** After NU8, a Sender holding only Ironwood funds can't
-   fund a Sapling output (ZIP 219). [^zip-0219] Given a Revision 0 Unified Address with Sapling
-   and transparent receivers, many such Senders will pay the transparent receiver. The address
-   looks like any other `u1` address, and nothing tells the user the payment will be public.
-3. **An address that is valid but unpayable from these funds.** A Sapling address after NU8 can be
-   paid only from Sapling funds. A TEX Address can be paid directly only from transparent funds
-   (ZIP 320). [^zip-0320]
-4. **An address that has expired.** ZIP 316 Revision 2 lets a Producer set an expiry height or
-   time. [^zip-0316-expiry]
+2. **A valid address that fails at build time.** After NU8, a Sender can't fund a Sapling output
+   from transparent or Ironwood funds (ZIP 219). [^zip-0219-wallets] ZIP 316 still requires the
+   Sender to use the most preferred Receiver it supports. [^zip-0316-priority] For a Revision 0
+   Unified Address with Sapling and transparent Receivers, paid from Ironwood funds, the two rules
+   together leave no Receiver the Sender may pay. In librustzcash, input selection chooses the
+   Sapling Receiver whenever the transaction version has a Sapling bundle, [^librustzcash-select]
+   and the transaction builder then refuses with `SaplingPoolDeposit`. [^librustzcash-builder] The
+   user sees an error for an address that looks like any other `u1` address and that also carries a
+   transparent Receiver. Exchange withdrawal addresses saved before NU8 are of this kind.
+3. **An address that is valid but can't be paid from these funds.** A Sapling address after NU8
+   can be paid only from Sapling funds, and a Sprout address only from Sprout funds. [^zip-0211] A
+   TEX Address is paid directly only from transparent funds, or from shielded funds in two
+   transactions. [^zip-0320-senders]
+4. **An address that has expired**, or that expires before a transaction sent now would expire.
+   [^zip-0316-expiry]
 
-Each rule is stated where it was introduced, from the point of view of the change that introduced
-it. No document gives a Sender the whole decision. In one case the rules disagree:
+No document gives a Sender the whole decision. A shared set of verdicts also lets exchanges, swap
+services, explorers and wallets in any language give the same answer in the same terms, and
+machine-readable test vectors let each of them check that they do.
 
-* ZIP 316: "The Sender of a payment to a Unified Address MUST use the Receiver of the most
-  preferred Receiver Type that it supports from the set." [^zip-0316-priority]
-* ZIP 219: "Wallets MUST NOT create transactions that contain one or more Sapling outputs together
-  with one or more inputs from outside the *Sapling pool*". [^zip-0219-wallets]
 
-A Sender that supports Sapling, holds only Ironwood funds and is given a Unified Address with
-Sapling and P2PKH receivers can't satisfy both rules literally. This ZIP says which rule gives way,
-and what the user must be told.
+# Privacy Implications
 
-A shared set of verdicts also lets exchanges, swap services, explorers and wallets in any language
-give the same answer in the same terms. Machine-readable test vectors let each of them check that
-they do.
+The procedure runs locally and needs no network access or keys, so applying it reveals nothing. Its
+privacy effect is on what users are told: they learn before paying whether a payment will land
+public. The optional fallback in [Amendment to ZIP 316] makes a public payment possible only with
+the user's explicit consent, which is the principle ZIP 315 sets for any information a wallet
+reveals. [^zip-0315-consent]
 
 
 # Requirements
 
 * For any recipient string and context, the procedure returns exactly one verdict.
 * A valid address is never reported as invalid because the Sender can't pay it.
-* A Sender never makes a payment that lands public, where the user could expect a shielded payment,
-  without first telling the user.
+* No payment lands public, where the user could expect a shielded payment, without the user's
+  explicit consent.
 * The procedure needs no network access and no keys.
+
+
+# Non-requirements
+
+* Choosing which notes to spend, fees, and transaction construction.
+* Orchard-pool funds as a funding pool. See [Open issues].
+* Payment heights before NU5 activation.
 
 
 # Specification
@@ -99,20 +110,22 @@ they do.
 
 * the recipient string;
 * the network, Mainnet or Testnet;
-* the payment height $h$. A Sender that can't determine $h$ MUST use a height at or above the
-  most recent activation height in this ZIP;
+* the payment height $h$, at or above the NU5 activation height. A Sender MUST know $h$ to apply
+  the Address Expiry Height rule;
 * the current time $t$, if the Sender knows it;
-* the funding pool: transparent, Sapling, or Ironwood. Ironwood is not a valid funding pool when $h$
-  is below the NU6.3 activation height;
-* the Sender's capabilities. Each is either true or false:
-  * `tex`: it can pay TEX Addresses as specified in ZIP 320;
-  * `twoStepTex`: it can pay a TEX Address from shielded funds using the two-transaction procedure
-    of ZIP 320;
+* the Sender's transaction expiry delta $\Delta$: the number of blocks it adds to $h$ to set
+  `nExpiryHeight`; [^zip-0203]
+* the funding pool: transparent, Sapling, or Ironwood. Ironwood is not a valid funding pool when
+  $h$ is below the NU6.3 activation height;
+* the Sender's capabilities, each true or false:
+  * `shielded`: it can create Sapling and Orchard-protocol outputs;
+  * `tex`: it implements ZIP 320, including the two-transaction procedure for shielded funds;
   * `revision2`: it can decode Revision 2 Unified Addresses;
   * `pq`: it can create PQ outputs as specified in ZIP 273.
 
-Activation heights are those of NU6.3 (ZIP 258) [^zip-0258] and NU8 (ZIP 280). [^zip-0280] An
-upgrade is *active* when $h$ is at or above its activation height on the given network.
+Activation heights are those of NU5 (ZIP 252), [^zip-0252] NU6.3 (ZIP 258) [^zip-0258] and NU8
+(ZIP 280). [^zip-0280] An upgrade is *active* when $h$ is at or above its activation height on the
+given network.
 
 ## Verdicts
 
@@ -123,14 +136,11 @@ upgrade is *active* when $h$ is at or above its activation height on the given n
 | `pay_two_steps` | Payable from shielded funds only in two transactions (ZIP 320); lands public. |
 | `cannot_pay_from_these_funds` | The address is valid and current, but can't be paid from this funding pool. |
 | `wallet_cannot_pay` | The address is valid, but the Sender lacks a capability needed to pay it. |
-| `not_yet_payable` | The address is valid, but its only usable Receiver can't be paid at height $h$. |
-| `expired` | The address carries an expiry that has passed. |
-| `wrong_network` | The address is valid for a different network. |
-| `closed_forever` | The address is a Sprout address. |
+| `not_yet_payable` | The address is valid, but its Receiver can't be paid at height $h$. |
+| `expired` | The address's expiry has passed, or would pass before the transaction expires. |
+| `wrong_network` | The address is valid for a different network, including Regtest. |
 | `unsupported_address` | The address carries a MUST-understand Metadata Item the Sender doesn't recognise. |
 | `invalid` | The string doesn't decode as a Zcash address. |
-
-Except for `invalid`, every verdict applies to a string that decodes correctly.
 
 With `pay`, `pay_public` and `pay_two_steps`, the procedure also returns the Receiver chosen and the
 pool the payment lands in: Ironwood, Orchard, Sapling, transparent, or PQ.
@@ -138,120 +148,127 @@ pool the payment lands in: Ironwood, Orchard, Sapling, transparent, or PQ.
 ## Procedure
 
 1. Decode the recipient string as specified in the protocol specification, ZIP 316, ZIP 320 and
-   ZIP 273. If decoding fails, return `invalid`.
+   ZIP 273. This includes validating every Sapling and Orchard Receiver's encoding: for Sapling, a
+   valid diversifier and a $\mathsf{pk_d}$ in the prime-order subgroup other than the identity
+   (§ 5.6.3.1); for Orchard, a $\mathsf{pk_d}$ that decodes and is not the identity (§ 5.6.4.2).
+   [^protocol-addresses] ZIP 316 requires Consumers to reject a Unified Address with any Item that
+   fails these checks. [^zip-0316-consumers] If decoding fails, return `invalid`.
 2. If the address is for a different network, return `wrong_network`.
-3. **Sprout address**: return `closed_forever`. [^zip-0211]
+3. **Sprout address**: return `cannot_pay_from_these_funds`. Since Canopy, only Sprout funds can
+   pay it, [^zip-0211] and Sprout is not a funding pool here.
 4. **P2PKH or P2SH address**: return `pay_public`, landing transparent.
-5. **TEX Address**:
-   * if not `tex`, return `wallet_cannot_pay`;
-   * if the funding pool is transparent, return `pay_public`;
-   * otherwise, if `twoStepTex`, return `pay_two_steps`, else `cannot_pay_from_these_funds`.
-6. **Sapling address**: if NU8 is active and the funding pool is not Sapling, return
-   `cannot_pay_from_these_funds`. Otherwise return `pay`, landing in Sapling.
+5. **TEX Address**: if not `tex`, return `wallet_cannot_pay`. If the funding pool is transparent,
+   return `pay_public`; otherwise return `pay_two_steps`.
+6. **Sapling address**: if not `shielded`, return `wallet_cannot_pay`. If NU8 is active and the
+   funding pool is not Sapling, return `cannot_pay_from_these_funds`. Otherwise return `pay`,
+   landing in Sapling.
 7. **Unified Address**:
    1. If it carries a MUST-understand Metadata Item the Sender doesn't recognise, return
       `unsupported_address`. [^zip-0316-mu]
    2. If it is Revision 2 and not `revision2`, return `wallet_cannot_pay`.
-   3. If it carries an Address Expiry Height $E_h$ and $h > E_h$, or an Address Expiry Time $E_t$
-      and $t > E_t$, return `expired`. [^zip-0316-expiry]
-   4. Consider the Receivers in the priority order of ZIP 316, as extended by ZIP 273: Orchard,
-      PQ, Sapling, then transparent. Choose the first Receiver that is *payable in this context*:
-      * **Orchard**: always payable. The payment lands in the *Ironwood pool* if NU6.3 is active
-        (ZIP 326), [^zip-0326] otherwise in the *Orchard pool*.
-      * **PQ**: payable if NU8 is active and `pq`. It lands public.
-      * **Sapling**: payable if NU8 is not active, or if the funding pool is Sapling.
-      * **P2PKH or P2SH**: always payable. It lands public.
-   5. If a Receiver was chosen, return `pay` if the payment is shielded, else `pay_public`. If a
-      Receiver earlier in the priority order was skipped, mark the result as a *fallback*.
-   6. Otherwise, return the verdict for the first Receiver that was skipped:
-      * PQ skipped because NU8 isn't active: `not_yet_payable`;
-      * PQ skipped because not `pq`: `wallet_cannot_pay`;
-      * Sapling skipped: `cannot_pay_from_these_funds`.
+   3. If it carries an Address Expiry Height $E_h$, return `expired` if $h - 1 > E_h$ (the chain
+      height is above $E_h$), or if $h + \Delta > E_h$ (the transaction's `nExpiryHeight` would be
+      above $E_h$, so it MUST NOT be sent). If it carries an Address Expiry Time $E_t$ and
+      $t > E_t$, return `expired`. [^zip-0316-expiry]
+   4. Consider the Receivers in ZIP 316's priority order, with the PQ receiver after Orchard as
+      ZIP 273 specifies: [^zip-0273-receiver] Orchard, PQ, Sapling, then transparent. A Unified
+      Address with a PQ receiver has no Sapling or transparent Receiver, so the PQ receiver's place
+      relative to them never matters. Choose the first Receiver the Sender supports, as follows:
+      * **Orchard**: supported if `shielded`. The payment lands in the *Ironwood pool* if NU6.3 is
+        active (ZIP 326), [^zip-0326] otherwise in the *Orchard pool*. Return `pay`.
+      * **PQ**: if the receiver's (format 0, scheme) pair is not defined at height $h$ (only scheme
+        1, Bonsai, is defined, from NU8), return `not_yet_payable`: the transaction would be
+        invalid. [^zip-0273-schemes] If not `pq`, return `wallet_cannot_pay`. Otherwise return
+        `pay_public`, landing as a PQ output.
+      * **Sapling**: supported if `shielded`. If NU8 is not active, or the funding pool is Sapling,
+        return `pay`, landing in Sapling. Otherwise return `cannot_pay_from_these_funds`, unless
+        the Sender applies [Amendment to ZIP 316].
+      * **P2PKH or P2SH**: return `pay_public`, landing transparent. If an Orchard or Sapling
+        Receiver was skipped because the Sender is not `shielded`, the result is a *fallback*, as
+        ZIP 316 already allows.
+   5. If no Receiver is supported, return `wallet_cannot_pay`.
 
-      If the address holds no Receiver the Sender can pay at all, return `wallet_cannot_pay`.
+## Amendment to ZIP 316
 
-## Resolving ZIP 316 and ZIP 219
+This ZIP proposes adding the following to the Sender requirements of ZIP 316, after the sentence
+"The Sender of a payment to a Unified Address MUST use the Receiver of the most preferred Receiver
+Type that it supports from the set.":
 
-For the purpose of the ZIP 316 rule that a Sender "MUST use the Receiver of the most preferred
-Receiver Type that it supports", a Sender supports a Receiver Type for a given payment only if it
-can fund an output to that Receiver from the chosen funding pool without breaking any other
-requirement. After NU8 activation, a Sapling Receiver is therefore supported only when the payment
-is funded from the *Sapling pool*.
+> After NU8 activation, if the payment is not funded from the *Sapling pool*, a Sender MUST NOT
+> create an output to a Sapling Receiver (ZIP 219). If the most preferred Receiver it supports is
+> a Sapling Receiver, the Sender MUST NOT pay it from other funds. It MAY instead pay a transparent
+> Receiver of the same Unified Address, but only if it first tells the user that the payment will
+> be public and the user explicitly consents to that payment. Otherwise it MUST report that the
+> address can't be paid from these funds, and SHOULD suggest paying from Sapling funds or asking
+> the recipient for a new Unified Address.
 
-A Sender that would pay a transparent Receiver of a Unified Address after skipping a Sapling or PQ
-Receiver (a fallback that lands public) MUST tell the user, before the payment is made, that the
-payment will be public, and SHOULD offer to fund it from a pool that can pay the skipped Receiver,
-where the user holds such funds. It MUST NOT make the payment without the user's confirmation.
+Without the amendment, the verdict in this case is `cannot_pay_from_these_funds`.
 
 ## User interface
 
 * A Sender MUST NOT describe an address as invalid unless the verdict is `invalid`.
 * For `wallet_cannot_pay`, the Sender SHOULD say that the address is valid and that this wallet
   can't pay it yet.
-* For `cannot_pay_from_these_funds`, the Sender SHOULD say which funds can pay it, or ask the user
-  to request a Unified Address from the recipient.
-* For `expired`, the Sender SHOULD suggest that the user ask the recipient for a new address, as
-  ZIP 316 already recommends.
+* For `cannot_pay_from_these_funds`, the Sender SHOULD say which funds can pay the address, or
+  suggest asking the recipient for a Unified Address.
+* For `expired`, the Sender SHOULD suggest asking the recipient for a new address, as ZIP 316
+  already recommends.
 * For `pay_public` and `pay_two_steps`, the Sender SHOULD say before the payment that the amount
-  and recipient will be visible on chain.
-* A Sender MUST NOT replace a TEX Address with its P2PKH form, or a Unified Address with one of its
-  Receivers encoded separately, in anything it shows the user. [^zips-1567]
+  and the recipient's output will be visible on chain.
+* The guidance for TEX Addresses proposed in zips#1567 and zips#1568 is a special case of these
+  rules. [^zips-1567] [^zips-1568]
 * Verdict names, address prefixes (`u`, `zu`, `tu`, `zs`, `t1`, `t3`, `tex`) and the words "TEX"
   and "Ironwood" SHOULD NOT be translated, so support staff can read screenshots in any language.
 
 ## Test vectors
 
-Test vectors are in `payability.json` in the reference implementation. Each case gives a recipient
-string, the context and the expected verdict, landing pool, Receiver and fallback flag. Addresses
-are taken from zcash-test-vectors where one exists, or built from its Receiver bytes.
+Test vectors are in `vectors/payability.json` in the reference implementation. Each case gives a
+recipient string, the context and the expected verdict, landing pool, Receiver and fallback flag.
+Addresses are taken from zcash-test-vectors where one exists, or built from their Receiver bytes.
 
 
 # Rationale
 
 **Why the funding pool is an input.** Since NU6.3 and NU8, the pool that funds a payment decides
-whether some Receivers can be paid at all. Without the funding pool, no answer about a Sapling
-Receiver after NU8 can be right for every Sender.
+whether some Receivers can be paid at all. Without it, no answer about a Sapling Receiver after NU8
+is right for every Sender.
 
-**Why fallback to transparent is allowed, not forbidden.** Forbidding it would make every Revision 0
-Unified Address with Sapling and transparent receivers unpayable from Ironwood funds, and many of
-these addresses are still in use, for example as exchange withdrawal destinations saved before
-NU8. Allowing it without a warning would break user expectations. Requiring the warning keeps the
-payment possible and the user informed.
+**Why the default is `cannot_pay_from_these_funds`, not a fallback.** ZIP 316 forbids skipping a
+supported Receiver, and Revision 2 exists in part because Senders falling back to transparent
+Receivers was a privacy risk. [^zip-0316-rev2] The amendment makes the fallback possible only with
+the user's consent, so the payment can still be made without a hidden loss of privacy.
 
-**Why the PQ Receiver comes before Sapling in the order.** ZIP 273 places it after Orchard, and a
-Unified Address carrying a PQ receiver can't also carry Sapling or transparent receivers, so its
-position relative to them never affects a decision. It is listed after Orchard for completeness.
+**Why a PQ receiver in a Revision 0 address is accepted.** ZIP 273 forbids Producers from putting
+it there, but places no rule on Consumers, [^zip-0273-receiver] and librustzcash accepts it when
+decoding. [^librustzcash-pq-r0] This ZIP follows the Consumer behaviour.
 
-**Why `expired` comes before Receiver selection.** An expired address can't be paid whatever its
+**Why expiry comes before Receiver selection.** An expired address can't be paid whatever its
 Receivers, and the user's remedy (ask for a new address) is the same in every case.
 
-
-# Privacy Implications
-
-The procedure runs locally and needs no network access, so applying it reveals nothing. Its main
-privacy effect is the fallback warning: users learn before paying that a payment will be public,
-instead of after.
-
-
-# Open questions
-
-* **Orchard-pool funds as a funding pool.** ZIP 2006 lets Orchard-pool notes leave the pool
-  "including across the turnstile into the *Ironwood pool*", and forbids transfers within the
-  *Orchard pool* to other addresses. Can a single transaction spend Orchard-pool notes and pay a
-  third party's Receiver in the *Ironwood pool*, or must the funds first be migrated (ZIP 318)?
-  This draft leaves the *Orchard pool* out of the funding pools until that is settled.
-* **PQ receivers in Revision 0 and `zu` addresses.** ZIP 273 says Producers must use the `tu`
-  prefix and that the receiver is a transparent Item, so it is excluded from `zu` addresses. This
-  draft rejects a PQ receiver in a Revision 0 `u` address as invalid. Should a Consumer instead
-  ignore it as an unknown typecode, as a Revision 0 Consumer would?
-* **Payment requests.** ZIP 321 payment requests with several recipients may mix verdicts. Should
-  a request be payable only when every recipient is payable from the same funding pool?
+**Interaction with closing pools to note creation.** The draft in zips#1582 would close the
+*Sapling pool* to note creation at a future height. [^zips-1582] From that height, step 6 and the
+Sapling case of step 7 would return `cannot_pay_from_these_funds` for every funding pool. This ZIP
+would add that height to its inputs if that proposal is adopted.
 
 
 # Reference implementation
 
-`zcash-send-guard`: TypeScript, no runtime dependencies, MIT. It decodes per ZIPs 316 (Revisions 0
-and 2), 320 and 273, and is tested against the zcash-test-vectors for those ZIPs.
+`zcash-send-guard`: TypeScript with no runtime dependencies, MIT licensed. It decodes as specified
+in ZIPs 316 (Revisions 0 and 2), 320 and 273, validates Sapling and Orchard Receiver keys, and is
+tested against the zcash-test-vectors for those ZIPs.
+
+
+# Open issues
+
+* **Orchard-pool funds as a funding pool.** ZIP 2006 lets Orchard-pool notes leave the pool
+  "including across the turnstile into the *Ironwood pool*", and forbids transfers to other
+  addresses within the *Orchard pool*. [^zip-2006] Can a single transaction spend Orchard-pool notes
+  and pay a third party's Receiver in the *Ironwood pool*, or must the funds first be migrated
+  (ZIP 318)?
+* **Payment requests.** ZIP 321 payment requests with several recipients may mix verdicts. Should a
+  request be payable only when every recipient is payable from the same funding pool?
+* **Where the amendment belongs.** It could be made directly to ZIP 316, which ZIP 280 lists as
+  updated for NU8, [^zip-0280] rather than proposed here.
 
 
 # References
@@ -260,30 +277,60 @@ and 2), 320 and 273, and is tested against the zcash-test-vectors for those ZIPs
 
 [^protocol-networks]: [Zcash Protocol Specification, Version 2026.8.0 [NU6.3]. Section 3.12: Mainnet and Testnet](protocol/protocol.pdf#networks)
 
+[^protocol-addresses]: [Zcash Protocol Specification, Version 2026.8.0 [NU6.3]. Section 5.6.3.1: Sapling Payment Addresses, and Section 5.6.4.2: Orchard Raw Payment Addresses](protocol/protocol.pdf#saplingpaymentaddrencoding)
+
+[^zip-0203]: [ZIP 203: Transaction Expiry](zip-0203.rst)
+
 [^zip-0211]: [ZIP 211: Disabling Addition of New Value to the Sprout Chain Value Pool](zip-0211.rst)
 
-[^zip-0219]: [ZIP 219: Disabling Addition of New Value to the Sapling Chain Value Pool](zip-0219.md)
-
-[^zip-0219-wallets]: [ZIP 219: Requirements for wallets and node software](zip-0219.md#requirements-for-wallets-and-node-software)
+[^zip-0219-wallets]: [ZIP 219: Disabling Addition of New Value to the Sapling Chain Value Pool — Requirements for wallets and node software](zip-0219.md#requirementsforwalletsandnodesoftware)
 
 [^zip-0229]: [ZIP 229: Version 6 Transaction Format](zip-0229.md)
+
+[^zip-0252]: [ZIP 252: Deployment of the NU5 Network Upgrade](zip-0252.rst)
 
 [^zip-0258]: [ZIP 258: Deployment of the NU6.3 Network Upgrade](zip-0258.md)
 
 [^zip-0273]: [ZIP 273: Post-Quantum Transparent Protocol](zip-0273.md)
 
+[^zip-0273-privacy]: [ZIP 273: Post-Quantum Transparent Protocol — Privacy Implications](zip-0273.md#privacyimplications)
+
+[^zip-0273-receiver]: [ZIP 273: Post-Quantum Transparent Protocol — Unified Address receiver](zip-0273.md#unifiedaddressreceiver)
+
+[^zip-0273-schemes]: [ZIP 273: Post-Quantum Transparent Protocol — "One format and one scheme are defined: format 0 with scheme 1, Bonsai."](zip-0273.md)
+
 [^zip-0280]: [ZIP 280: Deployment of the NU8 Network Upgrade](zip-0280.md)
+
+[^zip-0315-consent]: [ZIP 315: Best Practices for Wallet Implementations — User consent](zip-0315.rst#user-consent)
 
 [^zip-0316]: [ZIP 316: Unified Addresses and Unified Viewing Keys](zip-0316.rst)
 
-[^zip-0316-priority]: [ZIP 316: Encoding of Unified Addresses](zip-0316.rst#encoding-of-unified-addresses)
+[^zip-0316-priority]: [ZIP 316: Unified Addresses and Unified Viewing Keys — Encoding of Unified Addresses](zip-0316.rst#encoding-of-unified-addresses)
 
-[^zip-0316-mu]: [ZIP 316: MUST-understand Typecodes](zip-0316.rst#must-understand-typecodes)
+[^zip-0316-consumers]: [ZIP 316: Unified Addresses and Unified Viewing Keys — Requirements for both Unified Addresses and Unified Viewing Keys](zip-0316.rst#requirements-for-both-unified-addresses-and-unified-viewing-keys)
 
-[^zip-0316-expiry]: [ZIP 316: Address Expiration Metadata](zip-0316.rst#address-expiration-metadata)
+[^zip-0316-mu]: [ZIP 316: Unified Addresses and Unified Viewing Keys — MUST-understand Typecodes](zip-0316.rst#must-understand-typecodes)
+
+[^zip-0316-expiry]: [ZIP 316: Unified Addresses and Unified Viewing Keys — Address Expiration Metadata](zip-0316.rst#address-expiration-metadata)
+
+[^zip-0316-rev2]: [ZIP 316: Unified Addresses and Unified Viewing Keys — Revision 2 rationale on transparent fallback](zip-0316.rst#revisions)
 
 [^zip-0320]: [ZIP 320: Defining an Address Type to which funds can only be sent from Transparent Addresses](zip-0320.rst)
 
-[^zip-0326]: [ZIP 326: NU6.3 Consequences for Wallets — Restrictions on sending](zip-0326.md#restrictions-on-sending)
+[^zip-0320-senders]: [ZIP 320 — Design considerations for Senders](zip-0320.rst#design-considerations-for-senders)
+
+[^zip-0326]: [ZIP 326: NU6.3 Consequences for Wallets — Restrictions on sending](zip-0326.md#restrictionsonsending)
+
+[^zip-2006]: [ZIP 2006: Restricting Transfers into the Orchard Pool](zip-2006.md)
 
 [^zips-1567]: [zcash/zips issue 1567: Guidance for wallets that meet a TEX address they can't pay](https://github.com/zcash/zips/issues/1567)
+
+[^zips-1568]: [zcash/zips pull request 1568: Add design considerations for user interfaces (ZIP 320)](https://github.com/zcash/zips/pull/1568)
+
+[^zips-1582]: [zcash/zips pull request 1582: Draft ZIP: Closing the Sapling and Orchard Pools to Note Creation](https://github.com/zcash/zips/pull/1582)
+
+[^librustzcash-select]: [librustzcash, zcash_client_backend/src/data_api/wallet/input_selection.rs, at commit f6d0b0d](https://github.com/zcash/librustzcash/blob/f6d0b0d/zcash_client_backend/src/data_api/wallet/input_selection.rs)
+
+[^librustzcash-builder]: [librustzcash, zcash_primitives/src/transaction/builder.rs, `Error::SaplingPoolDeposit`, at commit f6d0b0d](https://github.com/zcash/librustzcash/blob/f6d0b0d/zcash_primitives/src/transaction/builder.rs)
+
+[^librustzcash-pq-r0]: [librustzcash, components/zcash_address/src/kind/unified.rs, `is_permitted_data_typecode`, at commit f6d0b0d](https://github.com/zcash/librustzcash/blob/f6d0b0d/components/zcash_address/src/kind/unified.rs)

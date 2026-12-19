@@ -3,6 +3,7 @@
 // post-quantum receiver (typecode 0x04, provisional) and the Revision 2 expiry metadata (0xE0, 0xE1).
 
 import { base58CheckDecode, bech32Decode, bech32Encode, f4jumble, f4jumbleInv } from "./primitives.ts";
+import { orchardReceiverValid, saplingReceiverValid } from "./curves.ts";
 
 export type Network = "main" | "test";
 export type UnifiedPrefix = "u" | "zu" | "tu";
@@ -21,7 +22,7 @@ export interface Receivers {
 }
 
 export type Decoded =
-  | { ok: false; error: string; network?: Network }
+  | { ok: false; error: string; network?: Network; regtest?: true }
   | { ok: true; kind: "p2pkh" | "p2sh" | "tex"; network: Network; hash: Uint8Array }
   | { ok: true; kind: "sapling" | "sprout"; network: Network }
   | {
@@ -76,7 +77,7 @@ export function decodeRecipient(input: string): Decoded {
   if (looksBech32 || !b58) {
     const d = bech32Decode(s);
     if ("error" in d) return { ok: false, error: looksBech32 ? d.error : "not a Zcash address, or a bad checksum" };
-    if (d.hrp.endsWith("regtest")) return { ok: false, error: "regtest addresses are not supported" };
+    if (d.hrp.endsWith("regtest")) return { ok: false, regtest: true, error: "a Regtest address" };
     const unified = UNIFIED_HRP[d.hrp];
     if (unified) return decodeUnified(d.hrp, d.bytes, d.variant, unified.prefix, unified.network);
     if (d.hrp === "tex" || d.hrp === "textest") {
@@ -89,6 +90,7 @@ export function decodeRecipient(input: string): Decoded {
       const network: Network = d.hrp === "zs" ? "main" : "test";
       if (d.variant !== "bech32") return { ok: false, network, error: "a Sapling address uses Bech32" };
       if (d.bytes.length !== 43) return { ok: false, network, error: "a Sapling address holds 43 bytes" };
+      if (!saplingReceiverValid(d.bytes)) return { ok: false, network, error: "the Sapling key or diversifier is not valid" };
       return { ok: true, kind: "sapling", network };
     }
     return { ok: false, error: `not a Zcash address (prefix ${d.hrp})` };
@@ -156,12 +158,15 @@ function decodeUnified(hrp: string, bytes: Uint8Array, variant: "bech32" | "bech
   if (revision === 0) {
     if (!has(TC.SAPLING) && !has(TC.ORCHARD)) return fail("a Revision 0 unified address needs a shielded receiver");
     if (items.some((i) => isMustUnderstand(i.typecode))) return fail("a Revision 0 unified address cannot carry MUST-understand metadata");
-    if (has(TC.PQ)) return fail("a post-quantum receiver needs the tu prefix (ZIP 273)");
   }
   if (prefix === "zu" && (has(TC.P2PKH) || has(TC.P2SH) || has(TC.PQ))) return fail("a zu address cannot hold transparent receivers");
   if (has(TC.PQ) && (has(TC.P2PKH) || has(TC.P2SH) || has(TC.SAPLING))) {
     return fail("a post-quantum receiver can only be combined with Orchard (ZIP 273)");
   }
+
+  // Every receiver must meet the validation rules of its encoding (ZIP 316; protocol spec § 5.6.3.1, § 5.6.4.2).
+  if (has(TC.SAPLING) && !saplingReceiverValid(get(TC.SAPLING) as Uint8Array)) return fail("the Sapling receiver's key or diversifier is not valid");
+  if (has(TC.ORCHARD) && !orchardReceiverValid(get(TC.ORCHARD) as Uint8Array)) return fail("the Orchard receiver's key is not valid");
 
   const receivers: Receivers = {};
   const p2pkh = get(TC.P2PKH);

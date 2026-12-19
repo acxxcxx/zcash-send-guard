@@ -96,6 +96,13 @@ test("ZIP 273: a PQ receiver of the wrong length, or in a zu address, is rejecte
   assert.equal(decodeRecipient(encodeUnified("zu", "main", [{ typecode: 3, data: ORCHARD }, { typecode: 4, data: PQ }])).ok, false);
 });
 
+test("a PQ receiver in a Revision 0 u address is accepted when consuming, as librustzcash does", () => {
+  const d = decodeRecipient(encodeUnified("u", "main", [{ typecode: 3, data: ORCHARD }, { typecode: 4, data: PQ }]));
+  assert.ok(d.ok && d.kind === "unified" && d.receivers.pq);
+  // ...but a Revision 0 address still needs a shielded receiver
+  assert.equal(decodeRecipient(encodeUnified("u", "main", [{ typecode: 4, data: PQ }])).ok, false);
+});
+
 test("ZIP 316 structure rules", () => {
   // zu with a transparent receiver
   assert.equal(decodeRecipient(encodeUnified("zu", "main", [{ typecode: 0, data: P2PKH }, { typecode: 3, data: ORCHARD }])).ok, false);

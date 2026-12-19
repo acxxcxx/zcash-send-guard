@@ -2,6 +2,7 @@
 // Sprout (Base58Check), and Unified Addresses (ZIP 316 Revision 0 `u`, Revision 2 `zu`/`tu`) including the ZIP 273
 // post-quantum receiver (typecode 0x04, provisional) and the Revision 2 expiry metadata (0xE0, 0xE1).
 import { base58CheckDecode, bech32Decode, bech32Encode, f4jumble, f4jumbleInv } from "./primitives.js";
+import { orchardReceiverValid, saplingReceiverValid } from "./curves.js";
 const TC = { P2PKH: 0x00, P2SH: 0x01, SAPLING: 0x02, ORCHARD: 0x03, PQ: 0x04, EXPIRY_HEIGHT: 0xe0, EXPIRY_TIME: 0xe1 };
 const ITEM_LEN = { 0x00: 20, 0x01: 20, 0x02: 43, 0x03: 43, 0x04: 33, 0xe0: 4, 0xe1: 8 };
 const MAX_FIELD = 0x2000000;
@@ -37,7 +38,7 @@ export function decodeRecipient(input) {
         if ("error" in d)
             return { ok: false, error: looksBech32 ? d.error : "not a Zcash address, or a bad checksum" };
         if (d.hrp.endsWith("regtest"))
-            return { ok: false, error: "regtest addresses are not supported" };
+            return { ok: false, regtest: true, error: "a Regtest address" };
         const unified = UNIFIED_HRP[d.hrp];
         if (unified)
             return decodeUnified(d.hrp, d.bytes, d.variant, unified.prefix, unified.network);
@@ -55,6 +56,8 @@ export function decodeRecipient(input) {
                 return { ok: false, network, error: "a Sapling address uses Bech32" };
             if (d.bytes.length !== 43)
                 return { ok: false, network, error: "a Sapling address holds 43 bytes" };
+            if (!saplingReceiverValid(d.bytes))
+                return { ok: false, network, error: "the Sapling key or diversifier is not valid" };
             return { ok: true, kind: "sapling", network };
         }
         return { ok: false, error: `not a Zcash address (prefix ${d.hrp})` };
@@ -134,14 +137,17 @@ function decodeUnified(hrp, bytes, variant, prefix, network) {
             return fail("a Revision 0 unified address needs a shielded receiver");
         if (items.some((i) => isMustUnderstand(i.typecode)))
             return fail("a Revision 0 unified address cannot carry MUST-understand metadata");
-        if (has(TC.PQ))
-            return fail("a post-quantum receiver needs the tu prefix (ZIP 273)");
     }
     if (prefix === "zu" && (has(TC.P2PKH) || has(TC.P2SH) || has(TC.PQ)))
         return fail("a zu address cannot hold transparent receivers");
     if (has(TC.PQ) && (has(TC.P2PKH) || has(TC.P2SH) || has(TC.SAPLING))) {
         return fail("a post-quantum receiver can only be combined with Orchard (ZIP 273)");
     }
+    // Every receiver must meet the validation rules of its encoding (ZIP 316; protocol spec § 5.6.3.1, § 5.6.4.2).
+    if (has(TC.SAPLING) && !saplingReceiverValid(get(TC.SAPLING)))
+        return fail("the Sapling receiver's key or diversifier is not valid");
+    if (has(TC.ORCHARD) && !orchardReceiverValid(get(TC.ORCHARD)))
+        return fail("the Orchard receiver's key is not valid");
     const receivers = {};
     const p2pkh = get(TC.P2PKH);
     const p2sh = get(TC.P2SH);

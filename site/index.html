@@ -72,7 +72,7 @@
     <summary>My wallet can't…</summary>
     <div class="caps">
       <span><input type="checkbox" id="c-tex"> <label for="c-tex">pay TEX addresses (ZIP 320)</label></span>
-      <span><input type="checkbox" id="c-two"> <label for="c-two">pay TEX from shielded funds in two steps</label></span>
+      <span><input type="checkbox" id="c-sh"> <label for="c-sh">send shielded payments (transparent only, like many exchanges)</label></span>
       <span><input type="checkbox" id="c-r2"> <label for="c-r2">read new <code>zu</code>/<code>tu</code> addresses (ZIP 316 Revision 2)</label></span>
       <span><input type="checkbox" id="c-pq"> <label for="c-pq">pay post-quantum addresses (ZIP 273)</label></span>
     </div>
@@ -80,7 +80,7 @@
 
   <div id="out" aria-live="polite"></div>
 
-  <p class="note">The rules come from ZIPs 316, 320, 326, 2006, 219 and 273, gathered in a draft ZIP, "Recipient Payability". Without a block height, the latest rules apply and expiry heights aren't checked. Open source, MIT: <a href="https://github.com/cryppit/zcash-send-guard">cryppit/zcash-send-guard</a>. Read-only: it never sees keys or balances.</p>
+  <p class="note">The rules come from ZIPs 211, 219, 273, 316, 320, 326 and 2006, gathered in a draft ZIP, "Recipient Payability". Without a block height, the latest rules apply and expiry heights aren't checked. Open source, MIT: <a href="https://github.com/cryppit/zcash-send-guard">cryppit/zcash-send-guard</a>. Read-only: it never sees keys or balances.</p>
 </main>
 <script type="module">
   import { checkRecipient, encodeUnified } from "./lib/index.js";
@@ -88,11 +88,11 @@
 
   const $ = (id) => document.getElementById(id);
   const FUNDS = { transparent: "From transparent funds", sapling: "From Sapling funds", ironwood: "From shielded (Ironwood) funds" };
-  const TONE = { pay: "v-ok", pay_public: "v-warn", pay_two_steps: "v-warn", expired: "v-bad", invalid: "v-bad", wrong_network: "v-bad", closed_forever: "v-bad" };
+  const TONE = { pay: "v-ok", pay_public: "v-warn", pay_two_steps: "v-warn", expired: "v-bad", invalid: "v-bad", wrong_network: "v-bad" };
   const WORDS = {
     pay: "Can pay: lands shielded", pay_public: "Can pay: lands public", pay_two_steps: "Can pay in two steps: lands public",
     cannot_pay_from_these_funds: "Can't pay from these funds", wallet_cannot_pay: "This wallet can't pay it", not_yet_payable: "Not payable yet",
-    expired: "Expired", wrong_network: "Wrong network", closed_forever: "Closed forever", unsupported_address: "Unsupported address", invalid: "Invalid address",
+    expired: "Expired", wrong_network: "Wrong network", unsupported_address: "Unsupported address", invalid: "Invalid address",
   };
 
   const samples = {
@@ -115,7 +115,7 @@
     const ctx = {
       network: $("net").value,
       time: Math.floor(Date.now() / 1000),
-      sender: { tex: !$("c-tex").checked, twoStepTex: !$("c-two").checked, revision2: !$("c-r2").checked, pq: !$("c-pq").checked },
+      sender: { shielded: !$("c-sh").checked, tex: !$("c-tex").checked, revision2: !$("c-r2").checked, pq: !$("c-pq").checked },
     };
     if (h !== "") ctx.height = Number(h);
     const results = {};
@@ -123,7 +123,7 @@
       try { results[f] = checkRecipient(address, { ...ctx, funds: f }); } catch { /* Ironwood funds don't exist before NU6.3 */ }
     }
     const first = Object.values(results)[0];
-    const same = ["invalid", "wrong_network", "closed_forever", "unsupported_address", "expired"].includes(first.verdict);
+    const same = ["invalid", "wrong_network", "unsupported_address", "expired"].includes(first.verdict);
     const entries = same ? [["Any funds", first]] : Object.entries(results).map(([f, v]) => [FUNDS[f], v]);
     out.innerHTML = entries.map(([title, v]) => `
       <section class="card">
@@ -141,7 +141,7 @@
       </section>`).join("");
   }
 
-  for (const id of ["addr", "net", "height", "c-tex", "c-two", "c-r2", "c-pq"]) $(id).addEventListener("input", run);
+  for (const id of ["addr", "net", "height", "c-sh", "c-tex", "c-r2", "c-pq"]) $(id).addEventListener("input", run);
 </script>
 </body>
 </html>

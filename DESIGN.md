@@ -45,14 +45,17 @@ a height and a description of the sender.
   including the old-UA fallback.
 - Network calls. The guard is a pure function, so it can run offline and inside other people's code.
 
-## The conflict the ZIP settles
+## The gap the ZIP addresses
 
 ZIP 316: a sender MUST use the most preferred receiver type it supports. ZIP 219 (NU8): wallets MUST NOT create
-Sapling outputs together with non-Sapling inputs. Take a Revision 0 UA with Sapling and P2PKH receivers, paid from
-Ironwood funds after NU8. The sender "supports" Sapling, but it can't fund that output, so the only payable
-receiver is the transparent one. The draft states that a receiver the sender cannot fund from the chosen funds is
-not "supported" for that payment, and that the sender MUST warn the user that the payment will land public before
-falling back.
+Sapling outputs together with non-Sapling inputs. For a Revision 0 UA with Sapling and P2PKH receivers, paid from
+Ironwood funds after NU8, the two rules together leave no receiver the sender may pay. librustzcash picks the Sapling
+receiver and its builder then fails with `SaplingPoolDeposit`. By default the guard says `cannot_pay_from_these_funds`.
+The draft proposes a ZIP 316 amendment that allows paying the transparent receiver only with the user's explicit
+consent (`allowPublicFallback`).
+
+(The first version of this note called it a conflict and defaulted to a public fallback. An independent review on
+19 Dec showed that both rules can be met by not paying, and that librustzcash fails rather than falling back.)
 
 ## Verdicts
 
@@ -65,7 +68,6 @@ falling back.
 | `wallet_cannot_pay` | The address is fine, but this sender lacks a needed capability (TEX, Revision 2, PQ outputs) |
 | `expired` | The UA carries an expiry height or time that has passed (ZIP 316 Revision 2) |
 | `wrong_network` | Valid on another network |
-| `closed_forever` | Sprout: no new value since Canopy |
 | `unsupported_address` | Carries a MUST-understand metadata item this implementation doesn't know |
 | `invalid` | Doesn't decode |
 
@@ -80,7 +82,7 @@ checkRecipient(address: string, ctx: {
   height?: number;          // the height of the block the transaction will be mined in; default: latest rules
   time?: number;            // unix seconds, for expiry-time metadata
   funds: "transparent" | "sapling" | "ironwood";
-  sender?: { tex?: boolean; revision2?: boolean; pq?: boolean; twoStepTex?: boolean }; // default: all true
+  sender?: { shielded?: boolean; tex?: boolean; revision2?: boolean; pq?: boolean; allowPublicFallback?: boolean };
 })
 ```
 

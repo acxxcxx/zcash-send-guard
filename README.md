@@ -6,12 +6,14 @@ Since NU6.3 and NU8, a valid Zcash address isn't always payable. The answer depe
 the pool your funds are in, and what your wallet can build:
 
 - a Sapling `zs1` address can only be paid from Sapling funds since NU8;
-- an older `u1` address with Sapling and transparent receivers, paid from Ironwood funds after NU8, **lands public**;
+- an older `u1` address with Sapling and transparent receivers can't be paid from Ironwood funds after NU8: ZIP 219
+  forbids funding the Sapling receiver, and ZIP 316 forbids skipping it. librustzcash wallets fail at build time
+  (`SaplingPoolDeposit`) for an address that looks like any other;
 - a TEX address is paid directly only from transparent funds, or in two steps from shielded funds;
 - a `tu` address with only a post-quantum receiver needs a wallet that can write post-quantum outputs;
 - a Revision 2 address can carry an expiry height or time.
 
-These rules live in six different ZIPs (316, 320, 326, 2006, 219, 273). `zcash-send-guard` puts them in one function,
+These rules live in seven ZIPs (211, 219, 273, 316, 320, 326, 2006). `zcash-send-guard` puts them in one function,
 with no dependencies, no network calls and no keys.
 
 ```ts
@@ -23,10 +25,9 @@ checkRecipient("u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7
   funds: "ironwood",
 });
 // {
-//   verdict: "pay_public", lands: "transparent", receiver: "p2pkh", public: true, memo: false, fallback: true,
-//   rule: "ZIP 219, ZIP 316, draft ZIP Recipient Payability",
-//   message: "The payment will go to this address's transparent receiver and will be public. Its Sapling receiver
-//             can't be paid from shielded (Ironwood) funds by this wallet, so only the transparent receiver is left."
+//   verdict: "cannot_pay_from_these_funds", receiver: "sapling", rule: "ZIP 219, ZIP 316",
+//   message: "Since NU8, this address's Sapling receiver can only be paid from Sapling funds. It also has a
+//             transparent receiver, but ZIP 316 doesn't let a wallet skip the Sapling receiver to pay that one. ..."
 // }
 ```
 
@@ -44,7 +45,6 @@ That address is the first ZIP 316 test vector in zcash-test-vectors.
 | `not_yet_payable` | Valid address, but its receiver isn't payable at this height |
 | `expired` | The address's expiry height or time has passed |
 | `wrong_network` | A Mainnet address on Testnet, or the reverse |
-| `closed_forever` | A Sprout address |
 | `unsupported_address` | Carries a MUST-understand rule this software doesn't know |
 | `invalid` | Not a Zcash address |
 
@@ -55,10 +55,17 @@ A wallet that can't pay an address should never call it "invalid". Only `invalid
 ```ts
 interface SendContext {
   network: "main" | "test";
-  height?: number;        // block the payment will be mined in; omitted = latest rules
+  height?: number;        // block the payment will be mined in; omitted = latest rules (expiry heights unchecked)
   time?: number;          // unix seconds, for expiry times
+  expiryDelta?: number;   // your nExpiryHeight offset (default 120, ZIP 203/218)
   funds: "transparent" | "sapling" | "ironwood";
-  sender?: { tex?: boolean; twoStepTex?: boolean; revision2?: boolean; pq?: boolean }; // all default to true
+  sender?: {
+    shielded?: boolean;            // can build shielded outputs (false for many exchanges and hardware wallets)
+    tex?: boolean;                 // implements ZIP 320
+    revision2?: boolean;           // reads zu/tu addresses
+    pq?: boolean;                  // can write post-quantum outputs (ZIP 273)
+    allowPublicFallback?: boolean; // the draft ZIP's proposed fallback, with user consent; default false
+  };
 }
 ```
 
@@ -74,9 +81,10 @@ node src/cli.ts <address> [--network main|test] [--height N] [--funds transparen
 ## The ZIP
 
 [`zip/draft-anirudh-recipient-payability.md`](zip/draft-anirudh-recipient-payability.md) is a draft ZIP that specifies
-the procedure, the verdicts, and the user-interface rules. It also settles a conflict between ZIP 316 (pay the most
-preferred receiver you support) and ZIP 219 (no Sapling outputs from non-Sapling funds after NU8). The draft hasn't
-been submitted, and it has no ZIP number. ZIP numbers are assigned by the ZIP Editors.
+the procedure, the verdicts, and the user-interface rules. It also proposes an amendment to ZIP 316 for the case
+ZIP 316 and ZIP 219 leave open: an address whose most preferred receiver can't be funded. Under the amendment, a
+wallet may pay the transparent receiver only with the user's explicit consent. The draft hasn't been submitted, and
+it has no ZIP number; the ZIP Editors assign numbers.
 
 ## Vectors
 
@@ -93,6 +101,11 @@ node --test test/*.test.ts     # Node 22.18+ (runs the TypeScript directly)
 Decoding is checked against zcash-test-vectors: all 60 ZIP 316 Revision 2 vectors and the Revision 0 vectors, which
 are re-encoded byte for byte, plus the ZIP 320 vectors and the ZIP 333 post-quantum receivers. The fixtures were taken
 from zcash-test-vectors master `6a87933`.
+
+Sapling and Orchard receiver keys are validated as the protocol spec requires: a Sapling key must be a point in the
+prime-order subgroup and its diversifier must be valid; an Orchard key must decode and not be the identity. This uses
+BigInt curve code (BLAKE2s, Jubjub, Pallas) with no dependencies. During development it agreed with the noble-curves
+Jubjub implementation on 300 random diversifiers and 300 random point encodings.
 
 ## Limits
 

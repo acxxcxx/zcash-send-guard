@@ -37,17 +37,23 @@ const A: Record<string, string> = {
   "Sprout zc": base58CheckEncode(Uint8Array.from([0x16, 0x9a, ...new Uint8Array(64)])),
   "TEX with a Bech32 checksum": bech32Encode("tex", P2PKH, "bech32"),
   "R2 tu, PQ + Sapling (forbidden combination)": encodeUnified("tu", "main", [s, pq]),
+  "R2 tu, PQ with undefined scheme 2": encodeUnified("tu", "main", [{ typecode: 4, data: Uint8Array.from([2, ...PQ.subarray(1)]) }]),
+  "R0 UA, Orchard + PQ (accepted by consumers, as in librustzcash)": encodeUnified("u", "main", [o, pq]),
+  "Sapling zs1 with an all-zero pk_d (not a subgroup point)": bech32Encode("zs", Uint8Array.from([...SAPLING.subarray(0, 11), ...new Uint8Array(32)]), "bech32"),
+  "R2 zu, Orchard receiver with the identity as pk_d": encodeUnified("zu", "main", [{ typecode: 3, data: Uint8Array.from([...ORCHARD.subarray(0, 11), ...new Uint8Array(32)]) }]),
 };
 
 const FUNDS = ["transparent", "sapling", "ironwood"] as const;
 const heights: [string, number][] = [["after NU8", NU8 + 100], ["before NU8", NU8 - 1], ["before NU6.3", NU63 - 1]];
 const cases: unknown[] = [];
 for (const [name, address] of Object.entries(A)) {
-  const hs = /PQ|Sapling|Orchard|UA/.test(name) && !/Testnet|expiry|MUST|forbidden/.test(name) ? heights : heights.slice(0, 1);
-  for (const [hn, height] of hs) {
+  const hs = /PQ|Sapling|Orchard|UA/.test(name) && !/Testnet|expiry|MUST|forbidden|undefined scheme|pk_d/.test(name) ? heights : heights.slice(0, 1);
+  for (const [hn0, height] of hs) {
+    const hn = /expiry height/.test(name) ? "at E_h - 119 (default expiry delta 120)" : hn0;
     for (const funds of FUNDS) {
-      if (funds === "ironwood" && height < NU63) continue;
-      const ctx: SendContext = { network: "main", height, funds };
+      const h = /expiry height/.test(name) ? 2_296_784 - 119 : height; // nExpiryHeight h + 120 would pass E_h: must not send
+      if (funds === "ironwood" && h < NU63) continue;
+      const ctx: SendContext = { network: "main", height: h, funds };
       if (/expiry time/.test(name)) ctx.time = 1_800_000_001;
       const v = checkRecipient(address, ctx);
       cases.push({ name: `${name}; ${hn}; from ${funds}`, address, context: ctx, expect: { verdict: v.verdict, lands: v.lands ?? null, receiver: v.receiver ?? null, public: v.public ?? null, fallback: v.fallback ?? null } });
@@ -56,14 +62,16 @@ for (const [name, address] of Object.entries(A)) {
 }
 for (const [name, address, sender] of [
   ["TEX, sender without ZIP 320", A["TEX (zcash-test-vectors zip_0320 #0)"], { tex: false }],
-  ["TEX, sender without two-step TEX", A["TEX (zcash-test-vectors zip_0320 #0)"], { twoStepTex: false }],
+  ["P2PKH + Sapling + Orchard UA, transparent-only sender (shielded: false)", A["R0 UA, P2PKH + Sapling + Orchard"], { shielded: false }],
+  ["Orchard-only zu, transparent-only sender (shielded: false)", A["R2 zu, Orchard only"], { shielded: false }],
+  ["P2PKH + Sapling UA, sender opting into the proposed public fallback", A["R0 UA, P2PKH + Sapling (zcash-test-vectors unified_address #0)"], { allowPublicFallback: true }],
   ["PQ only, sender without ZIP 273", A["R2 tu, PQ only (ZIP 333 receiver #0)"], { pq: false }],
   ["Orchard + PQ, sender without ZIP 273", A["R2 tu, Orchard + PQ"], { pq: false }],
   ["zu, sender without ZIP 316 Revision 2", A["R2 zu, Orchard only"], { revision2: false }],
 ] as const) {
-  const ctx: SendContext = { network: "main", height: NU8 + 100, funds: "ironwood", sender };
+  const ctx: SendContext = { network: "main", height: NU8 + 100, funds: "shielded" in sender ? "transparent" : "ironwood", sender };
   const v = checkRecipient(address as string, ctx);
-  cases.push({ name: `${name}; after NU8; from ironwood`, address, context: ctx, expect: { verdict: v.verdict, lands: v.lands ?? null, receiver: v.receiver ?? null, public: v.public ?? null, fallback: v.fallback ?? null } });
+  cases.push({ name: `${name}; after NU8; from ${ctx.funds}`, address, context: ctx, expect: { verdict: v.verdict, lands: v.lands ?? null, receiver: v.receiver ?? null, public: v.public ?? null, fallback: v.fallback ?? null } });
 }
 
-console.log(JSON.stringify({ description: "Recipient payability vectors (draft ZIP Recipient Payability). context.height is the height of the block the payment is mined in; sender capabilities default to true.", source: "https://github.com/cryppit/zcash-send-guard", cases }, null, 2));
+console.log(JSON.stringify({ description: "Recipient payability vectors (draft ZIP Recipient Payability). context.height is the height of the block the payment is mined in; context.expiryDelta defaults to 120; sender capabilities tex, revision2 and pq default to true, allowPublicFallback to false.", source: "https://github.com/cryppit/zcash-send-guard", cases }, null, 2));

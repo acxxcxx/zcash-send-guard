@@ -1,5 +1,5 @@
 {
-  "description": "Recipient payability vectors (draft ZIP Recipient Payability). context.height is the height of the block the payment is mined in; sender capabilities default to true.",
+  "description": "Recipient payability vectors (draft ZIP Recipient Payability). context.height is the height of the block the payment is mined in; context.expiryDelta defaults to 120; sender capabilities tex, revision2 and pq default to true, allowPublicFallback to false.",
   "source": "https://github.com/cryppit/zcash-send-guard",
   "cases": [
     {
@@ -11,11 +11,11 @@
         "funds": "transparent"
       },
       "expect": {
-        "verdict": "pay_public",
-        "lands": "transparent",
-        "receiver": "p2pkh",
-        "public": true,
-        "fallback": true
+        "verdict": "cannot_pay_from_these_funds",
+        "lands": null,
+        "receiver": "sapling",
+        "public": null,
+        "fallback": null
       }
     },
     {
@@ -31,7 +31,7 @@
         "lands": "sapling",
         "receiver": "sapling",
         "public": false,
-        "fallback": false
+        "fallback": null
       }
     },
     {
@@ -43,11 +43,11 @@
         "funds": "ironwood"
       },
       "expect": {
-        "verdict": "pay_public",
-        "lands": "transparent",
-        "receiver": "p2pkh",
-        "public": true,
-        "fallback": true
+        "verdict": "cannot_pay_from_these_funds",
+        "lands": null,
+        "receiver": "sapling",
+        "public": null,
+        "fallback": null
       }
     },
     {
@@ -63,7 +63,7 @@
         "lands": "sapling",
         "receiver": "sapling",
         "public": false,
-        "fallback": false
+        "fallback": null
       }
     },
     {
@@ -79,7 +79,7 @@
         "lands": "sapling",
         "receiver": "sapling",
         "public": false,
-        "fallback": false
+        "fallback": null
       }
     },
     {
@@ -95,7 +95,7 @@
         "lands": "sapling",
         "receiver": "sapling",
         "public": false,
-        "fallback": false
+        "fallback": null
       }
     },
     {
@@ -111,7 +111,7 @@
         "lands": "sapling",
         "receiver": "sapling",
         "public": false,
-        "fallback": false
+        "fallback": null
       }
     },
     {
@@ -127,7 +127,7 @@
         "lands": "sapling",
         "receiver": "sapling",
         "public": false,
-        "fallback": false
+        "fallback": null
       }
     },
     {
@@ -159,7 +159,7 @@
         "lands": "sapling",
         "receiver": "sapling",
         "public": false,
-        "fallback": false
+        "fallback": null
       }
     },
     {
@@ -191,7 +191,7 @@
         "lands": "sapling",
         "receiver": "sapling",
         "public": false,
-        "fallback": false
+        "fallback": null
       }
     },
     {
@@ -207,7 +207,7 @@
         "lands": "sapling",
         "receiver": "sapling",
         "public": false,
-        "fallback": false
+        "fallback": null
       }
     },
     {
@@ -223,7 +223,7 @@
         "lands": "sapling",
         "receiver": "sapling",
         "public": false,
-        "fallback": false
+        "fallback": null
       }
     },
     {
@@ -239,7 +239,7 @@
         "lands": "sapling",
         "receiver": "sapling",
         "public": false,
-        "fallback": false
+        "fallback": null
       }
     },
     {
@@ -255,7 +255,7 @@
         "lands": "sapling",
         "receiver": "sapling",
         "public": false,
-        "fallback": false
+        "fallback": null
       }
     },
     {
@@ -267,11 +267,11 @@
         "funds": "transparent"
       },
       "expect": {
-        "verdict": "pay_public",
-        "lands": "transparent",
-        "receiver": "p2sh",
-        "public": true,
-        "fallback": true
+        "verdict": "cannot_pay_from_these_funds",
+        "lands": null,
+        "receiver": "sapling",
+        "public": null,
+        "fallback": null
       }
     },
     {
@@ -287,7 +287,7 @@
         "lands": "sapling",
         "receiver": "sapling",
         "public": false,
-        "fallback": false
+        "fallback": null
       }
     },
     {
@@ -299,11 +299,11 @@
         "funds": "ironwood"
       },
       "expect": {
-        "verdict": "pay_public",
-        "lands": "transparent",
-        "receiver": "p2sh",
-        "public": true,
-        "fallback": true
+        "verdict": "cannot_pay_from_these_funds",
+        "lands": null,
+        "receiver": "sapling",
+        "public": null,
+        "fallback": null
       }
     },
     {
@@ -319,7 +319,7 @@
         "lands": "sapling",
         "receiver": "sapling",
         "public": false,
-        "fallback": false
+        "fallback": null
       }
     },
     {
@@ -335,7 +335,7 @@
         "lands": "sapling",
         "receiver": "sapling",
         "public": false,
-        "fallback": false
+        "fallback": null
       }
     },
     {
@@ -351,7 +351,7 @@
         "lands": "sapling",
         "receiver": "sapling",
         "public": false,
-        "fallback": false
+        "fallback": null
       }
     },
     {
@@ -367,7 +367,7 @@
         "lands": "sapling",
         "receiver": "sapling",
         "public": false,
-        "fallback": false
+        "fallback": null
       }
     },
     {
@@ -383,7 +383,7 @@
         "lands": "sapling",
         "receiver": "sapling",
         "public": false,
-        "fallback": false
+        "fallback": null
       }
     },
     {
@@ -399,7 +399,7 @@
         "lands": "ironwood",
         "receiver": "orchard",
         "public": false,
-        "fallback": false
+        "fallback": null
       }
     },
     {
@@ -415,7 +415,7 @@
         "lands": "ironwood",
         "receiver": "orchard",
         "public": false,
-        "fallback": false
+        "fallback": null
       }
     },
     {
@@ -431,7 +431,7 @@
         "lands": "ironwood",
         "receiver": "orchard",
         "public": false,
-        "fallback": false
+        "fallback": null
       }
     },
     {
@@ -447,7 +447,7 @@
         "lands": "ironwood",
         "receiver": "orchard",
         "public": false,
-        "fallback": false
+        "fallback": null
       }
     },
     {
@@ -463,7 +463,7 @@
         "lands": "ironwood",
         "receiver": "orchard",
         "public": false,
-        "fallback": false
+        "fallback": null
       }
     },
     {
@@ -479,7 +479,7 @@
         "lands": "ironwood",
         "receiver": "orchard",
         "public": false,
-        "fallback": false
+        "fallback": null
       }
     },
     {
@@ -495,7 +495,7 @@
         "lands": "orchard",
         "receiver": "orchard",
         "public": false,
-        "fallback": false
+        "fallback": null
       }
     },
     {
@@ -511,7 +511,7 @@
         "lands": "orchard",
         "receiver": "orchard",
         "public": false,
-        "fallback": false
+        "fallback": null
       }
     },
     {
@@ -527,7 +527,7 @@
         "lands": "ironwood",
         "receiver": "orchard",
         "public": false,
-        "fallback": false
+        "fallback": null
       }
     },
     {
@@ -543,7 +543,7 @@
         "lands": "ironwood",
         "receiver": "orchard",
         "public": false,
-        "fallback": false
+        "fallback": null
       }
     },
     {
@@ -559,7 +559,7 @@
         "lands": "ironwood",
         "receiver": "orchard",
         "public": false,
-        "fallback": false
+        "fallback": null
       }
     },
     {
@@ -575,7 +575,7 @@
         "lands": "ironwood",
         "receiver": "orchard",
         "public": false,
-        "fallback": false
+        "fallback": null
       }
     },
     {
@@ -591,7 +591,7 @@
         "lands": "ironwood",
         "receiver": "orchard",
         "public": false,
-        "fallback": false
+        "fallback": null
       }
     },
     {
@@ -607,7 +607,7 @@
         "lands": "ironwood",
         "receiver": "orchard",
         "public": false,
-        "fallback": false
+        "fallback": null
       }
     },
     {
@@ -623,7 +623,7 @@
         "lands": "orchard",
         "receiver": "orchard",
         "public": false,
-        "fallback": false
+        "fallback": null
       }
     },
     {
@@ -639,15 +639,15 @@
         "lands": "orchard",
         "receiver": "orchard",
         "public": false,
-        "fallback": false
+        "fallback": null
       }
     },
     {
-      "name": "R2 zu, Orchard, expiry height 2296784 (zcash-test-vectors unified_address_r2); after NU8; from transparent",
+      "name": "R2 zu, Orchard, expiry height 2296784 (zcash-test-vectors unified_address_r2); at E_h - 119 (default expiry delta 120); from transparent",
       "address": "zu1jn75qa00cea69xtz3ncl6d4lvxqzzyxq500km3jd4g3gupc5s5hf00gxf9truqgf7n32vhwy0qg3qevvcdgk2e0my9fn269hcjvzsf2umpwq8ew2d2",
       "context": {
         "network": "main",
-        "height": 3685100,
+        "height": 2296665,
         "funds": "transparent"
       },
       "expect": {
@@ -659,28 +659,12 @@
       }
     },
     {
-      "name": "R2 zu, Orchard, expiry height 2296784 (zcash-test-vectors unified_address_r2); after NU8; from sapling",
+      "name": "R2 zu, Orchard, expiry height 2296784 (zcash-test-vectors unified_address_r2); at E_h - 119 (default expiry delta 120); from sapling",
       "address": "zu1jn75qa00cea69xtz3ncl6d4lvxqzzyxq500km3jd4g3gupc5s5hf00gxf9truqgf7n32vhwy0qg3qevvcdgk2e0my9fn269hcjvzsf2umpwq8ew2d2",
       "context": {
         "network": "main",
-        "height": 3685100,
+        "height": 2296665,
         "funds": "sapling"
-      },
-      "expect": {
-        "verdict": "expired",
-        "lands": null,
-        "receiver": null,
-        "public": null,
-        "fallback": null
-      }
-    },
-    {
-      "name": "R2 zu, Orchard, expiry height 2296784 (zcash-test-vectors unified_address_r2); after NU8; from ironwood",
-      "address": "zu1jn75qa00cea69xtz3ncl6d4lvxqzzyxq500km3jd4g3gupc5s5hf00gxf9truqgf7n32vhwy0qg3qevvcdgk2e0my9fn269hcjvzsf2umpwq8ew2d2",
-      "context": {
-        "network": "main",
-        "height": 3685100,
-        "funds": "ironwood"
       },
       "expect": {
         "verdict": "expired",
@@ -850,7 +834,7 @@
         "lands": "pq",
         "receiver": "pq",
         "public": true,
-        "fallback": false
+        "fallback": null
       }
     },
     {
@@ -866,7 +850,7 @@
         "lands": "pq",
         "receiver": "pq",
         "public": true,
-        "fallback": false
+        "fallback": null
       }
     },
     {
@@ -882,7 +866,7 @@
         "lands": "pq",
         "receiver": "pq",
         "public": true,
-        "fallback": false
+        "fallback": null
       }
     },
     {
@@ -978,7 +962,7 @@
         "lands": "ironwood",
         "receiver": "orchard",
         "public": false,
-        "fallback": false
+        "fallback": null
       }
     },
     {
@@ -994,7 +978,7 @@
         "lands": "ironwood",
         "receiver": "orchard",
         "public": false,
-        "fallback": false
+        "fallback": null
       }
     },
     {
@@ -1010,7 +994,7 @@
         "lands": "ironwood",
         "receiver": "orchard",
         "public": false,
-        "fallback": false
+        "fallback": null
       }
     },
     {
@@ -1026,7 +1010,7 @@
         "lands": "ironwood",
         "receiver": "orchard",
         "public": false,
-        "fallback": false
+        "fallback": null
       }
     },
     {
@@ -1042,7 +1026,7 @@
         "lands": "ironwood",
         "receiver": "orchard",
         "public": false,
-        "fallback": false
+        "fallback": null
       }
     },
     {
@@ -1058,7 +1042,7 @@
         "lands": "ironwood",
         "receiver": "orchard",
         "public": false,
-        "fallback": false
+        "fallback": null
       }
     },
     {
@@ -1074,7 +1058,7 @@
         "lands": "orchard",
         "receiver": "orchard",
         "public": false,
-        "fallback": false
+        "fallback": null
       }
     },
     {
@@ -1090,7 +1074,7 @@
         "lands": "orchard",
         "receiver": "orchard",
         "public": false,
-        "fallback": false
+        "fallback": null
       }
     },
     {
@@ -1170,7 +1154,7 @@
         "lands": "sapling",
         "receiver": "sapling",
         "public": false,
-        "fallback": false
+        "fallback": null
       }
     },
     {
@@ -1202,7 +1186,7 @@
         "lands": "sapling",
         "receiver": "sapling",
         "public": false,
-        "fallback": false
+        "fallback": null
       }
     },
     {
@@ -1218,7 +1202,7 @@
         "lands": "sapling",
         "receiver": "sapling",
         "public": false,
-        "fallback": false
+        "fallback": null
       }
     },
     {
@@ -1234,7 +1218,7 @@
         "lands": "sapling",
         "receiver": "sapling",
         "public": false,
-        "fallback": false
+        "fallback": null
       }
     },
     {
@@ -1250,7 +1234,7 @@
         "lands": "sapling",
         "receiver": "sapling",
         "public": false,
-        "fallback": false
+        "fallback": null
       }
     },
     {
@@ -1266,7 +1250,7 @@
         "lands": "sapling",
         "receiver": "sapling",
         "public": false,
-        "fallback": false
+        "fallback": null
       }
     },
     {
@@ -1282,7 +1266,7 @@
         "lands": "transparent",
         "receiver": "tex",
         "public": true,
-        "fallback": false
+        "fallback": null
       }
     },
     {
@@ -1298,7 +1282,7 @@
         "lands": "transparent",
         "receiver": "tex",
         "public": true,
-        "fallback": false
+        "fallback": null
       }
     },
     {
@@ -1314,7 +1298,7 @@
         "lands": "transparent",
         "receiver": "tex",
         "public": true,
-        "fallback": false
+        "fallback": null
       }
     },
     {
@@ -1330,7 +1314,7 @@
         "lands": "transparent",
         "receiver": "p2pkh",
         "public": true,
-        "fallback": false
+        "fallback": null
       }
     },
     {
@@ -1346,7 +1330,7 @@
         "lands": "transparent",
         "receiver": "p2pkh",
         "public": true,
-        "fallback": false
+        "fallback": null
       }
     },
     {
@@ -1362,7 +1346,7 @@
         "lands": "transparent",
         "receiver": "p2pkh",
         "public": true,
-        "fallback": false
+        "fallback": null
       }
     },
     {
@@ -1374,9 +1358,9 @@
         "funds": "transparent"
       },
       "expect": {
-        "verdict": "closed_forever",
+        "verdict": "cannot_pay_from_these_funds",
         "lands": null,
-        "receiver": null,
+        "receiver": "sprout",
         "public": null,
         "fallback": null
       }
@@ -1390,9 +1374,9 @@
         "funds": "sapling"
       },
       "expect": {
-        "verdict": "closed_forever",
+        "verdict": "cannot_pay_from_these_funds",
         "lands": null,
-        "receiver": null,
+        "receiver": "sprout",
         "public": null,
         "fallback": null
       }
@@ -1406,9 +1390,9 @@
         "funds": "ironwood"
       },
       "expect": {
-        "verdict": "closed_forever",
+        "verdict": "cannot_pay_from_these_funds",
         "lands": null,
-        "receiver": null,
+        "receiver": "sprout",
         "public": null,
         "fallback": null
       }
@@ -1510,6 +1494,278 @@
       }
     },
     {
+      "name": "R2 tu, PQ with undefined scheme 2; after NU8; from transparent",
+      "address": "tu1fsg678pv8t56uamzqc4eavfpgfsf3ejknce2wef8l4r6yduuuk6nse4zfxf8ndf2g5fu06pvsta9gayupyv3l4xr",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "transparent"
+      },
+      "expect": {
+        "verdict": "not_yet_payable",
+        "lands": null,
+        "receiver": "pq",
+        "public": null,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R2 tu, PQ with undefined scheme 2; after NU8; from sapling",
+      "address": "tu1fsg678pv8t56uamzqc4eavfpgfsf3ejknce2wef8l4r6yduuuk6nse4zfxf8ndf2g5fu06pvsta9gayupyv3l4xr",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "sapling"
+      },
+      "expect": {
+        "verdict": "not_yet_payable",
+        "lands": null,
+        "receiver": "pq",
+        "public": null,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R2 tu, PQ with undefined scheme 2; after NU8; from ironwood",
+      "address": "tu1fsg678pv8t56uamzqc4eavfpgfsf3ejknce2wef8l4r6yduuuk6nse4zfxf8ndf2g5fu06pvsta9gayupyv3l4xr",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "ironwood"
+      },
+      "expect": {
+        "verdict": "not_yet_payable",
+        "lands": null,
+        "receiver": "pq",
+        "public": null,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R0 UA, Orchard + PQ (accepted by consumers, as in librustzcash); after NU8; from transparent",
+      "address": "u1nmdq7qa7qleugynvztuqz33ngwa7yg0z9dhjtchsk2j2l64ar5y5pg4hansnvu8hu7ptxt5g7kemfcqxnzn6u58gw9xa63jugxmxydsk6jmqsdjtxj7kcua4gnlath733z4spek786gzzrk3nx2usdj8psn45lkk",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "transparent"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "ironwood",
+        "receiver": "orchard",
+        "public": false,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R0 UA, Orchard + PQ (accepted by consumers, as in librustzcash); after NU8; from sapling",
+      "address": "u1nmdq7qa7qleugynvztuqz33ngwa7yg0z9dhjtchsk2j2l64ar5y5pg4hansnvu8hu7ptxt5g7kemfcqxnzn6u58gw9xa63jugxmxydsk6jmqsdjtxj7kcua4gnlath733z4spek786gzzrk3nx2usdj8psn45lkk",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "sapling"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "ironwood",
+        "receiver": "orchard",
+        "public": false,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R0 UA, Orchard + PQ (accepted by consumers, as in librustzcash); after NU8; from ironwood",
+      "address": "u1nmdq7qa7qleugynvztuqz33ngwa7yg0z9dhjtchsk2j2l64ar5y5pg4hansnvu8hu7ptxt5g7kemfcqxnzn6u58gw9xa63jugxmxydsk6jmqsdjtxj7kcua4gnlath733z4spek786gzzrk3nx2usdj8psn45lkk",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "ironwood"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "ironwood",
+        "receiver": "orchard",
+        "public": false,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R0 UA, Orchard + PQ (accepted by consumers, as in librustzcash); before NU8; from transparent",
+      "address": "u1nmdq7qa7qleugynvztuqz33ngwa7yg0z9dhjtchsk2j2l64ar5y5pg4hansnvu8hu7ptxt5g7kemfcqxnzn6u58gw9xa63jugxmxydsk6jmqsdjtxj7kcua4gnlath733z4spek786gzzrk3nx2usdj8psn45lkk",
+      "context": {
+        "network": "main",
+        "height": 3684999,
+        "funds": "transparent"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "ironwood",
+        "receiver": "orchard",
+        "public": false,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R0 UA, Orchard + PQ (accepted by consumers, as in librustzcash); before NU8; from sapling",
+      "address": "u1nmdq7qa7qleugynvztuqz33ngwa7yg0z9dhjtchsk2j2l64ar5y5pg4hansnvu8hu7ptxt5g7kemfcqxnzn6u58gw9xa63jugxmxydsk6jmqsdjtxj7kcua4gnlath733z4spek786gzzrk3nx2usdj8psn45lkk",
+      "context": {
+        "network": "main",
+        "height": 3684999,
+        "funds": "sapling"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "ironwood",
+        "receiver": "orchard",
+        "public": false,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R0 UA, Orchard + PQ (accepted by consumers, as in librustzcash); before NU8; from ironwood",
+      "address": "u1nmdq7qa7qleugynvztuqz33ngwa7yg0z9dhjtchsk2j2l64ar5y5pg4hansnvu8hu7ptxt5g7kemfcqxnzn6u58gw9xa63jugxmxydsk6jmqsdjtxj7kcua4gnlath733z4spek786gzzrk3nx2usdj8psn45lkk",
+      "context": {
+        "network": "main",
+        "height": 3684999,
+        "funds": "ironwood"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "ironwood",
+        "receiver": "orchard",
+        "public": false,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R0 UA, Orchard + PQ (accepted by consumers, as in librustzcash); before NU6.3; from transparent",
+      "address": "u1nmdq7qa7qleugynvztuqz33ngwa7yg0z9dhjtchsk2j2l64ar5y5pg4hansnvu8hu7ptxt5g7kemfcqxnzn6u58gw9xa63jugxmxydsk6jmqsdjtxj7kcua4gnlath733z4spek786gzzrk3nx2usdj8psn45lkk",
+      "context": {
+        "network": "main",
+        "height": 3428142,
+        "funds": "transparent"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "orchard",
+        "receiver": "orchard",
+        "public": false,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R0 UA, Orchard + PQ (accepted by consumers, as in librustzcash); before NU6.3; from sapling",
+      "address": "u1nmdq7qa7qleugynvztuqz33ngwa7yg0z9dhjtchsk2j2l64ar5y5pg4hansnvu8hu7ptxt5g7kemfcqxnzn6u58gw9xa63jugxmxydsk6jmqsdjtxj7kcua4gnlath733z4spek786gzzrk3nx2usdj8psn45lkk",
+      "context": {
+        "network": "main",
+        "height": 3428142,
+        "funds": "sapling"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "orchard",
+        "receiver": "orchard",
+        "public": false,
+        "fallback": null
+      }
+    },
+    {
+      "name": "Sapling zs1 with an all-zero pk_d (not a subgroup point); after NU8; from transparent",
+      "address": "zs1mrhc9y7jdh5r9ece8uqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqng5ypg",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "transparent"
+      },
+      "expect": {
+        "verdict": "invalid",
+        "lands": null,
+        "receiver": null,
+        "public": null,
+        "fallback": null
+      }
+    },
+    {
+      "name": "Sapling zs1 with an all-zero pk_d (not a subgroup point); after NU8; from sapling",
+      "address": "zs1mrhc9y7jdh5r9ece8uqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqng5ypg",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "sapling"
+      },
+      "expect": {
+        "verdict": "invalid",
+        "lands": null,
+        "receiver": null,
+        "public": null,
+        "fallback": null
+      }
+    },
+    {
+      "name": "Sapling zs1 with an all-zero pk_d (not a subgroup point); after NU8; from ironwood",
+      "address": "zs1mrhc9y7jdh5r9ece8uqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqng5ypg",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "ironwood"
+      },
+      "expect": {
+        "verdict": "invalid",
+        "lands": null,
+        "receiver": null,
+        "public": null,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R2 zu, Orchard receiver with the identity as pk_d; after NU8; from transparent",
+      "address": "zu1tx6y639555va54sf29thpglrk5htwq64je3d37sr8ttqzwgv2m0v40vq0rpyz7m03prxsyv6cr00akkxf48nl7s9hmemckupv5nd338l",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "transparent"
+      },
+      "expect": {
+        "verdict": "invalid",
+        "lands": null,
+        "receiver": null,
+        "public": null,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R2 zu, Orchard receiver with the identity as pk_d; after NU8; from sapling",
+      "address": "zu1tx6y639555va54sf29thpglrk5htwq64je3d37sr8ttqzwgv2m0v40vq0rpyz7m03prxsyv6cr00akkxf48nl7s9hmemckupv5nd338l",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "sapling"
+      },
+      "expect": {
+        "verdict": "invalid",
+        "lands": null,
+        "receiver": null,
+        "public": null,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R2 zu, Orchard receiver with the identity as pk_d; after NU8; from ironwood",
+      "address": "zu1tx6y639555va54sf29thpglrk5htwq64je3d37sr8ttqzwgv2m0v40vq0rpyz7m03prxsyv6cr00akkxf48nl7s9hmemckupv5nd338l",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "ironwood"
+      },
+      "expect": {
+        "verdict": "invalid",
+        "lands": null,
+        "receiver": null,
+        "public": null,
+        "fallback": null
+      }
+    },
+    {
       "name": "TEX, sender without ZIP 320; after NU8; from ironwood",
       "address": "tex10wur2u9clts5dcpu2vc6qg93uzyj7cca2xm732",
       "context": {
@@ -1529,22 +1785,60 @@
       }
     },
     {
-      "name": "TEX, sender without two-step TEX; after NU8; from ironwood",
-      "address": "tex10wur2u9clts5dcpu2vc6qg93uzyj7cca2xm732",
+      "name": "P2PKH + Sapling + Orchard UA, transparent-only sender (shielded: false); after NU8; from transparent",
+      "address": "u1m2p65qdnhexpfcmejjf6hjqd485xwfsrlf3cvc6wx5xhwrcq8myrdlqyhdpklz5d87ct0epfty0cr9d6q9fqtycx0j3vdhc2tzmkeejhtdqj3zrjqk3dd5ufpqkmueg89e6a6alvpaaxcx4fxsxqk4yj7g8dayn94d3afrsx66m3vq4rk03hc0ufmtkcm8wca7xja42f9kjau9708z7",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "transparent",
+        "sender": {
+          "shielded": false
+        }
+      },
+      "expect": {
+        "verdict": "pay_public",
+        "lands": "transparent",
+        "receiver": "p2pkh",
+        "public": true,
+        "fallback": true
+      }
+    },
+    {
+      "name": "Orchard-only zu, transparent-only sender (shielded: false); after NU8; from transparent",
+      "address": "zu1vwlpny68nkeeltp20e6sxyhkh34uf30yctn4pk4jmucqaw9tj4j4c05czhk9hs3y8jw907az65uedwvh7u2vsyns2st8rukef5zmmx36",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "transparent",
+        "sender": {
+          "shielded": false
+        }
+      },
+      "expect": {
+        "verdict": "wallet_cannot_pay",
+        "lands": null,
+        "receiver": null,
+        "public": null,
+        "fallback": null
+      }
+    },
+    {
+      "name": "P2PKH + Sapling UA, sender opting into the proposed public fallback; after NU8; from ironwood",
+      "address": "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf",
       "context": {
         "network": "main",
         "height": 3685100,
         "funds": "ironwood",
         "sender": {
-          "twoStepTex": false
+          "allowPublicFallback": true
         }
       },
       "expect": {
-        "verdict": "cannot_pay_from_these_funds",
-        "lands": null,
-        "receiver": "tex",
-        "public": null,
-        "fallback": null
+        "verdict": "pay_public",
+        "lands": "transparent",
+        "receiver": "p2pkh",
+        "public": true,
+        "fallback": true
       }
     },
     {
@@ -1582,7 +1876,7 @@
         "lands": "ironwood",
         "receiver": "orchard",
         "public": false,
-        "fallback": false
+        "fallback": null
       }
     },
     {
