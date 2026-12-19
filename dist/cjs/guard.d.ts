@@ -1,0 +1,69 @@
+import { type Network } from "./decode.ts";
+/** The pool funding the payment, or "coinbase" for a block reward (the miner address in a block template). */
+export type Funds = "transparent" | "sapling" | "ironwood" | "coinbase";
+export type Lands = "ironwood" | "orchard" | "sapling" | "transparent" | "pq";
+export type ReceiverKind = "orchard" | "pq" | "sapling" | "sprout" | "p2pkh" | "p2sh" | "tex";
+export type VerdictCode = "pay" | "pay_public" | "pay_two_steps" | "cannot_pay_from_these_funds" | "wallet_cannot_pay" | "not_yet_payable" | "expired" | "wrong_network" | "unsupported_address" | "invalid";
+export interface SenderCapabilities {
+    /** Can build shielded (Sapling and Orchard-protocol) outputs. Exchanges and hardware wallets often can't. Default true. */
+    shielded?: boolean;
+    /** Implements ZIP 320: pays TEX addresses, from shielded funds in two transactions. Default true. */
+    tex?: boolean;
+    /** Reads ZIP 316 Revision 2 (`zu`/`tu`) addresses. Default true. */
+    revision2?: boolean;
+    /** Can write post-quantum outputs (ZIP 273). Default true. */
+    pq?: boolean;
+    /**
+     * Opts into the public fallback proposed in the draft ZIP: pay a Unified Address's transparent receiver when a
+     * more preferred receiver can't be funded, after the user consents. Not allowed by ZIP 316 today. Default false.
+     */
+    allowPublicFallback?: boolean;
+}
+export interface SendContext {
+    network: Network;
+    /** Height of the block the transaction is expected to be mined in. Omitted: the latest rules apply. */
+    height?: number;
+    /** Current Unix time in seconds, for address expiry times. Omitted: expiry times are not checked. */
+    time?: number;
+    /** The sender's transaction expiry delta in blocks (ZIP 203; default 120 since NU7 per ZIP 218). */
+    expiryDelta?: number;
+    funds: Funds;
+    sender?: SenderCapabilities;
+}
+export interface Verdict {
+    verdict: VerdictCode;
+    lands?: Lands;
+    receiver?: ReceiverKind;
+    /** The amount and the recipient's output are visible on chain. */
+    public?: boolean;
+    /** The payment can carry a memo. */
+    memo?: boolean;
+    /** A more preferred receiver in the Unified Address was skipped (only with `allowPublicFallback`). */
+    fallback?: boolean;
+    /** The ZIP rule(s) behind the verdict. */
+    rule: string;
+    /** One or two plain sentences for the user. */
+    message: string;
+    expiryHeight?: number;
+    expiryTime?: number;
+    /** The address has an expiry height, but no payment height was given, so it wasn't checked. */
+    expiryUnchecked?: boolean;
+}
+/** Activation heights: NU5 (ZIP 252), NU6.3 (ZIP 258), NU8 (ZIP 280). */
+export declare const ACTIVATION: {
+    readonly nu5: {
+        readonly main: 1687104;
+        readonly test: 1842420;
+    };
+    readonly nu6_3: {
+        readonly main: 3428143;
+        readonly test: 4134000;
+    };
+    readonly nu8: {
+        readonly main: 3685000;
+        readonly test: 4726000;
+    };
+};
+export declare function checkRecipient(address: string, ctx: SendContext): Verdict;
+/** The verdict for each funding pool that can exist at the given height, for UIs that ask before the user picks funds. */
+export declare function whoCanPay(address: string, ctx: Omit<SendContext, "funds">): Partial<Record<Funds, Verdict>>;

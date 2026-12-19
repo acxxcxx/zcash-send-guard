@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "module": "CommonJS",
+    "moduleResolution": "Node10",
+    "verbatimModuleSyntax": false,
+    "outDir": "dist/cjs",
+    "rewriteRelativeImportExtensions": true,
+    "declaration": true,
+    "types": []
+  },
+  "include": ["src/index.ts", "src/guard.ts", "src/decode.ts", "src/primitives.ts", "src/curves.ts", "src/pool.ts"]
+}

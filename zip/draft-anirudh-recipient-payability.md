@@ -267,6 +267,10 @@ tested against the zcash-test-vectors for those ZIPs.
   (ZIP 318)?
 * **Payment requests.** ZIP 321 payment requests with several recipients may mix verdicts. Should a
   request be payable only when every recipient is payable from the same funding pool?
+* **Coinbase as a funding source.** The reference implementation also answers for block rewards (ZIPs 213, 219,
+  248). It treats a TEX Address as not payable by a coinbase, because ZIP 320 requires that only funds from
+  transparent inputs be sent to it. Should this ZIP cover the coinbase case normatively, given that ZIP 219 already
+  asks block template software to reject Sapling-only miner addresses?
 * **Where the amendment belongs.** It could be made directly to ZIP 316, which ZIP 280 lists as
   updated for NU8, [^zip-0280] rather than proposed here.
 

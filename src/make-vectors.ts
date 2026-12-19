@@ -43,7 +43,7 @@ const A: Record<string, string> = {
   "R2 zu, Orchard receiver with the identity as pk_d": encodeUnified("zu", "main", [{ typecode: 3, data: Uint8Array.from([...ORCHARD.subarray(0, 11), ...new Uint8Array(32)]) }]),
 };
 
-const FUNDS = ["transparent", "sapling", "ironwood"] as const;
+const FUNDS = ["transparent", "sapling", "ironwood", "coinbase"] as const;
 const heights: [string, number][] = [["after NU8", NU8 + 100], ["before NU8", NU8 - 1], ["before NU6.3", NU63 - 1]];
 const cases: unknown[] = [];
 for (const [name, address] of Object.entries(A)) {

@@ -11,13 +11,15 @@ export const ACTIVATION = {
 /** PQ (format 0, scheme) pairs defined by ZIP 273, with the upgrade that defines them. Scheme 1 is Bonsai. */
 const PQ_SCHEMES = { 1: "nu8" };
 const DEFAULT_EXPIRY_DELTA = 120;
-const FUNDS_NAME = { transparent: "transparent", sapling: "Sapling", ironwood: "shielded (Ironwood)" };
+const COINBASE_TRANSPARENT = "Block rewards sent to a transparent address are public, can be spent only after 100 blocks, and must be shielded before they can be spent.";
+const FUNDS_NAME = { transparent: "transparent", sapling: "Sapling", ironwood: "shielded (Ironwood)", coinbase: "block reward" };
 export function checkRecipient(address, ctx) {
     const active = (up) => ctx.height === undefined || ctx.height >= ACTIVATION[up][ctx.network];
     if (!active("nu5"))
         throw new RangeError("Payment heights before NU5 are out of scope");
     if (ctx.funds === "ironwood" && !active("nu6_3"))
         throw new RangeError("Ironwood funds can't exist before NU6.3 (ZIP 258)");
+    const coinbase = ctx.funds === "coinbase";
     const caps = { shielded: true, tex: true, revision2: true, pq: true, allowPublicFallback: false, ...ctx.sender };
     const d = decodeRecipient(address);
     if (!d.ok) {
@@ -34,8 +36,10 @@ export function checkRecipient(address, ctx) {
             return { verdict: "cannot_pay_from_these_funds", receiver: "sprout", rule: "ZIP 211", message: "This is a Sprout address. Since Canopy, only Sprout funds can pay it. Ask the recipient for a current address." };
         case "p2pkh":
         case "p2sh":
-            return { verdict: "pay_public", lands: "transparent", receiver: d.kind, public: true, memo: false, rule: "protocol §5.6.1", message: "This is a transparent address: the payment and the amount will be public." };
+            return { verdict: "pay_public", lands: "transparent", receiver: d.kind, public: true, memo: false, rule: coinbase ? "ZIP 213" : "protocol §5.6.1", message: coinbase ? COINBASE_TRANSPARENT : "This is a transparent address: the payment and the amount will be public." };
         case "tex":
+            if (coinbase)
+                return { verdict: "cannot_pay_from_these_funds", receiver: "tex", rule: "ZIP 320", message: "A TEX address must only receive funds spent from transparent inputs, and a block reward has none. Mine to a transparent or unified address instead." };
             if (!caps.tex)
                 return { verdict: "wallet_cannot_pay", receiver: "tex", rule: "ZIP 320", message: "This is a valid TEX address, but this wallet can't pay TEX addresses yet. Pay it from a wallet that supports TEX, or ask the recipient for another address." };
             if (ctx.funds === "transparent") {
@@ -46,6 +50,8 @@ export function checkRecipient(address, ctx) {
             if (!caps.shielded)
                 return { verdict: "wallet_cannot_pay", receiver: "sapling", rule: "protocol §5.6.3", message: "This is a valid Sapling address, but this wallet can only send transparent payments." };
             if (active("nu8") && ctx.funds !== "sapling") {
+                if (coinbase)
+                    return { verdict: "cannot_pay_from_these_funds", receiver: "sapling", rule: "ZIP 219", message: "Since NU8, block rewards can't be paid into Sapling. Mine to a unified address with an Orchard or transparent receiver." };
                 return { verdict: "cannot_pay_from_these_funds", receiver: "sapling", rule: "ZIP 219", message: "Since NU8, a Sapling address can only be paid from Sapling funds. Ask the recipient for a unified address." };
             }
             return { verdict: "pay", lands: "sapling", receiver: "sapling", public: false, memo: true, rule: active("nu8") ? "ZIP 219" : "protocol §5.6.3", message: "This is a Sapling address; the payment will be shielded." };
@@ -71,7 +77,7 @@ export function checkRecipient(address, ctx) {
         else if (ctx.height - 1 > d.expiryHeight) {
             return { verdict: "expired", ...expiry, rule: "ZIP 316 Revision 2", message: "This address has expired. Ask the recipient for a new address." };
         }
-        else if (ctx.height + (ctx.expiryDelta ?? DEFAULT_EXPIRY_DELTA) > d.expiryHeight) {
+        else if (ctx.height + (coinbase ? 0 : (ctx.expiryDelta ?? DEFAULT_EXPIRY_DELTA)) > d.expiryHeight) {
             return { verdict: "expired", ...expiry, rule: "ZIP 316 Revision 2, ZIP 203", message: "This address expires before a payment sent now could be safely confirmed. Ask the recipient for a new address." };
         }
     }
@@ -109,6 +115,9 @@ export function checkRecipient(address, ctx) {
         if (!active("nu8") || ctx.funds === "sapling") {
             return { verdict: "pay", lands: "sapling", receiver: "sapling", public: false, memo: true, ...expiry, rule: "ZIP 316", message: "The payment will be shielded (Sapling)." };
         }
+        if (coinbase && transparent) {
+            return { verdict: "pay_public", lands: "transparent", receiver: transparent, public: true, memo: false, fallback: true, ...expiry, rule: "ZIP 219, ZIP 213", message: `Since NU8 a block reward can't go to this address's Sapling receiver, so it goes to the transparent receiver. ${COINBASE_TRANSPARENT}` };
+        }
         if (!transparent || !caps.allowPublicFallback) {
             const t = transparent ? " It also has a transparent receiver, but ZIP 316 doesn't let a wallet skip the Sapling receiver to pay that one." : "";
             return { verdict: "cannot_pay_from_these_funds", receiver: "sapling", ...expiry, rule: "ZIP 219, ZIP 316", message: `Since NU8, this address's Sapling receiver can only be paid from Sapling funds.${t} Pay from Sapling funds, or ask the recipient for a new unified address.` };
@@ -137,7 +146,7 @@ export function checkRecipient(address, ctx) {
 /** The verdict for each funding pool that can exist at the given height, for UIs that ask before the user picks funds. */
 export function whoCanPay(address, ctx) {
     const out = {};
-    for (const funds of ["transparent", "sapling", "ironwood"]) {
+    for (const funds of ["transparent", "sapling", "ironwood"]) { // coinbase is a separate question
         try {
             out[funds] = checkRecipient(address, { ...ctx, funds });
         }

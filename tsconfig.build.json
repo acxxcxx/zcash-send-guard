@@ -7,5 +7,12 @@
     "declaration": false,
     "types": []
   },
-  "include": ["src/index.ts", "src/guard.ts", "src/decode.ts", "src/primitives.ts"]
+  "include": [
+    "src/index.ts",
+    "src/guard.ts",
+    "src/decode.ts",
+    "src/primitives.ts",
+    "src/curves.ts",
+    "src/pool.ts"
+  ]
 }

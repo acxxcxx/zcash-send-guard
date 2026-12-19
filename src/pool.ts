@@ -1,0 +1,32 @@
+// Helpers for mining pools: miner usernames, and a per-recipient check before a batched payout, so one unpayable
+// address is held back instead of making the wallet refuse the whole batch.
+
+import { checkRecipient, type SendContext, type Verdict } from "./guard.ts";
+
+/** A Stratum username is "<address>[.<worker>]": returns the address part, trimmed. */
+export function minerAddressFromUsername(username: string): string {
+  return username.trim().split(".")[0] ?? "";
+}
+
+const PAYABLE = new Set(["pay", "pay_public", "pay_two_steps"]);
+
+export interface HeldPayout {
+  address: string;
+  amount: number;
+  verdict: Verdict;
+}
+
+/**
+ * Splits a payout batch (address -> amount, as passed to z_sendmany) into what can be paid from `ctx.funds` at
+ * `ctx.height` and what must be held back, with the reason. Amounts are passed through unchanged.
+ */
+export function checkPayoutBatch(batch: Record<string, number>, ctx: SendContext): { pay: Record<string, number>; held: HeldPayout[] } {
+  const pay: Record<string, number> = {};
+  const held: HeldPayout[] = [];
+  for (const [address, amount] of Object.entries(batch)) {
+    const verdict = checkRecipient(address, ctx);
+    if (PAYABLE.has(verdict.verdict)) pay[address] = amount;
+    else held.push({ address, amount, verdict });
+  }
+  return { pay, held };
+}

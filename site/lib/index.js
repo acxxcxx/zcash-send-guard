@@ -1,2 +1,3 @@
 export { checkRecipient, whoCanPay, ACTIVATION } from "./guard.js";
 export { decodeRecipient, encodeUnified } from "./decode.js";
+export { checkPayoutBatch, minerAddressFromUsername } from "./pool.js";

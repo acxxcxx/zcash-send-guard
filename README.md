@@ -72,6 +72,37 @@ interface SendContext {
 `whoCanPay(address, context)` returns the verdict for each funding pool, so an interface can show it before the user
 picks which funds to spend.
 
+## For mining pools
+
+Since NU8, whether a pool can pay a miner depends on the height and on the pool where the pool's funds sit. Zebra 8
+checks only the pool's own `miner_address`; nothing checks the miners' payout addresses.
+
+```js
+const { checkRecipient, checkPayoutBatch, minerAddressFromUsername } = require("zcash-send-guard");
+
+// At login: is the address in the Stratum username payable from the pool's funds?
+const address = minerAddressFromUsername(workerName);            // "<address>.<worker>" -> "<address>"
+checkRecipient(address, { network: "main", height, funds: "ironwood" });
+
+// Before z_sendmany: hold back unpayable recipients instead of letting one of them fail the whole batch.
+const { pay, held } = checkPayoutBatch(amounts, { network: "main", height, funds: "ironwood" });
+
+// For the block template's miner address (coinbase rules of ZIPs 213, 219, 248):
+checkRecipient(minerAddress, { network: "main", height, funds: "coinbase" });
+```
+
+`funds: "coinbase"` applies the block-reward rules:
+- no Sapling outputs from NU8 (ZIP 219);
+- Orchard receivers land in Ironwood from NU6.3 (ZIP 213);
+- post-quantum outputs only in a v7 coinbase from NU8 (ZIP 248);
+- no TEX, because a TEX address must receive only funds spent from transparent inputs (ZIP 320).
+
+For a unified address with Sapling and transparent receivers after NU8, it pays the transparent receiver, as Zebra 8
+does. A transparent block reward is public, matures after 100 blocks, and must be shielded before it can be spent.
+
+The package ships a CommonJS build (`dist/cjs`) for Node.js pool software such as s-nomp, and an ES module build
+(`site/lib`). Build both with `npm run build`.
+
 ## CLI
 
 ```
@@ -110,7 +141,9 @@ Jubjub implementation on 300 random diversifiers and 300 random point encodings.
 ## Limits
 
 - Orchard-pool funds aren't a funding pool here yet. See "Open questions" in the draft ZIP.
-- Regtest addresses aren't supported.
+- Regtest addresses are reported as `wrong_network`.
+- Zebra uses a v6 coinbase at heights with lockbox disbursements, where a post-quantum coinbase output can't be
+  written. The guard doesn't model those heights.
 - This library checks addresses. It doesn't build, sign or send transactions.
 
 MIT licence.
