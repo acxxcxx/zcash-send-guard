@@ -51,6 +51,13 @@ export interface Verdict {
      * given, so that expiry wasn't checked.
      */
     expiryUnchecked?: boolean;
+    /**
+     * A scheduling hint: the next payment height at which this verdict could change (an upgrade activation, or the
+     * address's expiry height coming into reach). It tells a wallet when a re-check becomes urgent, never when one
+     * becomes unnecessary: the check must still be run again when the transaction is built. Absent when no height was
+     * given, when no change is scheduled in these rules, or when the verdict can't change with height.
+     */
+    recheckAt?: number;
 }
 /** Activation heights: NU5 (ZIP 252), NU6.3 (ZIP 258), NU8 (ZIP 280). */
 export declare const ACTIVATION: {

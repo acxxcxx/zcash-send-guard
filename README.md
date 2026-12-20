@@ -105,6 +105,12 @@ Node.js 18 or later, or any modern browser. No dependencies. Both `import` and `
 
 A wallet that can't pay an address should never call it "invalid". Only `invalid` means invalid.
 
+**Check again when you build the transaction.** A verdict holds for one payment height, and an upgrade can change it
+between the moment a user enters an address and the moment you build. Run `checkRecipient` again with the height of
+the transaction you are building; if the verdict, the receiver or the landing pool changed, show the new result and ask
+the user again, whichever way it changed. `recheckAt`, when present, is the next height at which the verdict could
+change. Use it to know when a re-check is urgent, never to skip one.
+
 ## Context
 
 ```ts
@@ -177,8 +183,9 @@ it has no ZIP number; the ZIP Editors assign numbers.
 ## Vectors
 
 [`vectors/payability.json`](vectors/payability.json) holds the expected verdict, landing pool, receiver and fallback
-flag for each case. Addresses come from zcash-test-vectors where one exists, or are built from its receiver bytes.
-Any implementation in any language can be checked against it.
+flag for 240 cases. Addresses come from zcash-test-vectors where one exists, or are built from its receiver bytes.
+Every address with a Sapling receiver is tested one block before, at, and one block after the NU6.3 and NU8
+activation heights, from every funding pool. Any implementation in any language can be checked against it.
 
 ## Tests
 

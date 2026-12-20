@@ -179,6 +179,262 @@
       }
     },
     {
+      "name": "R0 UA, P2PKH + Sapling (zcash-test-vectors unified_address #0); at NU8; from transparent",
+      "address": "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf",
+      "context": {
+        "network": "main",
+        "height": 3685000,
+        "funds": "transparent"
+      },
+      "expect": {
+        "verdict": "cannot_pay_from_these_funds",
+        "lands": null,
+        "receiver": "sapling",
+        "public": null,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling (zcash-test-vectors unified_address #0); at NU8; from sapling",
+      "address": "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf",
+      "context": {
+        "network": "main",
+        "height": 3685000,
+        "funds": "sapling"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "sapling",
+        "receiver": "sapling",
+        "public": false,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling (zcash-test-vectors unified_address #0); at NU8; from ironwood",
+      "address": "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf",
+      "context": {
+        "network": "main",
+        "height": 3685000,
+        "funds": "ironwood"
+      },
+      "expect": {
+        "verdict": "cannot_pay_from_these_funds",
+        "lands": null,
+        "receiver": "sapling",
+        "public": null,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling (zcash-test-vectors unified_address #0); at NU8; from coinbase",
+      "address": "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf",
+      "context": {
+        "network": "main",
+        "height": 3685000,
+        "funds": "coinbase"
+      },
+      "expect": {
+        "verdict": "pay_public",
+        "lands": "transparent",
+        "receiver": "p2pkh",
+        "public": true,
+        "fallback": true
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling (zcash-test-vectors unified_address #0); at NU8 + 1; from transparent",
+      "address": "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf",
+      "context": {
+        "network": "main",
+        "height": 3685001,
+        "funds": "transparent"
+      },
+      "expect": {
+        "verdict": "cannot_pay_from_these_funds",
+        "lands": null,
+        "receiver": "sapling",
+        "public": null,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling (zcash-test-vectors unified_address #0); at NU8 + 1; from sapling",
+      "address": "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf",
+      "context": {
+        "network": "main",
+        "height": 3685001,
+        "funds": "sapling"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "sapling",
+        "receiver": "sapling",
+        "public": false,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling (zcash-test-vectors unified_address #0); at NU8 + 1; from ironwood",
+      "address": "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf",
+      "context": {
+        "network": "main",
+        "height": 3685001,
+        "funds": "ironwood"
+      },
+      "expect": {
+        "verdict": "cannot_pay_from_these_funds",
+        "lands": null,
+        "receiver": "sapling",
+        "public": null,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling (zcash-test-vectors unified_address #0); at NU8 + 1; from coinbase",
+      "address": "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf",
+      "context": {
+        "network": "main",
+        "height": 3685001,
+        "funds": "coinbase"
+      },
+      "expect": {
+        "verdict": "pay_public",
+        "lands": "transparent",
+        "receiver": "p2pkh",
+        "public": true,
+        "fallback": true
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling (zcash-test-vectors unified_address #0); at NU6.3; from transparent",
+      "address": "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf",
+      "context": {
+        "network": "main",
+        "height": 3428143,
+        "funds": "transparent"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "sapling",
+        "receiver": "sapling",
+        "public": false,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling (zcash-test-vectors unified_address #0); at NU6.3; from sapling",
+      "address": "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf",
+      "context": {
+        "network": "main",
+        "height": 3428143,
+        "funds": "sapling"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "sapling",
+        "receiver": "sapling",
+        "public": false,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling (zcash-test-vectors unified_address #0); at NU6.3; from ironwood",
+      "address": "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf",
+      "context": {
+        "network": "main",
+        "height": 3428143,
+        "funds": "ironwood"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "sapling",
+        "receiver": "sapling",
+        "public": false,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling (zcash-test-vectors unified_address #0); at NU6.3; from coinbase",
+      "address": "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf",
+      "context": {
+        "network": "main",
+        "height": 3428143,
+        "funds": "coinbase"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "sapling",
+        "receiver": "sapling",
+        "public": false,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling (zcash-test-vectors unified_address #0); at NU6.3 + 1; from transparent",
+      "address": "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf",
+      "context": {
+        "network": "main",
+        "height": 3428144,
+        "funds": "transparent"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "sapling",
+        "receiver": "sapling",
+        "public": false,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling (zcash-test-vectors unified_address #0); at NU6.3 + 1; from sapling",
+      "address": "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf",
+      "context": {
+        "network": "main",
+        "height": 3428144,
+        "funds": "sapling"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "sapling",
+        "receiver": "sapling",
+        "public": false,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling (zcash-test-vectors unified_address #0); at NU6.3 + 1; from ironwood",
+      "address": "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf",
+      "context": {
+        "network": "main",
+        "height": 3428144,
+        "funds": "ironwood"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "sapling",
+        "receiver": "sapling",
+        "public": false,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling (zcash-test-vectors unified_address #0); at NU6.3 + 1; from coinbase",
+      "address": "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf",
+      "context": {
+        "network": "main",
+        "height": 3428144,
+        "funds": "coinbase"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "sapling",
+        "receiver": "sapling",
+        "public": false,
+        "fallback": null
+      }
+    },
+    {
       "name": "R0 UA, Sapling only; after NU8; from transparent",
       "address": "u1eu3dyegpyue9fkk6e0ac8x3jdylk90uu8uxfvwshwd4xylgfc9h8x2wfxvrttgf5xrfr2je9w8ur8qgrc29cex2ddd6gwhfxgvtkyszf",
       "context": {
@@ -344,6 +600,262 @@
       "context": {
         "network": "main",
         "height": 3428142,
+        "funds": "coinbase"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "sapling",
+        "receiver": "sapling",
+        "public": false,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R0 UA, Sapling only; at NU8; from transparent",
+      "address": "u1eu3dyegpyue9fkk6e0ac8x3jdylk90uu8uxfvwshwd4xylgfc9h8x2wfxvrttgf5xrfr2je9w8ur8qgrc29cex2ddd6gwhfxgvtkyszf",
+      "context": {
+        "network": "main",
+        "height": 3685000,
+        "funds": "transparent"
+      },
+      "expect": {
+        "verdict": "cannot_pay_from_these_funds",
+        "lands": null,
+        "receiver": "sapling",
+        "public": null,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R0 UA, Sapling only; at NU8; from sapling",
+      "address": "u1eu3dyegpyue9fkk6e0ac8x3jdylk90uu8uxfvwshwd4xylgfc9h8x2wfxvrttgf5xrfr2je9w8ur8qgrc29cex2ddd6gwhfxgvtkyszf",
+      "context": {
+        "network": "main",
+        "height": 3685000,
+        "funds": "sapling"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "sapling",
+        "receiver": "sapling",
+        "public": false,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R0 UA, Sapling only; at NU8; from ironwood",
+      "address": "u1eu3dyegpyue9fkk6e0ac8x3jdylk90uu8uxfvwshwd4xylgfc9h8x2wfxvrttgf5xrfr2je9w8ur8qgrc29cex2ddd6gwhfxgvtkyszf",
+      "context": {
+        "network": "main",
+        "height": 3685000,
+        "funds": "ironwood"
+      },
+      "expect": {
+        "verdict": "cannot_pay_from_these_funds",
+        "lands": null,
+        "receiver": "sapling",
+        "public": null,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R0 UA, Sapling only; at NU8; from coinbase",
+      "address": "u1eu3dyegpyue9fkk6e0ac8x3jdylk90uu8uxfvwshwd4xylgfc9h8x2wfxvrttgf5xrfr2je9w8ur8qgrc29cex2ddd6gwhfxgvtkyszf",
+      "context": {
+        "network": "main",
+        "height": 3685000,
+        "funds": "coinbase"
+      },
+      "expect": {
+        "verdict": "cannot_pay_from_these_funds",
+        "lands": null,
+        "receiver": "sapling",
+        "public": null,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R0 UA, Sapling only; at NU8 + 1; from transparent",
+      "address": "u1eu3dyegpyue9fkk6e0ac8x3jdylk90uu8uxfvwshwd4xylgfc9h8x2wfxvrttgf5xrfr2je9w8ur8qgrc29cex2ddd6gwhfxgvtkyszf",
+      "context": {
+        "network": "main",
+        "height": 3685001,
+        "funds": "transparent"
+      },
+      "expect": {
+        "verdict": "cannot_pay_from_these_funds",
+        "lands": null,
+        "receiver": "sapling",
+        "public": null,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R0 UA, Sapling only; at NU8 + 1; from sapling",
+      "address": "u1eu3dyegpyue9fkk6e0ac8x3jdylk90uu8uxfvwshwd4xylgfc9h8x2wfxvrttgf5xrfr2je9w8ur8qgrc29cex2ddd6gwhfxgvtkyszf",
+      "context": {
+        "network": "main",
+        "height": 3685001,
+        "funds": "sapling"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "sapling",
+        "receiver": "sapling",
+        "public": false,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R0 UA, Sapling only; at NU8 + 1; from ironwood",
+      "address": "u1eu3dyegpyue9fkk6e0ac8x3jdylk90uu8uxfvwshwd4xylgfc9h8x2wfxvrttgf5xrfr2je9w8ur8qgrc29cex2ddd6gwhfxgvtkyszf",
+      "context": {
+        "network": "main",
+        "height": 3685001,
+        "funds": "ironwood"
+      },
+      "expect": {
+        "verdict": "cannot_pay_from_these_funds",
+        "lands": null,
+        "receiver": "sapling",
+        "public": null,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R0 UA, Sapling only; at NU8 + 1; from coinbase",
+      "address": "u1eu3dyegpyue9fkk6e0ac8x3jdylk90uu8uxfvwshwd4xylgfc9h8x2wfxvrttgf5xrfr2je9w8ur8qgrc29cex2ddd6gwhfxgvtkyszf",
+      "context": {
+        "network": "main",
+        "height": 3685001,
+        "funds": "coinbase"
+      },
+      "expect": {
+        "verdict": "cannot_pay_from_these_funds",
+        "lands": null,
+        "receiver": "sapling",
+        "public": null,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R0 UA, Sapling only; at NU6.3; from transparent",
+      "address": "u1eu3dyegpyue9fkk6e0ac8x3jdylk90uu8uxfvwshwd4xylgfc9h8x2wfxvrttgf5xrfr2je9w8ur8qgrc29cex2ddd6gwhfxgvtkyszf",
+      "context": {
+        "network": "main",
+        "height": 3428143,
+        "funds": "transparent"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "sapling",
+        "receiver": "sapling",
+        "public": false,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R0 UA, Sapling only; at NU6.3; from sapling",
+      "address": "u1eu3dyegpyue9fkk6e0ac8x3jdylk90uu8uxfvwshwd4xylgfc9h8x2wfxvrttgf5xrfr2je9w8ur8qgrc29cex2ddd6gwhfxgvtkyszf",
+      "context": {
+        "network": "main",
+        "height": 3428143,
+        "funds": "sapling"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "sapling",
+        "receiver": "sapling",
+        "public": false,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R0 UA, Sapling only; at NU6.3; from ironwood",
+      "address": "u1eu3dyegpyue9fkk6e0ac8x3jdylk90uu8uxfvwshwd4xylgfc9h8x2wfxvrttgf5xrfr2je9w8ur8qgrc29cex2ddd6gwhfxgvtkyszf",
+      "context": {
+        "network": "main",
+        "height": 3428143,
+        "funds": "ironwood"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "sapling",
+        "receiver": "sapling",
+        "public": false,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R0 UA, Sapling only; at NU6.3; from coinbase",
+      "address": "u1eu3dyegpyue9fkk6e0ac8x3jdylk90uu8uxfvwshwd4xylgfc9h8x2wfxvrttgf5xrfr2je9w8ur8qgrc29cex2ddd6gwhfxgvtkyszf",
+      "context": {
+        "network": "main",
+        "height": 3428143,
+        "funds": "coinbase"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "sapling",
+        "receiver": "sapling",
+        "public": false,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R0 UA, Sapling only; at NU6.3 + 1; from transparent",
+      "address": "u1eu3dyegpyue9fkk6e0ac8x3jdylk90uu8uxfvwshwd4xylgfc9h8x2wfxvrttgf5xrfr2je9w8ur8qgrc29cex2ddd6gwhfxgvtkyszf",
+      "context": {
+        "network": "main",
+        "height": 3428144,
+        "funds": "transparent"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "sapling",
+        "receiver": "sapling",
+        "public": false,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R0 UA, Sapling only; at NU6.3 + 1; from sapling",
+      "address": "u1eu3dyegpyue9fkk6e0ac8x3jdylk90uu8uxfvwshwd4xylgfc9h8x2wfxvrttgf5xrfr2je9w8ur8qgrc29cex2ddd6gwhfxgvtkyszf",
+      "context": {
+        "network": "main",
+        "height": 3428144,
+        "funds": "sapling"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "sapling",
+        "receiver": "sapling",
+        "public": false,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R0 UA, Sapling only; at NU6.3 + 1; from ironwood",
+      "address": "u1eu3dyegpyue9fkk6e0ac8x3jdylk90uu8uxfvwshwd4xylgfc9h8x2wfxvrttgf5xrfr2je9w8ur8qgrc29cex2ddd6gwhfxgvtkyszf",
+      "context": {
+        "network": "main",
+        "height": 3428144,
+        "funds": "ironwood"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "sapling",
+        "receiver": "sapling",
+        "public": false,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R0 UA, Sapling only; at NU6.3 + 1; from coinbase",
+      "address": "u1eu3dyegpyue9fkk6e0ac8x3jdylk90uu8uxfvwshwd4xylgfc9h8x2wfxvrttgf5xrfr2je9w8ur8qgrc29cex2ddd6gwhfxgvtkyszf",
+      "context": {
+        "network": "main",
+        "height": 3428144,
         "funds": "coinbase"
       },
       "expect": {
@@ -531,6 +1043,262 @@
       }
     },
     {
+      "name": "R0 UA, P2SH + Sapling; at NU8; from transparent",
+      "address": "u1j8jgd2veckfxv4lx5snl65cck7afde2hv0hd6hhzdqg65kxyxl7w4jgmjzdcattpmq5p5nm74822kw8hmj8j425f4ljhxu7lxnype5nhfzc6kx3v0qlrv24x2hrtrmlvqspvwq3rqes",
+      "context": {
+        "network": "main",
+        "height": 3685000,
+        "funds": "transparent"
+      },
+      "expect": {
+        "verdict": "cannot_pay_from_these_funds",
+        "lands": null,
+        "receiver": "sapling",
+        "public": null,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R0 UA, P2SH + Sapling; at NU8; from sapling",
+      "address": "u1j8jgd2veckfxv4lx5snl65cck7afde2hv0hd6hhzdqg65kxyxl7w4jgmjzdcattpmq5p5nm74822kw8hmj8j425f4ljhxu7lxnype5nhfzc6kx3v0qlrv24x2hrtrmlvqspvwq3rqes",
+      "context": {
+        "network": "main",
+        "height": 3685000,
+        "funds": "sapling"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "sapling",
+        "receiver": "sapling",
+        "public": false,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R0 UA, P2SH + Sapling; at NU8; from ironwood",
+      "address": "u1j8jgd2veckfxv4lx5snl65cck7afde2hv0hd6hhzdqg65kxyxl7w4jgmjzdcattpmq5p5nm74822kw8hmj8j425f4ljhxu7lxnype5nhfzc6kx3v0qlrv24x2hrtrmlvqspvwq3rqes",
+      "context": {
+        "network": "main",
+        "height": 3685000,
+        "funds": "ironwood"
+      },
+      "expect": {
+        "verdict": "cannot_pay_from_these_funds",
+        "lands": null,
+        "receiver": "sapling",
+        "public": null,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R0 UA, P2SH + Sapling; at NU8; from coinbase",
+      "address": "u1j8jgd2veckfxv4lx5snl65cck7afde2hv0hd6hhzdqg65kxyxl7w4jgmjzdcattpmq5p5nm74822kw8hmj8j425f4ljhxu7lxnype5nhfzc6kx3v0qlrv24x2hrtrmlvqspvwq3rqes",
+      "context": {
+        "network": "main",
+        "height": 3685000,
+        "funds": "coinbase"
+      },
+      "expect": {
+        "verdict": "pay_public",
+        "lands": "transparent",
+        "receiver": "p2sh",
+        "public": true,
+        "fallback": true
+      }
+    },
+    {
+      "name": "R0 UA, P2SH + Sapling; at NU8 + 1; from transparent",
+      "address": "u1j8jgd2veckfxv4lx5snl65cck7afde2hv0hd6hhzdqg65kxyxl7w4jgmjzdcattpmq5p5nm74822kw8hmj8j425f4ljhxu7lxnype5nhfzc6kx3v0qlrv24x2hrtrmlvqspvwq3rqes",
+      "context": {
+        "network": "main",
+        "height": 3685001,
+        "funds": "transparent"
+      },
+      "expect": {
+        "verdict": "cannot_pay_from_these_funds",
+        "lands": null,
+        "receiver": "sapling",
+        "public": null,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R0 UA, P2SH + Sapling; at NU8 + 1; from sapling",
+      "address": "u1j8jgd2veckfxv4lx5snl65cck7afde2hv0hd6hhzdqg65kxyxl7w4jgmjzdcattpmq5p5nm74822kw8hmj8j425f4ljhxu7lxnype5nhfzc6kx3v0qlrv24x2hrtrmlvqspvwq3rqes",
+      "context": {
+        "network": "main",
+        "height": 3685001,
+        "funds": "sapling"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "sapling",
+        "receiver": "sapling",
+        "public": false,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R0 UA, P2SH + Sapling; at NU8 + 1; from ironwood",
+      "address": "u1j8jgd2veckfxv4lx5snl65cck7afde2hv0hd6hhzdqg65kxyxl7w4jgmjzdcattpmq5p5nm74822kw8hmj8j425f4ljhxu7lxnype5nhfzc6kx3v0qlrv24x2hrtrmlvqspvwq3rqes",
+      "context": {
+        "network": "main",
+        "height": 3685001,
+        "funds": "ironwood"
+      },
+      "expect": {
+        "verdict": "cannot_pay_from_these_funds",
+        "lands": null,
+        "receiver": "sapling",
+        "public": null,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R0 UA, P2SH + Sapling; at NU8 + 1; from coinbase",
+      "address": "u1j8jgd2veckfxv4lx5snl65cck7afde2hv0hd6hhzdqg65kxyxl7w4jgmjzdcattpmq5p5nm74822kw8hmj8j425f4ljhxu7lxnype5nhfzc6kx3v0qlrv24x2hrtrmlvqspvwq3rqes",
+      "context": {
+        "network": "main",
+        "height": 3685001,
+        "funds": "coinbase"
+      },
+      "expect": {
+        "verdict": "pay_public",
+        "lands": "transparent",
+        "receiver": "p2sh",
+        "public": true,
+        "fallback": true
+      }
+    },
+    {
+      "name": "R0 UA, P2SH + Sapling; at NU6.3; from transparent",
+      "address": "u1j8jgd2veckfxv4lx5snl65cck7afde2hv0hd6hhzdqg65kxyxl7w4jgmjzdcattpmq5p5nm74822kw8hmj8j425f4ljhxu7lxnype5nhfzc6kx3v0qlrv24x2hrtrmlvqspvwq3rqes",
+      "context": {
+        "network": "main",
+        "height": 3428143,
+        "funds": "transparent"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "sapling",
+        "receiver": "sapling",
+        "public": false,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R0 UA, P2SH + Sapling; at NU6.3; from sapling",
+      "address": "u1j8jgd2veckfxv4lx5snl65cck7afde2hv0hd6hhzdqg65kxyxl7w4jgmjzdcattpmq5p5nm74822kw8hmj8j425f4ljhxu7lxnype5nhfzc6kx3v0qlrv24x2hrtrmlvqspvwq3rqes",
+      "context": {
+        "network": "main",
+        "height": 3428143,
+        "funds": "sapling"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "sapling",
+        "receiver": "sapling",
+        "public": false,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R0 UA, P2SH + Sapling; at NU6.3; from ironwood",
+      "address": "u1j8jgd2veckfxv4lx5snl65cck7afde2hv0hd6hhzdqg65kxyxl7w4jgmjzdcattpmq5p5nm74822kw8hmj8j425f4ljhxu7lxnype5nhfzc6kx3v0qlrv24x2hrtrmlvqspvwq3rqes",
+      "context": {
+        "network": "main",
+        "height": 3428143,
+        "funds": "ironwood"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "sapling",
+        "receiver": "sapling",
+        "public": false,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R0 UA, P2SH + Sapling; at NU6.3; from coinbase",
+      "address": "u1j8jgd2veckfxv4lx5snl65cck7afde2hv0hd6hhzdqg65kxyxl7w4jgmjzdcattpmq5p5nm74822kw8hmj8j425f4ljhxu7lxnype5nhfzc6kx3v0qlrv24x2hrtrmlvqspvwq3rqes",
+      "context": {
+        "network": "main",
+        "height": 3428143,
+        "funds": "coinbase"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "sapling",
+        "receiver": "sapling",
+        "public": false,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R0 UA, P2SH + Sapling; at NU6.3 + 1; from transparent",
+      "address": "u1j8jgd2veckfxv4lx5snl65cck7afde2hv0hd6hhzdqg65kxyxl7w4jgmjzdcattpmq5p5nm74822kw8hmj8j425f4ljhxu7lxnype5nhfzc6kx3v0qlrv24x2hrtrmlvqspvwq3rqes",
+      "context": {
+        "network": "main",
+        "height": 3428144,
+        "funds": "transparent"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "sapling",
+        "receiver": "sapling",
+        "public": false,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R0 UA, P2SH + Sapling; at NU6.3 + 1; from sapling",
+      "address": "u1j8jgd2veckfxv4lx5snl65cck7afde2hv0hd6hhzdqg65kxyxl7w4jgmjzdcattpmq5p5nm74822kw8hmj8j425f4ljhxu7lxnype5nhfzc6kx3v0qlrv24x2hrtrmlvqspvwq3rqes",
+      "context": {
+        "network": "main",
+        "height": 3428144,
+        "funds": "sapling"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "sapling",
+        "receiver": "sapling",
+        "public": false,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R0 UA, P2SH + Sapling; at NU6.3 + 1; from ironwood",
+      "address": "u1j8jgd2veckfxv4lx5snl65cck7afde2hv0hd6hhzdqg65kxyxl7w4jgmjzdcattpmq5p5nm74822kw8hmj8j425f4ljhxu7lxnype5nhfzc6kx3v0qlrv24x2hrtrmlvqspvwq3rqes",
+      "context": {
+        "network": "main",
+        "height": 3428144,
+        "funds": "ironwood"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "sapling",
+        "receiver": "sapling",
+        "public": false,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R0 UA, P2SH + Sapling; at NU6.3 + 1; from coinbase",
+      "address": "u1j8jgd2veckfxv4lx5snl65cck7afde2hv0hd6hhzdqg65kxyxl7w4jgmjzdcattpmq5p5nm74822kw8hmj8j425f4ljhxu7lxnype5nhfzc6kx3v0qlrv24x2hrtrmlvqspvwq3rqes",
+      "context": {
+        "network": "main",
+        "height": 3428144,
+        "funds": "coinbase"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "sapling",
+        "receiver": "sapling",
+        "public": false,
+        "fallback": null
+      }
+    },
+    {
       "name": "R0 UA, P2PKH + Sapling + Orchard; after NU8; from transparent",
       "address": "u1m2p65qdnhexpfcmejjf6hjqd485xwfsrlf3cvc6wx5xhwrcq8myrdlqyhdpklz5d87ct0epfty0cr9d6q9fqtycx0j3vdhc2tzmkeejhtdqj3zrjqk3dd5ufpqkmueg89e6a6alvpaaxcx4fxsxqk4yj7g8dayn94d3afrsx66m3vq4rk03hc0ufmtkcm8wca7xja42f9kjau9708z7",
       "context": {
@@ -701,6 +1469,262 @@
       "expect": {
         "verdict": "pay",
         "lands": "orchard",
+        "receiver": "orchard",
+        "public": false,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling + Orchard; at NU8; from transparent",
+      "address": "u1m2p65qdnhexpfcmejjf6hjqd485xwfsrlf3cvc6wx5xhwrcq8myrdlqyhdpklz5d87ct0epfty0cr9d6q9fqtycx0j3vdhc2tzmkeejhtdqj3zrjqk3dd5ufpqkmueg89e6a6alvpaaxcx4fxsxqk4yj7g8dayn94d3afrsx66m3vq4rk03hc0ufmtkcm8wca7xja42f9kjau9708z7",
+      "context": {
+        "network": "main",
+        "height": 3685000,
+        "funds": "transparent"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "ironwood",
+        "receiver": "orchard",
+        "public": false,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling + Orchard; at NU8; from sapling",
+      "address": "u1m2p65qdnhexpfcmejjf6hjqd485xwfsrlf3cvc6wx5xhwrcq8myrdlqyhdpklz5d87ct0epfty0cr9d6q9fqtycx0j3vdhc2tzmkeejhtdqj3zrjqk3dd5ufpqkmueg89e6a6alvpaaxcx4fxsxqk4yj7g8dayn94d3afrsx66m3vq4rk03hc0ufmtkcm8wca7xja42f9kjau9708z7",
+      "context": {
+        "network": "main",
+        "height": 3685000,
+        "funds": "sapling"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "ironwood",
+        "receiver": "orchard",
+        "public": false,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling + Orchard; at NU8; from ironwood",
+      "address": "u1m2p65qdnhexpfcmejjf6hjqd485xwfsrlf3cvc6wx5xhwrcq8myrdlqyhdpklz5d87ct0epfty0cr9d6q9fqtycx0j3vdhc2tzmkeejhtdqj3zrjqk3dd5ufpqkmueg89e6a6alvpaaxcx4fxsxqk4yj7g8dayn94d3afrsx66m3vq4rk03hc0ufmtkcm8wca7xja42f9kjau9708z7",
+      "context": {
+        "network": "main",
+        "height": 3685000,
+        "funds": "ironwood"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "ironwood",
+        "receiver": "orchard",
+        "public": false,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling + Orchard; at NU8; from coinbase",
+      "address": "u1m2p65qdnhexpfcmejjf6hjqd485xwfsrlf3cvc6wx5xhwrcq8myrdlqyhdpklz5d87ct0epfty0cr9d6q9fqtycx0j3vdhc2tzmkeejhtdqj3zrjqk3dd5ufpqkmueg89e6a6alvpaaxcx4fxsxqk4yj7g8dayn94d3afrsx66m3vq4rk03hc0ufmtkcm8wca7xja42f9kjau9708z7",
+      "context": {
+        "network": "main",
+        "height": 3685000,
+        "funds": "coinbase"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "ironwood",
+        "receiver": "orchard",
+        "public": false,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling + Orchard; at NU8 + 1; from transparent",
+      "address": "u1m2p65qdnhexpfcmejjf6hjqd485xwfsrlf3cvc6wx5xhwrcq8myrdlqyhdpklz5d87ct0epfty0cr9d6q9fqtycx0j3vdhc2tzmkeejhtdqj3zrjqk3dd5ufpqkmueg89e6a6alvpaaxcx4fxsxqk4yj7g8dayn94d3afrsx66m3vq4rk03hc0ufmtkcm8wca7xja42f9kjau9708z7",
+      "context": {
+        "network": "main",
+        "height": 3685001,
+        "funds": "transparent"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "ironwood",
+        "receiver": "orchard",
+        "public": false,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling + Orchard; at NU8 + 1; from sapling",
+      "address": "u1m2p65qdnhexpfcmejjf6hjqd485xwfsrlf3cvc6wx5xhwrcq8myrdlqyhdpklz5d87ct0epfty0cr9d6q9fqtycx0j3vdhc2tzmkeejhtdqj3zrjqk3dd5ufpqkmueg89e6a6alvpaaxcx4fxsxqk4yj7g8dayn94d3afrsx66m3vq4rk03hc0ufmtkcm8wca7xja42f9kjau9708z7",
+      "context": {
+        "network": "main",
+        "height": 3685001,
+        "funds": "sapling"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "ironwood",
+        "receiver": "orchard",
+        "public": false,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling + Orchard; at NU8 + 1; from ironwood",
+      "address": "u1m2p65qdnhexpfcmejjf6hjqd485xwfsrlf3cvc6wx5xhwrcq8myrdlqyhdpklz5d87ct0epfty0cr9d6q9fqtycx0j3vdhc2tzmkeejhtdqj3zrjqk3dd5ufpqkmueg89e6a6alvpaaxcx4fxsxqk4yj7g8dayn94d3afrsx66m3vq4rk03hc0ufmtkcm8wca7xja42f9kjau9708z7",
+      "context": {
+        "network": "main",
+        "height": 3685001,
+        "funds": "ironwood"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "ironwood",
+        "receiver": "orchard",
+        "public": false,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling + Orchard; at NU8 + 1; from coinbase",
+      "address": "u1m2p65qdnhexpfcmejjf6hjqd485xwfsrlf3cvc6wx5xhwrcq8myrdlqyhdpklz5d87ct0epfty0cr9d6q9fqtycx0j3vdhc2tzmkeejhtdqj3zrjqk3dd5ufpqkmueg89e6a6alvpaaxcx4fxsxqk4yj7g8dayn94d3afrsx66m3vq4rk03hc0ufmtkcm8wca7xja42f9kjau9708z7",
+      "context": {
+        "network": "main",
+        "height": 3685001,
+        "funds": "coinbase"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "ironwood",
+        "receiver": "orchard",
+        "public": false,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling + Orchard; at NU6.3; from transparent",
+      "address": "u1m2p65qdnhexpfcmejjf6hjqd485xwfsrlf3cvc6wx5xhwrcq8myrdlqyhdpklz5d87ct0epfty0cr9d6q9fqtycx0j3vdhc2tzmkeejhtdqj3zrjqk3dd5ufpqkmueg89e6a6alvpaaxcx4fxsxqk4yj7g8dayn94d3afrsx66m3vq4rk03hc0ufmtkcm8wca7xja42f9kjau9708z7",
+      "context": {
+        "network": "main",
+        "height": 3428143,
+        "funds": "transparent"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "ironwood",
+        "receiver": "orchard",
+        "public": false,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling + Orchard; at NU6.3; from sapling",
+      "address": "u1m2p65qdnhexpfcmejjf6hjqd485xwfsrlf3cvc6wx5xhwrcq8myrdlqyhdpklz5d87ct0epfty0cr9d6q9fqtycx0j3vdhc2tzmkeejhtdqj3zrjqk3dd5ufpqkmueg89e6a6alvpaaxcx4fxsxqk4yj7g8dayn94d3afrsx66m3vq4rk03hc0ufmtkcm8wca7xja42f9kjau9708z7",
+      "context": {
+        "network": "main",
+        "height": 3428143,
+        "funds": "sapling"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "ironwood",
+        "receiver": "orchard",
+        "public": false,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling + Orchard; at NU6.3; from ironwood",
+      "address": "u1m2p65qdnhexpfcmejjf6hjqd485xwfsrlf3cvc6wx5xhwrcq8myrdlqyhdpklz5d87ct0epfty0cr9d6q9fqtycx0j3vdhc2tzmkeejhtdqj3zrjqk3dd5ufpqkmueg89e6a6alvpaaxcx4fxsxqk4yj7g8dayn94d3afrsx66m3vq4rk03hc0ufmtkcm8wca7xja42f9kjau9708z7",
+      "context": {
+        "network": "main",
+        "height": 3428143,
+        "funds": "ironwood"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "ironwood",
+        "receiver": "orchard",
+        "public": false,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling + Orchard; at NU6.3; from coinbase",
+      "address": "u1m2p65qdnhexpfcmejjf6hjqd485xwfsrlf3cvc6wx5xhwrcq8myrdlqyhdpklz5d87ct0epfty0cr9d6q9fqtycx0j3vdhc2tzmkeejhtdqj3zrjqk3dd5ufpqkmueg89e6a6alvpaaxcx4fxsxqk4yj7g8dayn94d3afrsx66m3vq4rk03hc0ufmtkcm8wca7xja42f9kjau9708z7",
+      "context": {
+        "network": "main",
+        "height": 3428143,
+        "funds": "coinbase"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "ironwood",
+        "receiver": "orchard",
+        "public": false,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling + Orchard; at NU6.3 + 1; from transparent",
+      "address": "u1m2p65qdnhexpfcmejjf6hjqd485xwfsrlf3cvc6wx5xhwrcq8myrdlqyhdpklz5d87ct0epfty0cr9d6q9fqtycx0j3vdhc2tzmkeejhtdqj3zrjqk3dd5ufpqkmueg89e6a6alvpaaxcx4fxsxqk4yj7g8dayn94d3afrsx66m3vq4rk03hc0ufmtkcm8wca7xja42f9kjau9708z7",
+      "context": {
+        "network": "main",
+        "height": 3428144,
+        "funds": "transparent"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "ironwood",
+        "receiver": "orchard",
+        "public": false,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling + Orchard; at NU6.3 + 1; from sapling",
+      "address": "u1m2p65qdnhexpfcmejjf6hjqd485xwfsrlf3cvc6wx5xhwrcq8myrdlqyhdpklz5d87ct0epfty0cr9d6q9fqtycx0j3vdhc2tzmkeejhtdqj3zrjqk3dd5ufpqkmueg89e6a6alvpaaxcx4fxsxqk4yj7g8dayn94d3afrsx66m3vq4rk03hc0ufmtkcm8wca7xja42f9kjau9708z7",
+      "context": {
+        "network": "main",
+        "height": 3428144,
+        "funds": "sapling"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "ironwood",
+        "receiver": "orchard",
+        "public": false,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling + Orchard; at NU6.3 + 1; from ironwood",
+      "address": "u1m2p65qdnhexpfcmejjf6hjqd485xwfsrlf3cvc6wx5xhwrcq8myrdlqyhdpklz5d87ct0epfty0cr9d6q9fqtycx0j3vdhc2tzmkeejhtdqj3zrjqk3dd5ufpqkmueg89e6a6alvpaaxcx4fxsxqk4yj7g8dayn94d3afrsx66m3vq4rk03hc0ufmtkcm8wca7xja42f9kjau9708z7",
+      "context": {
+        "network": "main",
+        "height": 3428144,
+        "funds": "ironwood"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "ironwood",
+        "receiver": "orchard",
+        "public": false,
+        "fallback": null
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling + Orchard; at NU6.3 + 1; from coinbase",
+      "address": "u1m2p65qdnhexpfcmejjf6hjqd485xwfsrlf3cvc6wx5xhwrcq8myrdlqyhdpklz5d87ct0epfty0cr9d6q9fqtycx0j3vdhc2tzmkeejhtdqj3zrjqk3dd5ufpqkmueg89e6a6alvpaaxcx4fxsxqk4yj7g8dayn94d3afrsx66m3vq4rk03hc0ufmtkcm8wca7xja42f9kjau9708z7",
+      "context": {
+        "network": "main",
+        "height": 3428144,
+        "funds": "coinbase"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "ironwood",
         "receiver": "orchard",
         "public": false,
         "fallback": null
@@ -1719,6 +2743,262 @@
       }
     },
     {
+      "name": "Sapling zs1; at NU8; from transparent",
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "context": {
+        "network": "main",
+        "height": 3685000,
+        "funds": "transparent"
+      },
+      "expect": {
+        "verdict": "cannot_pay_from_these_funds",
+        "lands": null,
+        "receiver": "sapling",
+        "public": null,
+        "fallback": null
+      }
+    },
+    {
+      "name": "Sapling zs1; at NU8; from sapling",
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "context": {
+        "network": "main",
+        "height": 3685000,
+        "funds": "sapling"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "sapling",
+        "receiver": "sapling",
+        "public": false,
+        "fallback": null
+      }
+    },
+    {
+      "name": "Sapling zs1; at NU8; from ironwood",
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "context": {
+        "network": "main",
+        "height": 3685000,
+        "funds": "ironwood"
+      },
+      "expect": {
+        "verdict": "cannot_pay_from_these_funds",
+        "lands": null,
+        "receiver": "sapling",
+        "public": null,
+        "fallback": null
+      }
+    },
+    {
+      "name": "Sapling zs1; at NU8; from coinbase",
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "context": {
+        "network": "main",
+        "height": 3685000,
+        "funds": "coinbase"
+      },
+      "expect": {
+        "verdict": "cannot_pay_from_these_funds",
+        "lands": null,
+        "receiver": "sapling",
+        "public": null,
+        "fallback": null
+      }
+    },
+    {
+      "name": "Sapling zs1; at NU8 + 1; from transparent",
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "context": {
+        "network": "main",
+        "height": 3685001,
+        "funds": "transparent"
+      },
+      "expect": {
+        "verdict": "cannot_pay_from_these_funds",
+        "lands": null,
+        "receiver": "sapling",
+        "public": null,
+        "fallback": null
+      }
+    },
+    {
+      "name": "Sapling zs1; at NU8 + 1; from sapling",
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "context": {
+        "network": "main",
+        "height": 3685001,
+        "funds": "sapling"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "sapling",
+        "receiver": "sapling",
+        "public": false,
+        "fallback": null
+      }
+    },
+    {
+      "name": "Sapling zs1; at NU8 + 1; from ironwood",
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "context": {
+        "network": "main",
+        "height": 3685001,
+        "funds": "ironwood"
+      },
+      "expect": {
+        "verdict": "cannot_pay_from_these_funds",
+        "lands": null,
+        "receiver": "sapling",
+        "public": null,
+        "fallback": null
+      }
+    },
+    {
+      "name": "Sapling zs1; at NU8 + 1; from coinbase",
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "context": {
+        "network": "main",
+        "height": 3685001,
+        "funds": "coinbase"
+      },
+      "expect": {
+        "verdict": "cannot_pay_from_these_funds",
+        "lands": null,
+        "receiver": "sapling",
+        "public": null,
+        "fallback": null
+      }
+    },
+    {
+      "name": "Sapling zs1; at NU6.3; from transparent",
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "context": {
+        "network": "main",
+        "height": 3428143,
+        "funds": "transparent"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "sapling",
+        "receiver": "sapling",
+        "public": false,
+        "fallback": null
+      }
+    },
+    {
+      "name": "Sapling zs1; at NU6.3; from sapling",
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "context": {
+        "network": "main",
+        "height": 3428143,
+        "funds": "sapling"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "sapling",
+        "receiver": "sapling",
+        "public": false,
+        "fallback": null
+      }
+    },
+    {
+      "name": "Sapling zs1; at NU6.3; from ironwood",
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "context": {
+        "network": "main",
+        "height": 3428143,
+        "funds": "ironwood"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "sapling",
+        "receiver": "sapling",
+        "public": false,
+        "fallback": null
+      }
+    },
+    {
+      "name": "Sapling zs1; at NU6.3; from coinbase",
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "context": {
+        "network": "main",
+        "height": 3428143,
+        "funds": "coinbase"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "sapling",
+        "receiver": "sapling",
+        "public": false,
+        "fallback": null
+      }
+    },
+    {
+      "name": "Sapling zs1; at NU6.3 + 1; from transparent",
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "context": {
+        "network": "main",
+        "height": 3428144,
+        "funds": "transparent"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "sapling",
+        "receiver": "sapling",
+        "public": false,
+        "fallback": null
+      }
+    },
+    {
+      "name": "Sapling zs1; at NU6.3 + 1; from sapling",
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "context": {
+        "network": "main",
+        "height": 3428144,
+        "funds": "sapling"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "sapling",
+        "receiver": "sapling",
+        "public": false,
+        "fallback": null
+      }
+    },
+    {
+      "name": "Sapling zs1; at NU6.3 + 1; from ironwood",
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "context": {
+        "network": "main",
+        "height": 3428144,
+        "funds": "ironwood"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "sapling",
+        "receiver": "sapling",
+        "public": false,
+        "fallback": null
+      }
+    },
+    {
+      "name": "Sapling zs1; at NU6.3 + 1; from coinbase",
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "context": {
+        "network": "main",
+        "height": 3428144,
+        "funds": "coinbase"
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "sapling",
+        "receiver": "sapling",
+        "public": false,
+        "fallback": null
+      }
+    },
+    {
       "name": "TEX (zcash-test-vectors zip_0320 #0); after NU8; from transparent",
       "address": "tex10wur2u9clts5dcpu2vc6qg93uzyj7cca2xm732",
       "context": {
@@ -2469,6 +3749,63 @@
       "context": {
         "network": "main",
         "height": 3685100,
+        "funds": "ironwood",
+        "sender": {
+          "allowPublicFallback": true
+        }
+      },
+      "expect": {
+        "verdict": "pay_public",
+        "lands": "transparent",
+        "receiver": "p2pkh",
+        "public": true,
+        "fallback": true
+      }
+    },
+    {
+      "name": "P2PKH + Sapling UA, sender opting into the proposed public fallback; before NU8; from ironwood",
+      "address": "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf",
+      "context": {
+        "network": "main",
+        "height": 3684999,
+        "funds": "ironwood",
+        "sender": {
+          "allowPublicFallback": true
+        }
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "sapling",
+        "receiver": "sapling",
+        "public": false,
+        "fallback": null
+      }
+    },
+    {
+      "name": "P2PKH + Sapling UA, sender opting into the proposed public fallback; at NU8; from ironwood",
+      "address": "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf",
+      "context": {
+        "network": "main",
+        "height": 3685000,
+        "funds": "ironwood",
+        "sender": {
+          "allowPublicFallback": true
+        }
+      },
+      "expect": {
+        "verdict": "pay_public",
+        "lands": "transparent",
+        "receiver": "p2pkh",
+        "public": true,
+        "fallback": true
+      }
+    },
+    {
+      "name": "P2PKH + Sapling UA, sender opting into the proposed public fallback; at NU8 + 1; from ironwood",
+      "address": "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf",
+      "context": {
+        "network": "main",
+        "height": 3685001,
         "funds": "ironwood",
         "sender": {
           "allowPublicFallback": true

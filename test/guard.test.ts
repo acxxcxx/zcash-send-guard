@@ -220,3 +220,35 @@ function le64(n: bigint): Uint8Array {
   new DataView(b.buffer).setBigUint64(0, n, true);
   return b;
 }
+
+test("upgrade boundary: a P2PKH + Sapling UA paid from Ironwood changes verdict exactly at the NU8 block", () => {
+  const ua = encodeUnified("u", "main", [t, s]);
+  const at = (height: number, sender = {}) => checkRecipient(ua, { network: "main", height, funds: "ironwood", sender });
+  assert.equal(at(NU8 - 1).verdict, "pay");
+  assert.equal(at(NU8 - 1).lands, "sapling");
+  assert.equal(at(NU8).verdict, "cannot_pay_from_these_funds");
+  assert.equal(at(NU8 + 1).verdict, "cannot_pay_from_these_funds");
+  // with the consented fallback, NU8 is where a shielded payment becomes a public one
+  assert.equal(at(NU8 - 1, { allowPublicFallback: true }).lands, "sapling");
+  assert.deepEqual([at(NU8, { allowPublicFallback: true }).verdict, at(NU8, { allowPublicFallback: true }).lands], ["pay_public", "transparent"]);
+});
+
+test("recheckAt: the next payment height at which the verdict could change (a hint, never a reason to skip a re-check)", () => {
+  assert.equal(checkRecipient(ZS, { network: "main", height: NU8 - 10, funds: "ironwood" }).recheckAt, NU8);
+  assert.equal(checkRecipient(ZS, { network: "main", height: NU63 - 5, funds: "sapling" }).recheckAt, NU63);
+  assert.equal(checkRecipient(ZS, { network: "main", height: NU8 - 1, funds: "sapling" }).recheckAt, NU8);
+  // no change scheduled in these rules after NU8, and none known without a height
+  assert.equal(checkRecipient(ZS, { network: "main", height: NU8 + 100, funds: "sapling" }).recheckAt, undefined);
+  assert.equal(checkRecipient(ZS, { network: "main", funds: "sapling" }).recheckAt, undefined);
+  // an address expiry height comes first when it is nearer: the first h with h + 120 > E_h
+  const ua = "zu1jn75qa00cea69xtz3ncl6d4lvxqzzyxq500km3jd4g3gupc5s5hf00gxf9truqgf7n32vhwy0qg3qevvcdgk2e0my9fn269hcjvzsf2umpwq8ew2d2";
+  const E = 2_296_784;
+  assert.equal(checkRecipient(ua, { network: "main", height: E - 200, funds: "sapling" }).recheckAt, E - 120 + 1);
+  assert.equal(checkRecipient(ua, { network: "main", height: E - 200, funds: "sapling", expiryDelta: 40 }).recheckAt, E - 40 + 1);
+  // verdicts that can't change with height carry none
+  assert.equal(checkRecipient(ua, { network: "main", height: E + 2, funds: "sapling" }).recheckAt, undefined);
+  assert.equal(checkRecipient("t1notanaddress", { network: "main", height: NU8 - 10, funds: "sapling" }).recheckAt, undefined);
+  // Testnet heights are used on Testnet
+  const zsTest = bech32Encode("ztestsapling", SAPLING, "bech32");
+  assert.equal(checkRecipient(zsTest, { network: "test", height: ACTIVATION.nu8.test - 3, funds: "ironwood" }).recheckAt, ACTIVATION.nu8.test);
+});

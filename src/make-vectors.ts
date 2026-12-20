@@ -45,9 +45,12 @@ const A: Record<string, string> = {
 
 const FUNDS = ["transparent", "sapling", "ironwood", "coinbase"] as const;
 const heights: [string, number][] = [["after NU8", NU8 + 100], ["before NU8", NU8 - 1], ["before NU6.3", NU63 - 1]];
+// H - 1 / H / H + 1 around each upgrade for receivers whose payability changes there ("before" is H - 1).
+const boundary: [string, number][] = [["at NU8", NU8], ["at NU8 + 1", NU8 + 1], ["at NU6.3", NU63], ["at NU6.3 + 1", NU63 + 1]];
 const cases: unknown[] = [];
 for (const [name, address] of Object.entries(A)) {
-  const hs = /PQ|Sapling|Orchard|UA/.test(name) && !/Testnet|expiry|MUST|forbidden|undefined scheme|pk_d/.test(name) ? heights : heights.slice(0, 1);
+  const hs = [...(/PQ|Sapling|Orchard|UA/.test(name) && !/Testnet|expiry|MUST|forbidden|undefined scheme|pk_d/.test(name) ? heights : heights.slice(0, 1))];
+  if (/Sapling/.test(name) && !/forbidden|pk_d/.test(name)) hs.push(...boundary);
   for (const [hn0, height] of hs) {
     const hn = /expiry height/.test(name) ? "at E_h - 119 (default expiry delta 120)" : hn0;
     for (const funds of FUNDS) {
@@ -69,9 +72,14 @@ for (const [name, address, sender] of [
   ["Orchard + PQ, sender without ZIP 273", A["R2 tu, Orchard + PQ"], { pq: false }],
   ["zu, sender without ZIP 316 Revision 2", A["R2 zu, Orchard only"], { revision2: false }],
 ] as const) {
-  const ctx: SendContext = { network: "main", height: NU8 + 100, funds: "shielded" in sender ? "transparent" : "ironwood", sender };
-  const v = checkRecipient(address as string, ctx);
-  cases.push({ name: `${name}; after NU8; from ${ctx.funds}`, address, context: ctx, expect: { verdict: v.verdict, lands: v.lands ?? null, receiver: v.receiver ?? null, public: v.public ?? null, fallback: v.fallback ?? null } });
+  // The consented fallback is where a shielded payment turns public, at exactly the NU8 block: H - 1 / H / H + 1.
+  const at: [string, number][] = "allowPublicFallback" in sender
+    ? [["after NU8", NU8 + 100], ["before NU8", NU8 - 1], ["at NU8", NU8], ["at NU8 + 1", NU8 + 1]] : [["after NU8", NU8 + 100]];
+  for (const [hn, height] of at) {
+    const ctx: SendContext = { network: "main", height, funds: "shielded" in sender ? "transparent" : "ironwood", sender };
+    const v = checkRecipient(address as string, ctx);
+    cases.push({ name: `${name}; ${hn}; from ${ctx.funds}`, address, context: ctx, expect: { verdict: v.verdict, lands: v.lands ?? null, receiver: v.receiver ?? null, public: v.public ?? null, fallback: v.fallback ?? null } });
+  }
 }
 
 console.log(JSON.stringify({ description: "Recipient payability vectors (draft ZIP Recipient Payability). context.height is the height of the block the payment is mined in; context.expiryDelta defaults to 120; sender capabilities tex, revision2 and pq default to true, allowPublicFallback to false.", source: "https://github.com/cryppit/zcash-send-guard", cases }, null, 2));

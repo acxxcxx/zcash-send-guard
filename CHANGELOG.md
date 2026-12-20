@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.2.0 (unreleased)
+
+From the first review of the draft ZIP on the Zcash Community Forum.
+
+- Vectors: 240 cases (from 157). Every address with a Sapling receiver is now tested at H - 1, H and H + 1 around the
+  NU6.3 and NU8 activation heights, from every funding pool, plus the consented public fallback around NU8. The 157
+  earlier cases are unchanged.
+- `recheckAt` on a verdict: the next payment height at which it could change (an upgrade, or an address expiry height
+  coming into reach). A hint for when a re-check is urgent; it never replaces the re-check when the transaction is built.
+- Draft ZIP: a Sender must re-run the procedure when it builds the transaction, must ask the user again if the verdict,
+  receiver or landing pool changed (in either direction), and consent to a public payment applies only to the address,
+  receiver and verdict it was given for.
+
 ## 1.1.0 (2026-12-20)
 
 - `checkPayoutBatch` also returns `twoSteps`: the payable TEX recipients that need two transactions when paid from

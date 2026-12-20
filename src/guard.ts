@@ -70,6 +70,13 @@ export interface Verdict {
    * given, so that expiry wasn't checked.
    */
   expiryUnchecked?: boolean;
+  /**
+   * A scheduling hint: the next payment height at which this verdict could change (an upgrade activation, or the
+   * address's expiry height coming into reach). It tells a wallet when a re-check becomes urgent, never when one
+   * becomes unnecessary: the check must still be run again when the transaction is built. Absent when no height was
+   * given, when no change is scheduled in these rules, or when the verdict can't change with height.
+   */
+  recheckAt?: number;
 }
 
 /** Activation heights: NU5 (ZIP 252), NU6.3 (ZIP 258), NU8 (ZIP 280). */
@@ -88,7 +95,21 @@ const COINBASE_TRANSPARENT = "Block rewards sent to a transparent address are pu
 
 const FUNDS_NAME: Record<Funds, string> = { transparent: "transparent", sapling: "Sapling", ironwood: "shielded (Ironwood)", coinbase: "block reward" };
 
+const FIXED: ReadonlySet<VerdictCode> = new Set(["invalid", "wrong_network", "expired", "unsupported_address"]);
+
 export function checkRecipient(address: string, ctx: SendContext): Verdict {
+  const v = verdictFor(address, ctx);
+  if (ctx.height === undefined || FIXED.has(v.verdict)) return v;
+  const h = ctx.height;
+  const next: number[] = Object.values(ACTIVATION).map((a) => a[ctx.network]).filter((a) => a > h);
+  if (v.expiryHeight !== undefined) {
+    const first = v.expiryHeight - (ctx.funds === "coinbase" ? 0 : (ctx.expiryDelta ?? DEFAULT_EXPIRY_DELTA)) + 1;
+    if (first > h) next.push(first);
+  }
+  return next.length ? { ...v, recheckAt: Math.min(...next) } : v;
+}
+
+function verdictFor(address: string, ctx: SendContext): Verdict {
   const active = (up: keyof typeof ACTIVATION): boolean => ctx.height === undefined || ctx.height >= ACTIVATION[up][ctx.network];
   if (!active("nu5")) throw new RangeError("Payment heights before NU5 are out of scope");
   if (ctx.funds === "ironwood" && !active("nu6_3")) throw new RangeError("Ironwood funds can't exist before NU6.3 (ZIP 258)");

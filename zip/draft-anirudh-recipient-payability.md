@@ -188,6 +188,31 @@ pool the payment lands in: Ironwood, Orchard, Sapling, transparent, or PQ.
         ZIP 316 already allows.
    5. If no Receiver is supported, return `wallet_cannot_pay`.
 
+## Re-checking at build time
+
+A verdict holds for one payment height. A Sender that checks an address when it is entered and
+builds the transaction later can cross an upgrade in between, and the same address can go from
+`pay` landing in Sapling to `cannot_pay_from_these_funds`, or, with [Amendment to ZIP 316], to
+`pay_public`.
+
+* A Sender MUST apply the procedure again when it builds the transaction, with the payment height
+  of that transaction. It MUST NOT build from a verdict computed earlier.
+* If the verdict, the Receiver or the landing pool differs from what the user was shown, the Sender
+  MUST show the new result and MUST obtain the user's confirmation again before sending. This
+  applies whichever way the change goes: a payment that becomes payable, or lands in a different
+  pool, is still not the payment the user confirmed.
+* Consent to a public payment (`pay_public`, `pay_two_steps`, or a fallback under [Amendment to ZIP
+  316]) applies to the recipient string, the Receiver and the verdict it was given for. A Sender
+  MUST NOT apply it to any other.
+* A Sender MAY compute, for a verdict at height $h$, the next payment height above $h$ at which the
+  verdict could change: the next upgrade activation height, or the first height at which an Address
+  Expiry Height comes into reach (step 7.3). This is a scheduling hint only: it says when a re-check
+  becomes urgent, and MUST NOT be used to skip the re-check at build time.
+
+Once a transaction is built, its consensus branch ID ties it to the rules on one side of the upgrade,
+so a built transaction can't be mined under rules it wasn't built for. The window this section
+closes is between the check and the build.
+
 ## Amendment to ZIP 316
 
 This ZIP proposes adding the following to the Sender requirements of ZIP 316, after the sentence
@@ -225,6 +250,9 @@ Without the amendment, the verdict in this case is `cannot_pay_from_these_funds`
 Test vectors are in `vectors/payability.json` in the reference implementation. Each case gives a
 recipient string, the context and the expected verdict, landing pool, Receiver and fallback flag.
 Addresses are taken from zcash-test-vectors where one exists, or built from their Receiver bytes.
+Every address with a Sapling Receiver is tested at $H - 1$, $H$ and $H + 1$ around the NU6.3 and NU8
+activation heights $H$, from every funding pool, where an off-by-one would turn a correct refusal
+into a privacy downgrade.
 
 
 # Rationale
@@ -241,6 +269,13 @@ the user's consent, so the payment can still be made without a hidden loss of pr
 **Why a PQ receiver in a Revision 0 address is accepted.** ZIP 273 forbids Producers from putting
 it there, but places no rule on Consumers, [^zip-0273-receiver] and librustzcash accepts it when
 decoding. [^librustzcash-pq-r0] This ZIP follows the Consumer behaviour.
+
+**Why re-check at build time instead of trusting an expiry.** A cached verdict with an expiry
+invites a wallet to trust the expiry and never notice that its own view of the height or branch was
+wrong. The check is cheap next to building and broadcasting a transaction, so the rule is to run it
+again every time; the next-change height is allowed only as a hint. Asking again in both directions
+keeps the rule symmetric, which is simpler for implementers than an exception for changes that look
+like good news.
 
 **Why expiry comes before Receiver selection.** An expired address can't be paid whatever its
 Receivers, and the user's remedy (ask for a new address) is the same in every case.
@@ -273,6 +308,12 @@ tested against the zcash-test-vectors for those ZIPs.
   asks block template software to reject Sapling-only miner addresses?
 * **Where the amendment belongs.** It could be made directly to ZIP 316, which ZIP 280 lists as
   updated for NU8, [^zip-0280] rather than proposed here.
+
+
+# Acknowledgements
+
+Thanks to anggadzatma, whose review on the Zcash Community Forum led to the section on re-checking at
+build time, consent bound to the Receiver, and the test vectors around activation heights.
 
 
 # References

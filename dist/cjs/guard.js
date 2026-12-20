@@ -18,7 +18,21 @@ const PQ_SCHEMES = { 1: "nu8" };
 const DEFAULT_EXPIRY_DELTA = 120;
 const COINBASE_TRANSPARENT = "Block rewards sent to a transparent address are public, can be spent only after 100 blocks, and must be shielded before they can be spent.";
 const FUNDS_NAME = { transparent: "transparent", sapling: "Sapling", ironwood: "shielded (Ironwood)", coinbase: "block reward" };
+const FIXED = new Set(["invalid", "wrong_network", "expired", "unsupported_address"]);
 function checkRecipient(address, ctx) {
+    const v = verdictFor(address, ctx);
+    if (ctx.height === undefined || FIXED.has(v.verdict))
+        return v;
+    const h = ctx.height;
+    const next = Object.values(exports.ACTIVATION).map((a) => a[ctx.network]).filter((a) => a > h);
+    if (v.expiryHeight !== undefined) {
+        const first = v.expiryHeight - (ctx.funds === "coinbase" ? 0 : (ctx.expiryDelta ?? DEFAULT_EXPIRY_DELTA)) + 1;
+        if (first > h)
+            next.push(first);
+    }
+    return next.length ? { ...v, recheckAt: Math.min(...next) } : v;
+}
+function verdictFor(address, ctx) {
     const active = (up) => ctx.height === undefined || ctx.height >= exports.ACTIVATION[up][ctx.network];
     if (!active("nu5"))
         throw new RangeError("Payment heights before NU5 are out of scope");
