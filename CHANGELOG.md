@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.1.0 (unreleased)
+## 1.1.0 (2026-12-20)
 
 - `checkPayoutBatch` also returns `twoSteps`: the payable TEX recipients that need two transactions when paid from
   shielded funds (ZIP 320), so a pool can pay them separately. `pay` and `held` are unchanged.
