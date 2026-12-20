@@ -41,7 +41,10 @@ export interface SendContext {
   network: Network;
   /** Height of the block the transaction is expected to be mined in. Omitted: the latest rules apply. */
   height?: number;
-  /** Current Unix time in seconds, for address expiry times. Omitted: expiry times are not checked (`expiryUnchecked`). */
+  /**
+   * Current Unix time in seconds, for address expiry times. Omitted: an address with an expiry time gets
+   * `wallet_cannot_pay` with `expiryUnchecked`, since its expiry can't be ruled out.
+   */
   time?: number;
   /** The sender's transaction expiry delta in blocks (ZIP 203; default 120 since NU7 per ZIP 218). */
   expiryDelta?: number;
@@ -67,7 +70,7 @@ export interface Verdict {
   expiryTime?: number;
   /**
    * The address has an expiry height but no payment height was given, or an expiry time but no current time was
-   * given, so that expiry wasn't checked.
+   * given, so that expiry wasn't checked. With an expiry time the verdict is then `wallet_cannot_pay`.
    */
   expiryUnchecked?: boolean;
   /**
@@ -150,12 +153,12 @@ function verdictFor(address: string, ctx: SendContext): Verdict {
       break;
   }
 
-  // Unified addresses.
-  if (d.unknownMustUnderstand.length > 0) {
-    return { verdict: "unsupported_address", rule: "ZIP 316 Revision 2", message: "This address carries a rule this software doesn't know, so it must not be paid. Update the software, or ask the recipient for another address." };
-  }
+  // Unified addresses. A sender that can't read Revision 2 can't read its Metadata Items either, so it stops first.
   if (d.revision === 2 && !caps.revision2) {
     return { verdict: "wallet_cannot_pay", rule: "ZIP 316 Revision 2", message: "This is a valid new-style unified address, but this wallet can't read it yet." };
+  }
+  if (d.unknownMustUnderstand.length > 0) {
+    return { verdict: "unsupported_address", rule: "ZIP 316 Revision 2", message: "This address carries a rule this software doesn't know, so it must not be paid. Update the software, or ask the recipient for another address." };
   }
 
   // Expiry (ZIP 316 Revision 2). The chain height is h - 1, and the address has expired once it is above E_h.
@@ -171,7 +174,11 @@ function verdictFor(address: string, ctx: SendContext): Verdict {
       return { verdict: "expired", ...expiry, rule: "ZIP 316 Revision 2, ZIP 203", message: "This address expires before a payment sent now could be safely confirmed. Ask the recipient for a new address." };
     }
   }
-  if (d.expiryTime !== undefined && ctx.time === undefined) expiry.expiryUnchecked = true;
+  if (d.expiryTime !== undefined && ctx.time === undefined) {
+    // ZIP 316: the address MUST be considered expired once the current time is past E_t. Without the time, that
+    // can't be ruled out, so fail closed.
+    return { verdict: "wallet_cannot_pay", ...expiry, expiryUnchecked: true, rule: "ZIP 316 Revision 2", message: "This address stops working at a set time, and the current time wasn't given, so it can't be confirmed that the address is still valid. Check again with the current time." };
+  }
   if (d.expiryTime !== undefined && ctx.time !== undefined && BigInt(Math.floor(ctx.time)) > d.expiryTime) {
     return { verdict: "expired", ...expiry, rule: "ZIP 316 Revision 2", message: "This address has expired. Ask the recipient for a new address." };
   }

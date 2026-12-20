@@ -23,7 +23,10 @@ export interface SendContext {
     network: Network;
     /** Height of the block the transaction is expected to be mined in. Omitted: the latest rules apply. */
     height?: number;
-    /** Current Unix time in seconds, for address expiry times. Omitted: expiry times are not checked (`expiryUnchecked`). */
+    /**
+     * Current Unix time in seconds, for address expiry times. Omitted: an address with an expiry time gets
+     * `wallet_cannot_pay` with `expiryUnchecked`, since its expiry can't be ruled out.
+     */
     time?: number;
     /** The sender's transaction expiry delta in blocks (ZIP 203; default 120 since NU7 per ZIP 218). */
     expiryDelta?: number;
@@ -48,7 +51,7 @@ export interface Verdict {
     expiryTime?: number;
     /**
      * The address has an expiry height but no payment height was given, or an expiry time but no current time was
-     * given, so that expiry wasn't checked.
+     * given, so that expiry wasn't checked. With an expiry time the verdict is then `wallet_cannot_pay`.
      */
     expiryUnchecked?: boolean;
     /**

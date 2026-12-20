@@ -71,6 +71,7 @@ for (const [name, address, sender] of [
   ["PQ only, sender without ZIP 273", A["R2 tu, PQ only (ZIP 333 receiver #0)"], { pq: false }],
   ["Orchard + PQ, sender without ZIP 273", A["R2 tu, Orchard + PQ"], { pq: false }],
   ["zu, sender without ZIP 316 Revision 2", A["R2 zu, Orchard only"], { revision2: false }],
+  ["zu with an unknown MUST-understand item, sender without ZIP 316 Revision 2", A["R2 zu, Orchard + unknown MUST-understand 0xE7"], { revision2: false }],
 ] as const) {
   // The consented fallback is where a shielded payment turns public, at exactly the NU8 block: H - 1 / H / H + 1.
   const at: [string, number][] = "allowPublicFallback" in sender
@@ -82,4 +83,32 @@ for (const [name, address, sender] of [
   }
 }
 
-console.log(JSON.stringify({ description: "Recipient payability vectors (draft ZIP Recipient Payability). context.height is the height of the block the payment is mined in; context.expiryDelta defaults to 120; sender capabilities tex, revision2 and pq default to true, allowPublicFallback to false.", source: "https://github.com/cryppit/zcash-send-guard", cases }, null, 2));
+// ZIP 316: an address with an expiry time can't be paid when the current time isn't known.
+{
+  const ctx: SendContext = { network: "main", height: NU8 + 100, funds: "ironwood" };
+  const address = A["R2 zu, Orchard, expiry time 1800000000"];
+  const v = checkRecipient(address, ctx);
+  cases.push({ name: "R2 zu, Orchard, expiry time 1800000000; no current time; after NU8; from ironwood", address, context: ctx, expect: { verdict: v.verdict, lands: v.lands ?? null, receiver: v.receiver ?? null, public: v.public ?? null, fallback: v.fallback ?? null } });
+}
+
+// Testnet: H - 1 / H / H + 1 around NU6.3 and NU8 at Testnet's own heights, to catch a Mainnet table used on Testnet.
+const T: Record<string, string> = {
+  "Testnet R0 UA, P2PKH + Sapling": encodeUnified("u", "test", [t, s]),
+  "Testnet Sapling ztestsapling": bech32Encode("ztestsapling", SAPLING, "bech32"),
+};
+const tn: [string, number][] = [
+  ["before NU8", ACTIVATION.nu8.test - 1], ["at NU8", ACTIVATION.nu8.test], ["at NU8 + 1", ACTIVATION.nu8.test + 1],
+  ["before NU6.3", ACTIVATION.nu6_3.test - 1], ["at NU6.3", ACTIVATION.nu6_3.test], ["at NU6.3 + 1", ACTIVATION.nu6_3.test + 1],
+];
+for (const [name, address] of Object.entries(T)) {
+  for (const [hn, height] of tn) {
+    for (const funds of FUNDS) {
+      if (funds === "ironwood" && height < ACTIVATION.nu6_3.test) continue;
+      const ctx: SendContext = { network: "test", height, funds };
+      const v = checkRecipient(address, ctx);
+      cases.push({ name: `${name}; ${hn}; from ${funds}`, address, context: ctx, expect: { verdict: v.verdict, lands: v.lands ?? null, receiver: v.receiver ?? null, public: v.public ?? null, fallback: v.fallback ?? null } });
+    }
+  }
+}
+
+console.log(JSON.stringify({ description: "Recipient payability vectors (draft ZIP Recipient Payability). context.height is the height of the block the payment is mined in; context.expiryDelta defaults to 120; with no context.time, an address with an expiry time is not payable; sender capabilities tex, revision2 and pq default to true, allowPublicFallback to false.", source: "https://github.com/cryppit/zcash-send-guard", cases }, null, 2));

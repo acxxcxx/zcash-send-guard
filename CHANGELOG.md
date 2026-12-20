@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.3.0 (unreleased)
+
+From the second review of the draft ZIP on the Zcash Community Forum.
+
+- An address with an expiry time is no longer `pay` when no current `time` is given: it is `wallet_cannot_pay`, with
+  `expiryUnchecked` and the expiry time, because ZIP 316 requires it to be treated as expired once that time has
+  passed, and without the time that can't be ruled out. **Behaviour change:** callers that leave out `time` (and
+  `checkPayoutBatch` callers) now hold such addresses back. Pass `time` to check them. An address with an expiry
+  height and no `height` given is unchanged: still checked as before, with `expiryUnchecked`.
+- A sender without ZIP 316 Revision 2 (`revision2: false`) now gets `wallet_cannot_pay` for a `zu`/`tu` address even
+  when it carries an unknown MUST-understand item; before, that was `unsupported_address`. Such a sender can't read
+  the item at all.
+- Vectors: 288 cases (from 240). Testnet H - 1, H and H + 1 around NU6.3 and NU8 at Testnet's own heights for a
+  Sapling-bearing UA and a Sapling address, from every funding pool; one case pinning the step order above; one case
+  for an expiry time with no current time. The 240 earlier cases are unchanged.
+- Draft ZIP: steps 7.1 and 7.2 swapped; the missing-time rule in step 7.3; Δ is the sender's normal expiry delta and
+  must not be 0 (no clamping `nExpiryHeight` to fit the address); two open questions on a missing time or height.
+
 ## 1.2.0 (2026-12-20)
 
 From the first review of the draft ZIP on the Zcash Community Forum.

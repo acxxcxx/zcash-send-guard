@@ -138,10 +138,21 @@ test("address expiry: the transaction's own expiry height must not pass the addr
   assert.equal(checkRecipient(timed, { ...after, time: 1_799_999_999, funds: "ironwood" }).verdict, "pay");
   assert.equal(checkRecipient(timed, { ...after, time: 1_800_000_001, funds: "ironwood" }).verdict, "expired");
   assert.equal(checkRecipient(timed, { ...after, time: 1_799_999_999, funds: "ironwood" }).expiryUnchecked, undefined);
-  // without the current time, the expiry time can't be checked, and the verdict says so
+  // without the current time, the expiry time can't be checked, so the address must not be paid (fail closed)
   const untimed = checkRecipient(timed, { ...after, funds: "ironwood" });
-  assert.equal(untimed.verdict, "pay");
+  assert.equal(untimed.verdict, "wallet_cannot_pay");
   assert.equal(untimed.expiryUnchecked, true);
+  assert.equal(untimed.expiryTime, 1_800_000_000);
+  assert.equal(untimed.lands, undefined);
+  assert.match(untimed.message, /current time/i);
+  assert.doesNotMatch(untimed.message, /too old|update/i);
+  assert.equal(whoCanPay(timed, after).transparent?.verdict, "wallet_cannot_pay");
+});
+
+test("a Sender that can't read Revision 2 stops there, before any MUST-understand item (step 7 order)", () => {
+  const mu = encodeUnified("zu", "main", [o, { typecode: 0xe7, data: unhex("00") }]);
+  assert.equal(checkRecipient(mu, { ...after, funds: "ironwood", sender: { revision2: false } }).verdict, "wallet_cannot_pay");
+  assert.equal(checkRecipient(mu, { ...after, funds: "ironwood" }).verdict, "unsupported_address");
 });
 
 test("wrong network, regtest, Sprout, unknown MUST-understand metadata, invalid", () => {

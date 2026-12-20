@@ -77,12 +77,12 @@ function verdictFor(address, ctx) {
         case "unified":
             break;
     }
-    // Unified addresses.
-    if (d.unknownMustUnderstand.length > 0) {
-        return { verdict: "unsupported_address", rule: "ZIP 316 Revision 2", message: "This address carries a rule this software doesn't know, so it must not be paid. Update the software, or ask the recipient for another address." };
-    }
+    // Unified addresses. A sender that can't read Revision 2 can't read its Metadata Items either, so it stops first.
     if (d.revision === 2 && !caps.revision2) {
         return { verdict: "wallet_cannot_pay", rule: "ZIP 316 Revision 2", message: "This is a valid new-style unified address, but this wallet can't read it yet." };
+    }
+    if (d.unknownMustUnderstand.length > 0) {
+        return { verdict: "unsupported_address", rule: "ZIP 316 Revision 2", message: "This address carries a rule this software doesn't know, so it must not be paid. Update the software, or ask the recipient for another address." };
     }
     // Expiry (ZIP 316 Revision 2). The chain height is h - 1, and the address has expired once it is above E_h.
     // A transaction whose nExpiryHeight (h + delta) would be above E_h MUST NOT be sent.
@@ -100,8 +100,11 @@ function verdictFor(address, ctx) {
             return { verdict: "expired", ...expiry, rule: "ZIP 316 Revision 2, ZIP 203", message: "This address expires before a payment sent now could be safely confirmed. Ask the recipient for a new address." };
         }
     }
-    if (d.expiryTime !== undefined && ctx.time === undefined)
-        expiry.expiryUnchecked = true;
+    if (d.expiryTime !== undefined && ctx.time === undefined) {
+        // ZIP 316: the address MUST be considered expired once the current time is past E_t. Without the time, that
+        // can't be ruled out, so fail closed.
+        return { verdict: "wallet_cannot_pay", ...expiry, expiryUnchecked: true, rule: "ZIP 316 Revision 2", message: "This address stops working at a set time, and the current time wasn't given, so it can't be confirmed that the address is still valid. Check again with the current time." };
+    }
     if (d.expiryTime !== undefined && ctx.time !== undefined && BigInt(Math.floor(ctx.time)) > d.expiryTime) {
         return { verdict: "expired", ...expiry, rule: "ZIP 316 Revision 2", message: "This address has expired. Ask the recipient for a new address." };
     }

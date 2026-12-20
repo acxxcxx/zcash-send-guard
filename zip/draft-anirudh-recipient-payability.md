@@ -112,9 +112,13 @@ reveals. [^zip-0315-consent]
 * the network, Mainnet or Testnet;
 * the payment height $h$, at or above the NU5 activation height. A Sender MUST know $h$ to apply
   the Address Expiry Height rule;
-* the current time $t$, if the Sender knows it;
+* the current time $t$, if the Sender knows it. A Sender that doesn't know $t$ can't pay an address
+  that carries an Address Expiry Time (step 7.3);
 * the Sender's transaction expiry delta $\Delta$: the number of blocks it adds to $h$ to set
-  `nExpiryHeight`; [^zip-0203]
+  `nExpiryHeight`. [^zip-0203] This is the delta the Sender normally uses, not one chosen to fit
+  the address: ZIP 316 forbids deriving `nExpiryHeight` from an Address Expiry Height, because that
+  would reveal the address's expiry. [^zip-0316-expiry] $\Delta$ MUST NOT be 0: ZIP 316 requires a
+  non-zero `nExpiryHeight` in a transaction paying an address with an Address Expiry Height;
 * the funding pool: transparent, Sapling, or Ironwood. Ironwood is not a valid funding pool when
   $h$ is below the NU6.3 activation height;
 * the Sender's capabilities, each true or false:
@@ -163,13 +167,16 @@ pool the payment lands in: Ironwood, Orchard, Sapling, transparent, or PQ.
    funding pool is not Sapling, return `cannot_pay_from_these_funds`. Otherwise return `pay`,
    landing in Sapling.
 7. **Unified Address**:
-   1. If it carries a MUST-understand Metadata Item the Sender doesn't recognise, return
+   1. If it is Revision 2 and not `revision2`, return `wallet_cannot_pay`. A Sender that can't
+      decode Revision 2 can't read the Metadata Items either, so it stops here.
+   2. If it carries a MUST-understand Metadata Item the Sender doesn't recognise, return
       `unsupported_address`. [^zip-0316-mu]
-   2. If it is Revision 2 and not `revision2`, return `wallet_cannot_pay`.
    3. If it carries an Address Expiry Height $E_h$, return `expired` if $h - 1 > E_h$ (the chain
       height is above $E_h$), or if $h + \Delta > E_h$ (the transaction's `nExpiryHeight` would be
-      above $E_h$, so it MUST NOT be sent). If it carries an Address Expiry Time $E_t$ and
-      $t > E_t$, return `expired`. [^zip-0316-expiry]
+      above $E_h$, so it MUST NOT be sent). If it carries an Address Expiry Time $E_t$: if the
+      Sender doesn't know $t$, return `wallet_cannot_pay`, because ZIP 316 requires the address to
+      be treated as expired once $t > E_t$ and that can't be ruled out; otherwise return `expired`
+      if $t > E_t$. [^zip-0316-expiry]
    4. Consider the Receivers in ZIP 316's priority order, with the PQ receiver after Orchard as
       ZIP 273 specifies: [^zip-0273-receiver] Orchard, PQ, Sapling, then transparent. A Unified
       Address with a PQ receiver has no Sapling or transparent Receiver, so the PQ receiver's place
@@ -252,7 +259,8 @@ recipient string, the context and the expected verdict, landing pool, Receiver a
 Addresses are taken from zcash-test-vectors where one exists, or built from their Receiver bytes.
 Every address with a Sapling Receiver is tested at $H - 1$, $H$ and $H + 1$ around the NU6.3 and NU8
 activation heights $H$, from every funding pool, where an off-by-one would turn a correct refusal
-into a privacy downgrade.
+into a privacy downgrade. The same is done on Testnet at Testnet's activation heights, to catch an
+implementation that uses Mainnet heights on Testnet or swaps the two tables.
 
 
 # Rationale
@@ -306,6 +314,11 @@ tested against the zcash-test-vectors for those ZIPs.
   248). It treats a TEX Address as not payable by a coinbase, because ZIP 320 requires that only funds from
   transparent inputs be sent to it. Should this ZIP cover the coinbase case normatively, given that ZIP 219 already
   asks block template software to reject Sapling-only miner addresses?
+* **A missing time or height.** Without $t$, an address with an Address Expiry Time gets
+  `wallet_cannot_pay`. Should that be a separate verdict, since the fix is a clock rather than a
+  wallet upgrade? And should an address with an Address Expiry Height likewise fail closed when the
+  caller of an implementation gives no $h$? This ZIP already requires a Sender to know $h$; the
+  reference implementation still lets a caller omit it for offline checks, and flags the result.
 * **Where the amendment belongs.** It could be made directly to ZIP 316, which ZIP 280 lists as
   updated for NU8, [^zip-0280] rather than proposed here.
 
@@ -313,7 +326,9 @@ tested against the zcash-test-vectors for those ZIPs.
 # Acknowledgements
 
 Thanks to anggadzatma, whose review on the Zcash Community Forum led to the section on re-checking at
-build time, consent bound to the Receiver, and the test vectors around activation heights.
+build time, consent bound to the Receiver, and the test vectors around activation heights; and to
+acxxcxx, whose review led to the order of steps 7.1 and 7.2, failing closed without the current
+time, the note on $\Delta$, and the Testnet vectors.
 
 
 # References

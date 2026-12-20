@@ -117,7 +117,7 @@ change. Use it to know when a re-check is urgent, never to skip one.
 interface SendContext {
   network: "main" | "test";
   height?: number;        // block the payment will be mined in; omitted = latest rules (expiry heights unchecked)
-  time?: number;          // unix seconds, for expiry times; omitted = expiry times unchecked
+  time?: number;          // unix seconds, for expiry times; omitted = an address with an expiry time is not payable
   expiryDelta?: number;   // your nExpiryHeight offset (default 120, ZIP 203/218)
   funds: "transparent" | "sapling" | "ironwood";
   sender?: {
@@ -183,7 +183,7 @@ it has no ZIP number; the ZIP Editors assign numbers.
 ## Vectors
 
 [`vectors/payability.json`](vectors/payability.json) holds the expected verdict, landing pool, receiver and fallback
-flag for 240 cases. Addresses come from zcash-test-vectors where one exists, or are built from its receiver bytes.
+flag for 288 cases. Addresses come from zcash-test-vectors where one exists, or are built from its receiver bytes.
 Every address with a Sapling receiver is tested one block before, at, and one block after the NU6.3 and NU8
 activation heights, from every funding pool. Any implementation in any language can be checked against it.
 
