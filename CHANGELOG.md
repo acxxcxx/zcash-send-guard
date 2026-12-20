@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.2.0 (unreleased)
+## 1.2.0 (2026-12-20)
 
 From the first review of the draft ZIP on the Zcash Community Forum.
 
