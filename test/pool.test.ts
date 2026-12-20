@@ -78,5 +78,14 @@ test("payout batch: unpayable recipients are held back, the rest are paid", () =
 });
 
 test("payout batch: an empty batch pays nothing and holds nothing", () => {
-  assert.deepEqual(checkPayoutBatch({}, { ...after, funds: "ironwood" }), { pay: {}, held: [] });
+  assert.deepEqual(checkPayoutBatch({}, { ...after, funds: "ironwood" }), { pay: {}, twoSteps: {}, held: [] });
+});
+
+test("payout batch: TEX recipients paid from shielded funds are also listed as two-step payouts (ZIP 320)", () => {
+  const batch = { [T1]: 1.5, [TEX]: 0.75 };
+  const shielded = checkPayoutBatch(batch, { ...after, funds: "ironwood" });
+  assert.deepEqual(shielded.pay, batch);
+  assert.deepEqual(shielded.twoSteps, { [TEX]: 0.75 });
+  // from transparent funds a TEX address is paid in one step
+  assert.deepEqual(checkPayoutBatch(batch, { ...after, funds: "transparent" }).twoSteps, {});
 });

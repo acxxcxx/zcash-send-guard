@@ -81,6 +81,8 @@ export function checkRecipient(address, ctx) {
             return { verdict: "expired", ...expiry, rule: "ZIP 316 Revision 2, ZIP 203", message: "This address expires before a payment sent now could be safely confirmed. Ask the recipient for a new address." };
         }
     }
+    if (d.expiryTime !== undefined && ctx.time === undefined)
+        expiry.expiryUnchecked = true;
     if (d.expiryTime !== undefined && ctx.time !== undefined && BigInt(Math.floor(ctx.time)) > d.expiryTime) {
         return { verdict: "expired", ...expiry, rule: "ZIP 316 Revision 2", message: "This address has expired. Ask the recipient for a new address." };
     }

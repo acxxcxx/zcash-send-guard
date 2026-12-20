@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0 (unreleased)
+
+- `checkPayoutBatch` also returns `twoSteps`: the payable TEX recipients that need two transactions when paid from
+  shielded funds (ZIP 320), so a pool can pay them separately. `pay` and `held` are unchanged.
+- `expiryUnchecked` is now also set when an address has an expiry time and no current `time` was given. Before, the
+  verdict said nothing, as if the expiry time had been checked.
+- CI uses the Node 24 versions of actions/checkout and actions/setup-node.
+
 ## 1.0.0 (2026-12-20)
 
 First public release.

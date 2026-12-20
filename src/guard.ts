@@ -41,7 +41,7 @@ export interface SendContext {
   network: Network;
   /** Height of the block the transaction is expected to be mined in. Omitted: the latest rules apply. */
   height?: number;
-  /** Current Unix time in seconds, for address expiry times. Omitted: expiry times are not checked. */
+  /** Current Unix time in seconds, for address expiry times. Omitted: expiry times are not checked (`expiryUnchecked`). */
   time?: number;
   /** The sender's transaction expiry delta in blocks (ZIP 203; default 120 since NU7 per ZIP 218). */
   expiryDelta?: number;
@@ -65,7 +65,10 @@ export interface Verdict {
   message: string;
   expiryHeight?: number;
   expiryTime?: number;
-  /** The address has an expiry height, but no payment height was given, so it wasn't checked. */
+  /**
+   * The address has an expiry height but no payment height was given, or an expiry time but no current time was
+   * given, so that expiry wasn't checked.
+   */
   expiryUnchecked?: boolean;
 }
 
@@ -147,6 +150,7 @@ export function checkRecipient(address: string, ctx: SendContext): Verdict {
       return { verdict: "expired", ...expiry, rule: "ZIP 316 Revision 2, ZIP 203", message: "This address expires before a payment sent now could be safely confirmed. Ask the recipient for a new address." };
     }
   }
+  if (d.expiryTime !== undefined && ctx.time === undefined) expiry.expiryUnchecked = true;
   if (d.expiryTime !== undefined && ctx.time !== undefined && BigInt(Math.floor(ctx.time)) > d.expiryTime) {
     return { verdict: "expired", ...expiry, rule: "ZIP 316 Revision 2", message: "This address has expired. Ask the recipient for a new address." };
   }

@@ -111,7 +111,7 @@ A wallet that can't pay an address should never call it "invalid". Only `invalid
 interface SendContext {
   network: "main" | "test";
   height?: number;        // block the payment will be mined in; omitted = latest rules (expiry heights unchecked)
-  time?: number;          // unix seconds, for expiry times
+  time?: number;          // unix seconds, for expiry times; omitted = expiry times unchecked
   expiryDelta?: number;   // your nExpiryHeight offset (default 120, ZIP 203/218)
   funds: "transparent" | "sapling" | "ironwood";
   sender?: {
@@ -140,7 +140,8 @@ const address = minerAddressFromUsername(workerName);            // "<address>.<
 checkRecipient(address, { network: "main", height, funds: "ironwood" });
 
 // Before paying out: split the batch into recipients payable from the pool's funds and recipients to hold.
-const { pay, held } = checkPayoutBatch(amounts, { network: "main", height, funds: "ironwood" });
+// `twoSteps` lists the payable TEX recipients that need two transactions from shielded funds (ZIP 320).
+const { pay, twoSteps, held } = checkPayoutBatch(amounts, { network: "main", height, funds: "ironwood" });
 
 // For the block template's miner address (coinbase rules of ZIPs 213, 219, 248):
 checkRecipient(minerAddress, { network: "main", height, funds: "coinbase" });

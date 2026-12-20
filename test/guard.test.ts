@@ -137,6 +137,11 @@ test("address expiry: the transaction's own expiry height must not pass the addr
   const timed = encodeUnified("zu", "main", [o, { typecode: 0xe1, data: le64(1_800_000_000n) }]);
   assert.equal(checkRecipient(timed, { ...after, time: 1_799_999_999, funds: "ironwood" }).verdict, "pay");
   assert.equal(checkRecipient(timed, { ...after, time: 1_800_000_001, funds: "ironwood" }).verdict, "expired");
+  assert.equal(checkRecipient(timed, { ...after, time: 1_799_999_999, funds: "ironwood" }).expiryUnchecked, undefined);
+  // without the current time, the expiry time can't be checked, and the verdict says so
+  const untimed = checkRecipient(timed, { ...after, funds: "ironwood" });
+  assert.equal(untimed.verdict, "pay");
+  assert.equal(untimed.expiryUnchecked, true);
 });
 
 test("wrong network, regtest, Sprout, unknown MUST-understand metadata, invalid", () => {

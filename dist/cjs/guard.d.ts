@@ -23,7 +23,7 @@ export interface SendContext {
     network: Network;
     /** Height of the block the transaction is expected to be mined in. Omitted: the latest rules apply. */
     height?: number;
-    /** Current Unix time in seconds, for address expiry times. Omitted: expiry times are not checked. */
+    /** Current Unix time in seconds, for address expiry times. Omitted: expiry times are not checked (`expiryUnchecked`). */
     time?: number;
     /** The sender's transaction expiry delta in blocks (ZIP 203; default 120 since NU7 per ZIP 218). */
     expiryDelta?: number;
@@ -46,7 +46,10 @@ export interface Verdict {
     message: string;
     expiryHeight?: number;
     expiryTime?: number;
-    /** The address has an expiry height, but no payment height was given, so it wasn't checked. */
+    /**
+     * The address has an expiry height but no payment height was given, or an expiry time but no current time was
+     * given, so that expiry wasn't checked.
+     */
     expiryUnchecked?: boolean;
 }
 /** Activation heights: NU5 (ZIP 252), NU6.3 (ZIP 258), NU8 (ZIP 280). */
