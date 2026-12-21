@@ -27,9 +27,9 @@ test("cases outside the draft ZIP (the public fallback option, coinbase) are lab
   const raw = JSON.parse(readFileSync(new URL("../vectors/payability.json", import.meta.url), "utf8")).cases as (Case & { scope?: string; note?: string })[];
   const outside = (c: Case) => c.context.funds === "coinbase" || (c.context.sender !== undefined && "allowPublicFallback" in c.context.sender);
   for (const c of raw) assert.equal(c.scope, outside(c) ? "library" : undefined, c.name);
-  assert.equal(raw.filter((c) => c.scope === "library").length, 79);
+  assert.equal(raw.filter((c) => c.scope === "library").length, 103);
   // A coinbase that skips a Sapling receiver for a transparent one is the open ZIP 316 question.
-  const coinbaseFallback = raw.filter((c) => c.context.funds === "coinbase" && c.expect.fallback === true);
+  const coinbaseFallback = raw.filter((c) => c.context.funds === "coinbase" && c.expect.fallback === true && c.context.freezeHeights === undefined);
   assert.equal(coinbaseFallback.length, 8);
   for (const c of coinbaseFallback) assert.match(c.note ?? "", /zcash\/zips/, c.name);
 });
@@ -98,4 +98,22 @@ test("every vector whose address has an expiry height states its expiry delta, s
 test("vectors pin recheckAt", () => {
   const all = (JSON.parse(readFileSync(new URL("../vectors/payability.json", import.meta.url), "utf8")).cases as Case[]);
   assert.ok(all.filter((x) => x.expect.recheckAt !== null).length >= 10);
+});
+
+test("vectors cover frozen pools: each freeze set from every funding pool, and H - 1 / H / H + 1 around a freeze height", () => {
+  const all = (JSON.parse(readFileSync(new URL("../vectors/payability.json", import.meta.url), "utf8")).cases as Case[]);
+  const names = all.map((c) => c.name);
+  const base = "R0 UA, P2PKH + Sapling + Orchard";
+  for (const set of ["ironwood", "sapling", "sapling + ironwood"]) {
+    for (const funds of ["transparent", "sapling", "ironwood"]) {
+      assert.ok(names.includes(`${base}; frozen ${set}; after NU8; from ${funds}`), `${set} ${funds}`);
+    }
+  }
+  for (const at of ["at freeze - 1", "at freeze", "at freeze + 1"]) {
+    for (const funds of ["transparent", "ironwood"]) assert.ok(names.includes(`${base}; frozen sapling + ironwood; ${at}; from ${funds}`), `${at} ${funds}`);
+  }
+  const frozenCases = all.filter((c) => c.context.freezeHeights !== undefined);
+  assert.ok(frozenCases.some((c) => c.expect.verdict === "pool_frozen"));
+  assert.ok(frozenCases.some((c) => c.expect.verdict === "pay_public" && c.expect.fallback === true && c.context.funds !== "coinbase"));
+  assert.ok(frozenCases.some((c) => c.expect.verdict === "cannot_pay_from_these_funds" && c.context.funds === "ironwood"));
 });

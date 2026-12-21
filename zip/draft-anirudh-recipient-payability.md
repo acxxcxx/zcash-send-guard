@@ -182,8 +182,8 @@ pool the payment lands in: Ironwood, Orchard, Sapling, transparent, or PQ.
 4. **P2PKH or P2SH address**: return `pay_public`, landing transparent.
 5. **TEX Address**: if not `tex`, return `wallet_cannot_pay`. If the funding pool is transparent,
    return `pay_public`; otherwise return `pay_two_steps`.
-6. **Sapling address**: if not `shielded`, return `wallet_cannot_pay`. If the *Sapling pool* is
-   frozen at $h$, return `pool_frozen`. If NU8 is active and the
+6. **Sapling address**: if the *Sapling pool* is frozen at $h$, return `pool_frozen`. If not
+   `shielded`, return `wallet_cannot_pay`. If NU8 is active and the
    funding pool is not Sapling, return `cannot_pay_from_these_funds`. Otherwise return `pay`,
    landing in Sapling.
 7. **Unified Address**:
@@ -215,8 +215,10 @@ pool the payment lands in: Ironwood, Orchard, Sapling, transparent, or PQ.
         [Sapling and transparent Receivers after NU8]).
       * **P2PKH or P2SH**: return `pay_public`, landing transparent. If an Orchard or Sapling
         Receiver was skipped because the Sender is not `shielded`, the result is a *fallback*, as
-        ZIP 316 already allows. If one was skipped because its pool is frozen, the result is also
-        a *fallback*.
+        ZIP 316 already allows.
+
+      If a Receiver was skipped because its pool is frozen, the Receiver paid is a *fallback*,
+      whichever kind it is.
    5. If no Receiver remains: return `pool_frozen` if a Receiver was skipped because its pool is
       frozen, otherwise `wallet_cannot_pay`.
 
@@ -302,7 +304,9 @@ into a privacy downgrade. The same is done on Testnet at Testnet's activation he
 implementation that uses Mainnet heights on Testnet or swaps the two tables. Every case whose
 address carries an Address Expiry Height states $\Delta$, and the expiry boundary is tested with
 two deltas; cases with no $h$ or no $t$ check `cannot_verify_expiry`. Each case also gives the next
-height at which its verdict could change, where there is one. Cases marked `"scope": "library"`
+height at which its verdict could change, where there is one. Cases with `freezeHeights` give the
+pools frozen at $h$ as a freeze height per pool; since no freeze is set on any network, they use a
+made-up height, one block before, at and after it. Cases marked `"scope": "library"`
 exercise options of the reference implementation that this ZIP doesn't define (the
 `allowPublicFallback` option, and coinbase as a funding source); they are not conformance cases.
 
@@ -418,8 +422,9 @@ would add that height to its inputs if that proposal is adopted.
 `zcash-send-guard`: TypeScript with no runtime dependencies, MIT licensed. It decodes as specified
 in ZIPs 316 (Revisions 0 and 2), 320 and 273, validates Sapling and Orchard Receiver keys, and is
 tested against the zcash-test-vectors for those ZIPs. Its `allowPublicFallback` option and its
-answers for coinbase are library features outside this ZIP. It doesn't yet take the pools frozen at
-$h$ as an input, and the test vectors have no frozen-pool cases yet.
+answers for coinbase are library features outside this ZIP. It takes the pools frozen at $h$ as freeze
+heights per pool, and the test vectors include frozen-pool cases with a made-up freeze height, since
+none is set on any network.
 
 
 # Open issues

@@ -1,12 +1,14 @@
 // Recipient payability: can this address be paid from these funds, by this sender, at this height, and where does
-// the payment land? One procedure over ZIPs 316, 320, 326, 2006, 219, 211 and 273
-// (see zip/draft-anirudh-recipient-payability.md).
+// the payment land? One procedure over ZIPs 316, 320, 326, 2006, 219, 211 and 273, and the draft ZIP for an emergency
+// freeze of shielded pools (see zip/draft-anirudh-recipient-payability.md).
 
 import { decodeRecipient, type Network } from "./decode.ts";
 
 /** The pool funding the payment, or "coinbase" for a block reward (the miner address in a block template). */
 export type Funds = "transparent" | "sapling" | "ironwood" | "coinbase";
 export type Lands = "ironwood" | "orchard" | "sapling" | "transparent" | "pq";
+/** A pool the emergency freeze draft can freeze (zcash/zips PR 1540). */
+export type FreezablePool = "sapling" | "orchard" | "ironwood";
 export type ReceiverKind = "orchard" | "pq" | "sapling" | "sprout" | "p2pkh" | "p2sh" | "tex";
 
 export type VerdictCode =
@@ -16,6 +18,7 @@ export type VerdictCode =
   | "cannot_pay_from_these_funds"
   | "wallet_cannot_pay"
   | "not_yet_payable"
+  | "pool_frozen"
   | "expired"
   | "cannot_verify_expiry"
   | "wrong_network"
@@ -58,6 +61,12 @@ export interface SendContext {
   expiryDelta?: number;
   funds: Funds;
   sender?: SenderCapabilities;
+  /**
+   * Freeze heights from the restriction announcements the wallet follows (draft ZIP "Emergency Freeze of Shielded
+   * Pools"). A pool is frozen from its height on: nothing can be spent from it, sent to it or moved in it. Omitted: no
+   * pool is frozen, as on every network today. With no `height`, a pool that has a freeze height counts as frozen.
+   */
+  freezeHeights?: Partial<Record<FreezablePool, number>>;
 }
 
 export interface Verdict {
@@ -68,7 +77,8 @@ export interface Verdict {
   public?: boolean;
   /** The payment can carry a memo. */
   memo?: boolean;
-  /** A more preferred receiver in the Unified Address was skipped (only with `allowPublicFallback`). */
+  /** A more preferred receiver in the Unified Address was skipped (because its pool is frozen, the sender can't build
+   *  shielded outputs, or with `allowPublicFallback`). */
   fallback?: boolean;
   /** The ZIP rule(s) behind the verdict. */
   rule: string;
@@ -77,8 +87,8 @@ export interface Verdict {
   expiryHeight?: number;
   expiryTime?: number;
   /**
-   * A scheduling hint: the next payment height at which this verdict could change (an upgrade activation, or the
-   * address's expiry height coming into reach). It tells a wallet when a re-check becomes urgent, never when one
+   * A scheduling hint: the next payment height at which this verdict could change (an upgrade activation, a freeze
+   * height in `freezeHeights`, or the address's expiry height coming into reach). It tells a wallet when a re-check becomes urgent, never when one
    * becomes unnecessary: the check must still be run again when the transaction is built. Absent when no height was
    * given, when no change is scheduled in these rules, or when the verdict can't change with height.
    */
@@ -101,16 +111,21 @@ const COINBASE_TRANSPARENT = "Block rewards sent to a transparent address are pu
 
 const FUNDS_NAME: Record<Funds, string> = { transparent: "transparent", sapling: "Sapling", ironwood: "shielded (Ironwood)", coinbase: "block reward" };
 
+const FREEZE_RULE = "draft ZIP Emergency Freeze of Shielded Pools";
+
 const FIXED: ReadonlySet<VerdictCode> = new Set(["invalid", "wrong_network", "expired", "unsupported_address"]);
 
 export function checkRecipient(address: string, ctx: SendContext): Verdict {
   if (ctx.expiryDelta !== undefined && !(Number.isInteger(ctx.expiryDelta) && ctx.expiryDelta >= 0)) {
     throw new RangeError("expiryDelta must be a whole number of blocks, 0 or more");
   }
+  for (const [pool, fh] of Object.entries(ctx.freezeHeights ?? {})) {
+    if (!(Number.isInteger(fh) && fh > 0)) throw new RangeError(`freezeHeights.${pool} must be a positive whole block height`);
+  }
   const v = verdictFor(address, ctx);
   if (ctx.height === undefined || FIXED.has(v.verdict)) return v;
   const h = ctx.height;
-  const next: number[] = Object.values(ACTIVATION).map((a) => a[ctx.network]).filter((a) => a > h);
+  const next: number[] = [...Object.values(ACTIVATION).map((a) => a[ctx.network]), ...Object.values(ctx.freezeHeights ?? {})].filter((a) => a > h);
   if (v.expiryHeight !== undefined) {
     const first = v.expiryHeight - (ctx.funds === "coinbase" ? 0 : (ctx.expiryDelta ?? DEFAULT_EXPIRY_DELTA)) + 1;
     if (first > h) next.push(first);
@@ -124,6 +139,10 @@ function verdictFor(address: string, ctx: SendContext): Verdict {
   if (ctx.funds === "ironwood" && !active("nu6_3")) throw new RangeError("Ironwood funds can't exist before NU6.3 (ZIP 258)");
   const coinbase = ctx.funds === "coinbase";
   const caps = { shielded: true, tex: true, revision2: true, pq: true, allowPublicFallback: false, ...ctx.sender };
+  const frozen = (pool: FreezablePool): boolean => {
+    const fh = ctx.freezeHeights?.[pool];
+    return fh !== undefined && (ctx.height === undefined || ctx.height >= fh);
+  };
 
   const d = decodeRecipient(address);
   if (!d.ok) {
@@ -133,6 +152,10 @@ function verdictFor(address: string, ctx: SendContext): Verdict {
   if (d.network !== ctx.network) {
     const other = d.network === "main" ? "Mainnet" : "Testnet";
     return { verdict: "wrong_network", rule: "protocol §3.12", message: `This is a ${other} address. It can't be paid on this network.` };
+  }
+  // Funds in a frozen pool can't be spent at all.
+  if ((ctx.funds === "sapling" || ctx.funds === "ironwood") && frozen(ctx.funds)) {
+    return { verdict: "cannot_pay_from_these_funds", rule: FREEZE_RULE, message: `Your ${FUNDS_NAME[ctx.funds]} funds are frozen: nothing can be spent from that pool until a network upgrade ends the freeze. Pay from funds in another pool.` };
   }
 
   switch (d.kind) {
@@ -149,6 +172,7 @@ function verdictFor(address: string, ctx: SendContext): Verdict {
       }
       return { verdict: "pay_two_steps", lands: "transparent", receiver: "tex", public: true, memo: false, rule: "ZIP 320", message: "This is a TEX address. The wallet first moves the amount to a new transparent address of yours, then pays from it. Both steps are public." };
     case "sapling":
+      if (frozen("sapling")) return { verdict: "pool_frozen", receiver: "sapling", rule: FREEZE_RULE, message: "This Sapling address can't be paid: the Sapling pool is frozen. Ask the recipient for an address in a pool that isn't frozen." };
       if (!caps.shielded) return { verdict: "wallet_cannot_pay", receiver: "sapling", rule: "protocol §5.6.3", message: "This is a valid Sapling address, but this wallet can only send transparent payments." };
       if (active("nu8") && ctx.funds !== "sapling") {
         if (coinbase) return { verdict: "cannot_pay_from_these_funds", receiver: "sapling", rule: "ZIP 219", message: "Since NU8, block rewards can't be paid into Sapling. Mine to a unified address with an Orchard or transparent receiver." };
@@ -195,8 +219,12 @@ function verdictFor(address: string, ctx: SendContext): Verdict {
 
   // Priority list: ZIP 316 (Orchard, Sapling, transparent), with the ZIP 273 PQ receiver after Orchard. A UA with a
   // PQ receiver holds no Sapling or transparent receiver, so the PQ receiver's place relative to them never matters.
+  // A receiver whose landing pool is frozen is skipped as if the address didn't have it: no sender can pay it.
   let skippedUnsupported = false;
-  if (r.orchard && !caps.shielded) skippedUnsupported = true;
+  let skippedFrozen = false;
+  const orchardLands = active("nu6_3") ? "ironwood" : "orchard";
+  if (r.orchard && frozen(orchardLands)) skippedFrozen = true;
+  else if (r.orchard && !caps.shielded) skippedUnsupported = true;
   else if (r.orchard) {
     const ironwood = active("nu6_3");
     return { verdict: "pay", lands: ironwood ? "ironwood" : "orchard", receiver: "orchard", public: false, memo: true, ...expiry, rule: ironwood ? "ZIP 316, ZIP 326" : "ZIP 316", message: "The payment will be shielded." };
@@ -212,13 +240,18 @@ function verdictFor(address: string, ctx: SendContext): Verdict {
     if (!caps.pq) {
       return { verdict: "wallet_cannot_pay", receiver: "pq", ...expiry, rule: "ZIP 273", message: "This is a valid post-quantum address, but this wallet can't pay post-quantum addresses yet." };
     }
+    if (skippedFrozen) {
+      return { verdict: "pay_public", lands: "pq", receiver: "pq", public: true, memo: false, fallback: true, ...expiry, rule: `${FREEZE_RULE}, ZIP 273`, message: "This address's Orchard receiver is in a frozen pool, so the payment goes to its post-quantum receiver: the payment and the amount will be public. Confirm before sending." };
+    }
     return { verdict: "pay_public", lands: "pq", receiver: "pq", public: true, memo: false, ...expiry, rule: "ZIP 273", message: "This is a post-quantum transparent address: the payment and the amount will be public." };
   }
   const transparent = r.p2pkh ? "p2pkh" : r.p2sh ? "p2sh" : undefined;
   let fallback = false;
-  if (r.sapling && !caps.shielded) skippedUnsupported = true;
+  if (r.sapling && frozen("sapling")) skippedFrozen = true;
+  else if (r.sapling && !caps.shielded) skippedUnsupported = true;
   else if (r.sapling) {
     if (!active("nu8") || ctx.funds === "sapling") {
+      if (skippedFrozen) return { verdict: "pay", lands: "sapling", receiver: "sapling", public: false, memo: true, fallback: true, ...expiry, rule: `${FREEZE_RULE}, ZIP 316`, message: "This address's Orchard receiver is in a frozen pool, so the payment goes to its Sapling receiver. It will be shielded (Sapling)." };
       return { verdict: "pay", lands: "sapling", receiver: "sapling", public: false, memo: true, ...expiry, rule: "ZIP 316", message: "The payment will be shielded (Sapling)." };
     }
     if (coinbase && transparent) {
@@ -229,6 +262,9 @@ function verdictFor(address: string, ctx: SendContext): Verdict {
       return { verdict: "cannot_pay_from_these_funds", receiver: "sapling", ...expiry, rule: "ZIP 219, ZIP 316", message: `Since NU8, this address's Sapling receiver can only be paid from Sapling funds.${t} Pay from Sapling funds, or ask the recipient for a new unified address.` };
     }
     fallback = true;
+  }
+  if (transparent && skippedFrozen) {
+    return { verdict: "pay_public", lands: "transparent", receiver: transparent, public: true, memo: false, fallback: true, ...expiry, rule: `${FREEZE_RULE}, ZIP 316`, message: coinbase ? `This address's shielded receivers are in frozen pools, so the block reward goes to its transparent receiver. ${COINBASE_TRANSPARENT}` : "This address's shielded receivers are in frozen pools, so the payment goes to its transparent receiver and will be public. Confirm before sending." };
   }
   if (transparent && skippedUnsupported) {
     return { verdict: "pay_public", lands: "transparent", receiver: transparent, public: true, memo: false, fallback: true, ...expiry, rule: "ZIP 316", message: "This wallet can only send transparent payments, so it pays this address's transparent receiver. The payment will be public, although the recipient can also receive shielded payments." };
@@ -246,6 +282,9 @@ function verdictFor(address: string, ctx: SendContext): Verdict {
       rule: fallback ? "ZIP 219, ZIP 316, draft ZIP Recipient Payability (proposed fallback)" : "ZIP 316",
       message: `The payment will go to this address's transparent receiver and will be public.${why}`,
     };
+  }
+  if (skippedFrozen) {
+    return { verdict: "pool_frozen", ...expiry, rule: FREEZE_RULE, message: "This address can't be paid: its receivers are in frozen pools. Ask the recipient for an address in a pool that isn't frozen." };
   }
   return { verdict: "wallet_cannot_pay", ...expiry, rule: "ZIP 316", message: skippedUnsupported ? "This address only has shielded receivers, and this wallet can only send transparent payments." : "This address has no receiver this software can pay. Ask the recipient for another address." };
 }

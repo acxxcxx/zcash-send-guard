@@ -2,8 +2,10 @@ import { type Network } from "./decode.ts";
 /** The pool funding the payment, or "coinbase" for a block reward (the miner address in a block template). */
 export type Funds = "transparent" | "sapling" | "ironwood" | "coinbase";
 export type Lands = "ironwood" | "orchard" | "sapling" | "transparent" | "pq";
+/** A pool the emergency freeze draft can freeze (zcash/zips PR 1540). */
+export type FreezablePool = "sapling" | "orchard" | "ironwood";
 export type ReceiverKind = "orchard" | "pq" | "sapling" | "sprout" | "p2pkh" | "p2sh" | "tex";
-export type VerdictCode = "pay" | "pay_public" | "pay_two_steps" | "cannot_pay_from_these_funds" | "wallet_cannot_pay" | "not_yet_payable" | "expired" | "cannot_verify_expiry" | "wrong_network" | "unsupported_address" | "invalid";
+export type VerdictCode = "pay" | "pay_public" | "pay_two_steps" | "cannot_pay_from_these_funds" | "wallet_cannot_pay" | "not_yet_payable" | "pool_frozen" | "expired" | "cannot_verify_expiry" | "wrong_network" | "unsupported_address" | "invalid";
 export interface SenderCapabilities {
     /** Can build shielded (Sapling and Orchard-protocol) outputs. Exchanges and hardware wallets often can't. Default true. */
     shielded?: boolean;
@@ -39,6 +41,12 @@ export interface SendContext {
     expiryDelta?: number;
     funds: Funds;
     sender?: SenderCapabilities;
+    /**
+     * Freeze heights from the restriction announcements the wallet follows (draft ZIP "Emergency Freeze of Shielded
+     * Pools"). A pool is frozen from its height on: nothing can be spent from it, sent to it or moved in it. Omitted: no
+     * pool is frozen, as on every network today. With no `height`, a pool that has a freeze height counts as frozen.
+     */
+    freezeHeights?: Partial<Record<FreezablePool, number>>;
 }
 export interface Verdict {
     verdict: VerdictCode;
@@ -48,7 +56,8 @@ export interface Verdict {
     public?: boolean;
     /** The payment can carry a memo. */
     memo?: boolean;
-    /** A more preferred receiver in the Unified Address was skipped (only with `allowPublicFallback`). */
+    /** A more preferred receiver in the Unified Address was skipped (because its pool is frozen, the sender can't build
+     *  shielded outputs, or with `allowPublicFallback`). */
     fallback?: boolean;
     /** The ZIP rule(s) behind the verdict. */
     rule: string;
@@ -57,8 +66,8 @@ export interface Verdict {
     expiryHeight?: number;
     expiryTime?: number;
     /**
-     * A scheduling hint: the next payment height at which this verdict could change (an upgrade activation, or the
-     * address's expiry height coming into reach). It tells a wallet when a re-check becomes urgent, never when one
+     * A scheduling hint: the next payment height at which this verdict could change (an upgrade activation, a freeze
+     * height in `freezeHeights`, or the address's expiry height coming into reach). It tells a wallet when a re-check becomes urgent, never when one
      * becomes unnecessary: the check must still be run again when the transaction is built. Absent when no height was
      * given, when no change is scheduled in these rules, or when the verdict can't change with height.
      */

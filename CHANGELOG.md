@@ -2,6 +2,26 @@
 
 ## Unreleased
 
+**Frozen pools** (draft ZIP "Emergency Freeze of Shielded Pools", zcash/zips PR 1540, merged as a draft on 20 Dec).
+Nothing changes unless you pass the new option.
+
+- `freezeHeights` in the context: freeze heights per pool (Sapling, Orchard, Ironwood). A pool is frozen from its
+  height on; with no `height`, a pool that has a freeze height counts as frozen. Anything but a positive whole height
+  throws a `RangeError`.
+- Funds in a frozen pool can't pay anything: `cannot_pay_from_these_funds`.
+- A receiver whose landing pool is frozen is skipped as if the address didn't have it (an Orchard receiver lands in
+  Ironwood after NU6.3, in the Orchard pool before). The next receiver is paid with `fallback: true`, including a
+  Sapling, post-quantum or transparent one; skipping a frozen receiver never lets a wallet skip a Sapling receiver it
+  can't fund after NU8.
+- New verdict `pool_frozen`: every receiver the wallet could pay is in a frozen pool. Code that switches over every
+  verdict needs a case for it; it is only returned when `freezeHeights` is passed.
+- `recheckAt` includes a future freeze height.
+- Vectors: 101 new cases with `freezeHeights` (399 in all); the 298 earlier cases, their order and their expected
+  results are unchanged. The 24 new coinbase cases are labelled `"scope": "library"` (103 in all).
+- Draft ZIP: step 6 checks for a frozen Sapling pool before the wallet's capabilities, as step 7 does, and every
+  receiver skipped for a freeze makes the result a fallback. The reference implementation note now says it implements
+  frozen pools.
+
 From the fourth round of review on the Zcash Community Forum (t/60330 post 12). No change to the library's code or to
 any expected result.
 
