@@ -55,6 +55,7 @@
     "test": "node --test test/*.test.ts",
     "typecheck": "tsc -p .",
     "vectors": "node src/make-vectors.ts > vectors/payability.json",
+    "upstream": "python3 upstream/payability_vectors.py && python3 -m unittest discover -s upstream -p 'test_*.py'",
     "build": "tsc -p tsconfig.build.json && tsc -p tsconfig.cjs.json && node -e \"require('fs').writeFileSync('dist/cjs/package.json', '{\\\"type\\\":\\\"commonjs\\\"}\\n')\""
   },
   "devDependencies": {

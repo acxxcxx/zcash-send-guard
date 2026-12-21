@@ -16,6 +16,12 @@ any expected result.
   a transparent receiver after NU8 carry a `note` pointing to zcash/zips#1610. Case order, names and expected results
   are unchanged.
 - README and DESIGN.md no longer describe an amendment; `allowPublicFallback` is documented as a library option.
+- `upstream/`: test vectors in the zcash-test-vectors format (JSON and Rust), generated in Python from the receiver
+  columns of zcash-test-vectors without decoding any address. `receiver_pools` (159 addresses: which of the
+  legacy transparent, post-quantum transparent, Sapling, Orchard and Ironwood pools each can receive in, as in
+  zcash/librustzcash#3792) and `nu8_payment_pool` (459 rows: where a payment lands, or why it can't be made, one block
+  before, at and after NU6.3 and NU8 on Mainnet and Testnet, from each funding pool). `test/upstream.test.ts` checks
+  this library against every row. Not submitted upstream.
 
 ## 2.0.0 (2026-12-21)
 

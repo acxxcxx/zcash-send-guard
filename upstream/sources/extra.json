@@ -1,0 +1,81 @@
+{
+  "description": "Addresses not in the zcash-test-vectors files copied here, taken from zcash-send-guard's own vectors (built from upstream receiver bytes). Receivers are declared here by construction; test/upstream.test.ts checks them against the decoder.",
+  "addresses": [
+    {
+      "address": "u1j8jgd2veckfxv4lx5snl65cck7afde2hv0hd6hhzdqg65kxyxl7w4jgmjzdcattpmq5p5nm74822kw8hmj8j425f4ljhxu7lxnype5nhfzc6kx3v0qlrv24x2hrtrmlvqspvwq3rqes",
+      "network": "main",
+      "receivers": [
+        "p2sh",
+        "sapling"
+      ],
+      "source": "zcash-send-guard vectors/payability.json: R0 UA, P2SH + Sapling"
+    },
+    {
+      "address": "tu1y9xmxqf57nx9puzezv72ktwuppt49az5zswpjhr3uj7695werkearnejf64xu6qa25x",
+      "network": "main",
+      "receivers": [
+        "p2pkh"
+      ],
+      "source": "zcash-send-guard vectors/payability.json: R2 tu, P2PKH only"
+    },
+    {
+      "address": "tu1pdfndpydh8ld7a4jvaezadqzuwp9ggculldx35d5acr6anp2jh9yd8v9e5hqweswa7mmzv5jllz55mx5gshj42wq",
+      "network": "main",
+      "receivers": [
+        "pq"
+      ],
+      "source": "zcash-send-guard vectors/payability.json: R2 tu, PQ only (ZIP 333 receiver #0)"
+    },
+    {
+      "address": "tu1tygzf20yvmem7yztyp2j3kzg3stht2wncaadduv84z8ru9auh0gwwj4jg20y9vym4uwpr7jhmtpe2nr27h8rkg02jt6787t7qyhus5at6jesfcvwndmul6nzkc3kwny3sxulga4twn25gtfg9lp7u27gdy0lwpfc",
+      "network": "main",
+      "receivers": [
+        "orchard",
+        "pq"
+      ],
+      "source": "zcash-send-guard vectors/payability.json: R2 tu, Orchard + PQ"
+    },
+    {
+      "address": "zutest1xudymsnvqz3ad73nqckt2sdzp3t0zzsvkqmlguj9dn7keedsklqlq6et8l8eu5qyeux4276gqxz20fp7t7042w299w4l6dn6dyzak6hj",
+      "network": "test",
+      "receivers": [
+        "orchard"
+      ],
+      "source": "zcash-send-guard vectors/payability.json: R2 zu, Orchard, Testnet"
+    },
+    {
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "network": "main",
+      "receivers": [
+        "sapling"
+      ],
+      "source": "zcash-send-guard vectors/payability.json: Sapling zs1"
+    },
+    {
+      "address": "u1nmdq7qa7qleugynvztuqz33ngwa7yg0z9dhjtchsk2j2l64ar5y5pg4hansnvu8hu7ptxt5g7kemfcqxnzn6u58gw9xa63jugxmxydsk6jmqsdjtxj7kcua4gnlath733z4spek786gzzrk3nx2usdj8psn45lkk",
+      "network": "main",
+      "receivers": [
+        "orchard",
+        "pq"
+      ],
+      "source": "zcash-send-guard vectors/payability.json: R0 UA, Orchard + PQ (accepted by consumers, as in librustzcash)"
+    },
+    {
+      "address": "utest1m3ceyxj8e7y9uwcnf30zwe433vhzl74lkcvwj7n0dpa5pm0v9tsm57g8z0x5g8uthkq0c2n2qcc08aykqta6eeyzuth80w0zr4pgu6djyes8xa2czf2xvlmtvlggge8pf8fcurkzp35",
+      "network": "test",
+      "receivers": [
+        "p2pkh",
+        "sapling"
+      ],
+      "source": "zcash-send-guard vectors/payability.json: Testnet R0 UA, P2PKH + Sapling"
+    },
+    {
+      "address": "ztestsapling1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2ru7nl4f8",
+      "network": "test",
+      "receivers": [
+        "sapling"
+      ],
+      "source": "zcash-send-guard vectors/payability.json: Testnet Sapling ztestsapling"
+    }
+  ]
+}

@@ -207,6 +207,13 @@ library's own answers and are not conformance cases for the draft ZIP; the other
 transparent receiver because the Sapling one can't be paid after NU8, and carry a `note` pointing to the open ZIP 316
 question.
 
+## Upstream-format vectors
+
+[`upstream/`](upstream/) has the same rules as vectors in the [zcash-test-vectors](https://github.com/zcash/zcash-test-vectors)
+format (JSON and Rust): which pools each address can receive in, and where a payment lands around NU6.3 and NU8. They
+are generated from the receiver columns of zcash-test-vectors without decoding any address, and this library is
+checked against every row.
+
 ## Tests
 
 ```
