@@ -86,7 +86,8 @@ machine-readable test vectors let each of them check that they do.
 The procedure runs locally and needs no network access or keys, so applying it reveals nothing. Its
 privacy effect is on what users are told: they learn before paying whether a payment will land
 public, so a Sender can obtain the user's consent as ZIP 315 requires for any information a wallet
-reveals. [^zip-0315-consent] The procedure never chooses a Receiver that ZIP 316 doesn't allow.
+reveals. [^zip-0315-consent] The procedure never chooses a Receiver that ZIP 316 doesn't allow,
+except that it skips a Receiver in a frozen pool, which no Sender can pay (see [Frozen pools]).
 
 
 # Requirements
@@ -130,6 +131,9 @@ reveals. [^zip-0315-consent] The procedure never chooses a Receiver that ZIP 316
   ZIP 218 recommends (ZIP 203); the test vectors state $\Delta$ for every case where it matters;
 * the funding pool: transparent, Sapling, or Ironwood. Ironwood is not a valid funding pool when
   $h$ is below the NU6.3 activation height;
+* the pools frozen at $h$: each of the *Sapling pool*, *Orchard pool* and *Ironwood pool* whose
+  freeze height, assigned by a restriction announcement the Sender follows, is at or below $h$.
+  [^draft-freeze] None, while no freeze has been called (see [Frozen pools]);
 * the Sender's capabilities, each true or false:
   * `shielded`: it can create Sapling and Orchard-protocol outputs;
   * `tex`: it implements ZIP 320, including the two-transaction procedure for shielded funds;
@@ -150,6 +154,7 @@ given network.
 | `cannot_pay_from_these_funds` | The address is valid and current, but can't be paid from this funding pool. |
 | `wallet_cannot_pay` | The address is valid, but the Sender lacks a capability needed to pay it. |
 | `not_yet_payable` | The address is valid, but its Receiver can't be paid at height $h$. |
+| `pool_frozen` | The address is valid, but every Receiver the Sender could pay is in a frozen pool. |
 | `expired` | The address's expiry has passed, or would pass before the transaction expires. |
 | `cannot_verify_expiry` | The address carries an expiry, and $h$ or $t$, needed to check it, is unknown. |
 | `wrong_network` | The address is valid for a different network, including Regtest. |
@@ -170,13 +175,15 @@ pool the payment lands in: Ironwood, Orchard, Sapling, transparent, or PQ.
    (§ 5.6.3.1); for Orchard, a $\mathsf{pk_d}$ that decodes and is not the identity (§ 5.6.4.2).
    [^protocol-addresses] ZIP 316 requires Consumers to reject a Unified Address with any Item that
    fails these checks. [^zip-0316-consumers] If decoding fails, return `invalid`.
-2. If the address is for a different network, return `wrong_network`.
+2. If the address is for a different network, return `wrong_network`. If the funding pool is
+   frozen at $h$, return `cannot_pay_from_these_funds`: no transaction can spend from it.
 3. **Sprout address**: return `cannot_pay_from_these_funds`. Since Canopy, only Sprout funds can
    pay it, [^zip-0211] and Sprout is not a funding pool here.
 4. **P2PKH or P2SH address**: return `pay_public`, landing transparent.
 5. **TEX Address**: if not `tex`, return `wallet_cannot_pay`. If the funding pool is transparent,
    return `pay_public`; otherwise return `pay_two_steps`.
-6. **Sapling address**: if not `shielded`, return `wallet_cannot_pay`. If NU8 is active and the
+6. **Sapling address**: if not `shielded`, return `wallet_cannot_pay`. If the *Sapling pool* is
+   frozen at $h$, return `pool_frozen`. If NU8 is active and the
    funding pool is not Sapling, return `cannot_pay_from_these_funds`. Otherwise return `pay`,
    landing in Sapling.
 7. **Unified Address**:
@@ -194,7 +201,9 @@ pool the payment lands in: Ironwood, Orchard, Sapling, transparent, or PQ.
    4. Consider the Receivers in ZIP 316's priority order, with the PQ receiver after Orchard as
       ZIP 273 specifies: [^zip-0273-receiver] Orchard, PQ, Sapling, then transparent. A Unified
       Address with a PQ receiver has no Sapling or transparent Receiver, so the PQ receiver's place
-      relative to them never matters. Choose the first Receiver the Sender supports, as follows:
+      relative to them never matters. Skip an Orchard or Sapling Receiver whose landing pool, as
+      given below, is frozen at $h$, as if the address didn't have it (see [Frozen pools]). Choose
+      the first remaining Receiver the Sender supports, as follows:
       * **Orchard**: supported if `shielded`. The payment lands in the *Ironwood pool* if NU6.3 is
         active (ZIP 326), [^zip-0326] otherwise in the *Orchard pool*. Return `pay`.
       * **PQ**: if the receiver's (format 0, scheme) pair is not defined at height $h$ (only scheme
@@ -206,8 +215,10 @@ pool the payment lands in: Ironwood, Orchard, Sapling, transparent, or PQ.
         [Sapling and transparent Receivers after NU8]).
       * **P2PKH or P2SH**: return `pay_public`, landing transparent. If an Orchard or Sapling
         Receiver was skipped because the Sender is not `shielded`, the result is a *fallback*, as
-        ZIP 316 already allows.
-   5. If no Receiver is supported, return `wallet_cannot_pay`.
+        ZIP 316 already allows. If one was skipped because its pool is frozen, the result is also
+        a *fallback*.
+   5. If no Receiver remains: return `pool_frozen` if a Receiver was skipped because its pool is
+      frozen, otherwise `wallet_cannot_pay`.
 
 ## Re-checking at build time
 
@@ -228,8 +239,8 @@ landing in Sapling to `cannot_pay_from_these_funds`, and an address with a PQ re
   It is meant to move to ZIP 315, as one of the cases where blanket consent is inappropriate; this
   draft will then refer to it there.
 * A Sender MAY compute, for a verdict at height $h$, the next payment height above $h$ at which the
-  verdict could change: the next upgrade activation height, or the first height at which an Address
-  Expiry Height comes into reach (step 7.3). This is a scheduling hint only: it says when a re-check
+  verdict could change: the next upgrade activation height, the next freeze height the Sender knows
+  of, or the first height at which an Address Expiry Height comes into reach (step 7.3). This is a scheduling hint only: it says when a re-check
   becomes urgent, and MUST NOT be used to skip the re-check at build time.
 
 Once a transaction is built, its consensus branch ID ties it to the rules on one side of the upgrade,
@@ -244,6 +255,31 @@ Receiver it supports is a Sapling Receiver that it can't fund after NU8. This ZI
 of the same address, and on what conditions, is a question for ZIP 316's owners. [^zips-1610] If
 ZIP 316 adopts an answer, step 7.4 will follow it.
 
+## Frozen pools
+
+The draft ZIP for an emergency freeze of shielded pools defines a soft fork, held in reserve, that
+from a pool's freeze height rejects every transaction that spends from, sends to or otherwise moves
+value in that pool. [^draft-freeze] No freeze height is set on any network; one is assigned only by
+a restriction announcement. That draft asks wallets not to create such transactions, not to offer a
+frozen pool as a destination, and to show funds in a frozen pool as frozen. [^draft-freeze-wallets]
+This ZIP applies those rules to a payment:
+
+* Funds in a frozen pool can't pay anything (step 2).
+* A Sapling or Orchard Receiver whose landing pool is frozen can't be paid by any Sender, so step
+  7.4 treats the address as if it didn't have that Receiver, and pays the next Receiver the Sender
+  supports. If that Receiver is transparent, the payment lands public and the Sender obtains the
+  user's consent for it, as for any `pay_public` verdict.
+* If no Receiver is left, the verdict is `pool_frozen`, not `wallet_cannot_pay`: no wallet could
+  pay the address, so updating the wallet doesn't help.
+
+The freeze draft's rule for miner addresses works the same way: block template software pays a
+Receiver outside the frozen pools, and creates no template for a miner address that has none.
+[^draft-freeze-templates]
+
+A freeze can be announced after a user confirms a payment and before the wallet builds it. The
+re-check at build time ([Re-checking at build time]) uses the pools frozen at the build height, so it
+catches this.
+
 ## User interface
 
 * For `expired`, the Sender SHOULD suggest asking the recipient for a new address, as ZIP 316
@@ -251,6 +287,9 @@ ZIP 316 adopts an answer, step 7.4 will follow it.
 * For `pay_public` and `pay_two_steps`, the Sender obtains the user's consent before the payment, as
   ZIP 315 describes for information leakage and for transfers between pools.
   [^zip-0315-leakage-consent] [^zip-0315-pools]
+* For `pool_frozen`, the Sender SHOULD say that the recipient's pool is frozen, not that the address
+  is wrong, and suggest asking the recipient for an address with a Receiver in a pool that isn't
+  frozen. When the funding pool is frozen, it SHOULD show those funds as frozen. [^draft-freeze-wallets]
 
 ## Test vectors
 
@@ -379,7 +418,8 @@ would add that height to its inputs if that proposal is adopted.
 `zcash-send-guard`: TypeScript with no runtime dependencies, MIT licensed. It decodes as specified
 in ZIPs 316 (Revisions 0 and 2), 320 and 273, validates Sapling and Orchard Receiver keys, and is
 tested against the zcash-test-vectors for those ZIPs. Its `allowPublicFallback` option and its
-answers for coinbase are library features outside this ZIP.
+answers for coinbase are library features outside this ZIP. It doesn't yet take the pools frozen at
+$h$ as an input, and the test vectors have no frozen-pool cases yet.
 
 
 # Open issues
@@ -399,6 +439,9 @@ answers for coinbase are library features outside this ZIP.
   whether that is allowed depends on the answer in zips#1610. [^zips-1610]
 * **Sapling and transparent Receivers after NU8.** Raised with ZIP 316's owners as zips#1610.
   [^zips-1610] Until ZIP 316 answers, this ZIP returns `cannot_pay_from_these_funds`.
+* **Frozen pools.** The freeze draft is itself a Draft, and how restriction announcements are
+  authenticated is still open there. [^draft-freeze] Should skipping a Receiver in a frozen pool be
+  stated in that ZIP's requirements for wallets, or in ZIP 316, with this ZIP referring to it?
 
 
 # Acknowledgements
@@ -475,6 +518,12 @@ ZIP 316.
 [^zips-1610]: [zcash/zips issue 1610: ZIP 316: receiver selection for a Sapling + transparent Unified Address after NU8 when the Sender holds no Sapling funds](https://github.com/zcash/zips/issues/1610)
 
 [^zips-1582]: [zcash/zips pull request 1582: Draft ZIP: Closing the Sapling and Orchard Pools to Note Creation](https://github.com/zcash/zips/pull/1582)
+
+[^draft-freeze]: [Draft ZIP: Emergency Freeze of Shielded Pools](draft-alchemydc-emergency-shielded-pool-freeze.md)
+
+[^draft-freeze-wallets]: [Draft ZIP: Emergency Freeze of Shielded Pools — Requirements for wallets](draft-alchemydc-emergency-shielded-pool-freeze.md#requirementsforwallets)
+
+[^draft-freeze-templates]: [Draft ZIP: Emergency Freeze of Shielded Pools — Mempool and block templates](draft-alchemydc-emergency-shielded-pool-freeze.md#mempoolandblocktemplates)
 
 [^zebra-coinbase]: [Zebra, zebra-rpc/src/methods/types/transaction.rs, coinbase receiver choice, at commit 14f7cd7](https://github.com/ZcashFoundation/zebra/blob/14f7cd7bb176b89594dc5903b8fd1bbc3b97469f/zebra-rpc/src/methods/types/transaction.rs#L336-L361)
 
