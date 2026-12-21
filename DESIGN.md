@@ -49,10 +49,12 @@ a height and a description of the sender.
 
 ZIP 316: a sender MUST use the most preferred receiver type it supports. ZIP 219 (NU8): wallets MUST NOT create
 Sapling outputs together with non-Sapling inputs. For a Revision 0 UA with Sapling and P2PKH receivers, paid from
-Ironwood funds after NU8, the two rules together leave no receiver the sender may pay. librustzcash picks the Sapling
-receiver and its builder then fails with `SaplingPoolDeposit`. By default the guard says `cannot_pay_from_these_funds`.
-The draft proposes a ZIP 316 amendment that allows paying the transparent receiver only with the user's explicit
-consent (`allowPublicFallback`).
+Ironwood funds after NU8, neither ZIP says what the sender does next. librustzcash picks the Sapling receiver and its
+builder then fails with `SaplingPoolDeposit`. The guard and the draft say `cannot_pay_from_these_funds`. Whether a
+sender may pay the transparent receiver with the user's consent is now a question for ZIP 316's owners
+([zcash/zips#1610](https://github.com/zcash/zips/issues/1610)); the library keeps it as an option,
+`allowPublicFallback`, off by default and outside the draft. (Earlier drafts proposed a ZIP 316 amendment for this;
+on 21 Dec, following review on the forum, it was taken out of the draft and raised as that issue.)
 
 (The first version of this note called it a conflict and defaulted to a public fallback. An independent review on
 19 Dec showed that both rules can be met by not paying, and that librustzcash fails rather than falling back.)

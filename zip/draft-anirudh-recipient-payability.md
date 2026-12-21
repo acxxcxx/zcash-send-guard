@@ -5,6 +5,7 @@
     Category: Standards / Wallet
     Created: 2026-12-19
     License: MIT
+    Discussions-To: <https://forum.zcashcommunity.com/t/60330>
 
 
 # Terminology
@@ -39,15 +40,16 @@ outputs, which are transparent-protocol outputs. [^zip-0273-privacy]
 
 Since NU6.3 and NU8, whether a valid Zcash address can be paid depends on more than the address.
 It also depends on the payment height, on the pool that funds the payment, and on what the Sender
-can build. The rules are spread across ZIPs 211, 219, 273, 316, 320 and 326. Together they leave
-one case with no payable Receiver that no ZIP addresses: a Unified Address whose most preferred
-Receiver can't be funded from the Sender's funds.
+can build. The rules are spread across ZIPs 211, 219, 273, 316, 320 and 326. One case is not
+covered by any of them: a Unified Address whose most preferred Receiver can't be funded from the
+Sender's funds. No ZIP says what the Sender does next.
 
 This ZIP specifies one procedure. It takes a recipient string, a network, a payment height, a
 funding pool and the Sender's capabilities, and returns one verdict from a fixed set, together with
-the Receiver chosen, the pool the payment lands in, and whether it lands public. It proposes an
-amendment to ZIP 316 for the unaddressed case, and it requires that a Sender never reports a valid
-address as invalid because it can't pay it.
+the Receiver chosen, the pool the payment lands in, and whether it lands public. For the uncovered
+case it returns `cannot_pay_from_these_funds`; whether a Sender may instead pay another Receiver of
+the same address is a question for ZIP 316. [^zips-1610] It also requires that a Sender never
+reports a valid address as invalid because it can't pay it.
 
 
 # Motivation
@@ -83,17 +85,15 @@ machine-readable test vectors let each of them check that they do.
 
 The procedure runs locally and needs no network access or keys, so applying it reveals nothing. Its
 privacy effect is on what users are told: they learn before paying whether a payment will land
-public. The optional fallback in [Amendment to ZIP 316] makes a public payment possible only with
-the user's explicit consent, which is the principle ZIP 315 sets for any information a wallet
-reveals. [^zip-0315-consent]
+public, so a Sender can obtain the user's consent as ZIP 315 requires for any information a wallet
+reveals. [^zip-0315-consent] The procedure never chooses a Receiver that ZIP 316 doesn't allow.
 
 
 # Requirements
 
 * For any recipient string and context, the procedure returns exactly one verdict.
 * A valid address is never reported as invalid because the Sender can't pay it.
-* No payment lands public, where the user could expect a shielded payment, without the user's
-  explicit consent.
+* The verdict tells the Sender whether a payment lands public before the user confirms it.
 * The procedure needs no network access and no keys.
 
 
@@ -102,6 +102,10 @@ reveals. [^zip-0315-consent]
 * Choosing which notes to spend, fees, and transaction construction.
 * Orchard-pool funds as a funding pool. See [Open issues].
 * Payment heights before NU5 activation.
+* How a Sender obtains and records the user's consent. That is ZIP 315's subject.
+  [^zip-0315-leakage-consent]
+* Which Receiver a Sender may pay when the most preferred Receiver it supports can't be funded.
+  That is ZIP 316's subject. [^zips-1610]
 
 
 # Specification
@@ -122,8 +126,8 @@ reveals. [^zip-0315-consent]
   Expiry Height, because that would reveal the address's expiry. [^zip-0316-expiry] ZIP 316 also
   requires a non-zero `nExpiryHeight` in a transaction paying an address with an Address Expiry
   Height, so the Sender MUST NOT disable expiry (`nExpiryHeight` = 0) for such a payment; any
-  $\Delta \geq 0$ gives a non-zero `nExpiryHeight`. The default delta is 120 blocks since NU7
-  (ZIP 203); the test vectors state $\Delta$ for every case where it matters;
+  $\Delta \geq 0$ gives a non-zero `nExpiryHeight`. The default delta is 120 blocks since NU7, as
+  ZIP 218 recommends (ZIP 203); the test vectors state $\Delta$ for every case where it matters;
 * the funding pool: transparent, Sapling, or Ironwood. Ironwood is not a valid funding pool when
   $h$ is below the NU6.3 activation height;
 * the Sender's capabilities, each true or false:
@@ -151,6 +155,9 @@ given network.
 | `wrong_network` | The address is valid for a different network, including Regtest. |
 | `unsupported_address` | The address carries a MUST-understand Metadata Item the Sender doesn't recognise. |
 | `invalid` | The string doesn't decode as a Zcash address. |
+
+A Sender MUST NOT describe an address as invalid unless the verdict is `invalid`. Verdict names are
+identifiers and are not translated.
 
 With `pay`, `pay_public` and `pay_two_steps`, the procedure also returns the Receiver chosen and the
 pool the payment lands in: Ironwood, Orchard, Sapling, transparent, or PQ.
@@ -195,8 +202,8 @@ pool the payment lands in: Ironwood, Orchard, Sapling, transparent, or PQ.
         invalid. [^zip-0273-schemes] If not `pq`, return `wallet_cannot_pay`. Otherwise return
         `pay_public`, landing as a PQ output.
       * **Sapling**: supported if `shielded`. If NU8 is not active, or the funding pool is Sapling,
-        return `pay`, landing in Sapling. Otherwise return `cannot_pay_from_these_funds`, unless
-        the Sender applies [Amendment to ZIP 316].
+        return `pay`, landing in Sapling. Otherwise return `cannot_pay_from_these_funds` (see
+        [Sapling and transparent Receivers after NU8]).
       * **P2PKH or P2SH**: return `pay_public`, landing transparent. If an Orchard or Sapling
         Receiver was skipped because the Sender is not `shielded`, the result is a *fallback*, as
         ZIP 316 already allows.
@@ -205,19 +212,19 @@ pool the payment lands in: Ironwood, Orchard, Sapling, transparent, or PQ.
 ## Re-checking at build time
 
 A verdict holds for one payment height. A Sender that checks an address when it is entered and
-builds the transaction later can cross an upgrade in between, and the same address can go from
-`pay` landing in Sapling to `cannot_pay_from_these_funds`, or, with [Amendment to ZIP 316], to
-`pay_public`.
+builds the transaction later can cross an upgrade in between: the same address can go from `pay`
+landing in Sapling to `cannot_pay_from_these_funds`, and an address with a PQ receiver can go from
+`not_yet_payable` to `pay_public`.
 
 * A Sender MUST apply the procedure again when it builds the transaction, with the payment height
   of that transaction. It MUST NOT build from a verdict computed earlier.
 * If the verdict, the Receiver or the landing pool differs from what the user was shown, the Sender
-  MUST show the new result and MUST obtain the user's confirmation again before sending. This
-  applies whichever way the change goes: a payment that becomes payable, or lands in a different
-  pool, is still not the payment the user confirmed.
-* Consent to a public payment (`pay_public`, `pay_two_steps`, or a fallback under [Amendment to ZIP
-  316]) applies to the recipient string, the Receiver and the verdict it was given for. A Sender
-  MUST NOT apply it to any other.
+  MUST NOT send on that confirmation. It shows the new result and obtains consent again as ZIP 315
+  describes. [^zip-0315-leakage-consent] This applies whichever way the change goes: a payment that
+  becomes payable, or lands in a different pool, is still not the payment the user confirmed.
+* Consent to a public payment (`pay_public` or `pay_two_steps`) applies to the recipient string, the
+  Receiver and the verdict it was given for. A Sender MUST NOT apply it to any other. ZIP 315
+  allows blanket consent for some kinds of information; [^zip-0315-consent] this rule is narrower.
 * A Sender MAY compute, for a verdict at height $h$, the next payment height above $h$ at which the
   verdict could change: the next upgrade activation height, or the first height at which an Address
   Expiry Height comes into reach (step 7.3). This is a scheduling hint only: it says when a re-check
@@ -227,37 +234,21 @@ Once a transaction is built, its consensus branch ID ties it to the rules on one
 so a built transaction can't be mined under rules it wasn't built for. The window this section
 closes is between the check and the build.
 
-## Amendment to ZIP 316
+## Sapling and transparent Receivers after NU8
 
-This ZIP proposes adding the following to the Sender requirements of ZIP 316, after the sentence
-"The Sender of a payment to a Unified Address MUST use the Receiver of the most preferred Receiver
-Type that it supports from the set.":
-
-> After NU8 activation, if the payment is not funded from the *Sapling pool*, a Sender MUST NOT
-> create an output to a Sapling Receiver (ZIP 219). If the most preferred Receiver it supports is
-> a Sapling Receiver, the Sender MUST NOT pay it from other funds. It MAY instead pay a transparent
-> Receiver of the same Unified Address, but only if it first tells the user that the payment will
-> be public and the user explicitly consents to that payment. Otherwise it MUST report that the
-> address can't be paid from these funds, and SHOULD suggest paying from Sapling funds or asking
-> the recipient for a new Unified Address.
-
-Without the amendment, the verdict in this case is `cannot_pay_from_these_funds`.
+ZIP 316 and ZIP 219 don't say which Receiver, if any, a Sender may pay when the most preferred
+Receiver it supports is a Sapling Receiver that it can't fund after NU8. This ZIP returns
+`cannot_pay_from_these_funds` for that case. Whether a Sender may instead pay a transparent Receiver
+of the same address, and on what conditions, is a question for ZIP 316's owners. [^zips-1610] If
+ZIP 316 adopts an answer, step 7.4 will follow it.
 
 ## User interface
 
-* A Sender MUST NOT describe an address as invalid unless the verdict is `invalid`.
-* For `wallet_cannot_pay`, the Sender SHOULD say that the address is valid and that this wallet
-  can't pay it yet.
-* For `cannot_pay_from_these_funds`, the Sender SHOULD say which funds can pay the address, or
-  suggest asking the recipient for a Unified Address.
 * For `expired`, the Sender SHOULD suggest asking the recipient for a new address, as ZIP 316
-  already recommends.
-* For `pay_public` and `pay_two_steps`, the Sender SHOULD say before the payment that the amount
-  and the recipient's output will be visible on chain.
-* The guidance for TEX Addresses proposed in zips#1567 and zips#1568 is a special case of these
-  rules. [^zips-1567] [^zips-1568]
-* Verdict names, address prefixes (`u`, `zu`, `tu`, `zs`, `t1`, `t3`, `tex`) and the words "TEX"
-  and "Ironwood" SHOULD NOT be translated, so support staff can read screenshots in any language.
+  already recommends. [^zip-0316-expiry]
+* For `pay_public` and `pay_two_steps`, the Sender obtains the user's consent before the payment, as
+  ZIP 315 describes for information leakage and for transfers between pools.
+  [^zip-0315-leakage-consent] [^zip-0315-pools]
 
 ## Test vectors
 
@@ -265,13 +256,76 @@ Test vectors are in `vectors/payability.json` in the reference implementation. E
 recipient string, the context and the expected verdict, landing pool, Receiver and fallback flag.
 Addresses are taken from zcash-test-vectors where one exists, or built from their Receiver bytes.
 Every address with a Sapling Receiver is tested at $H - 1$, $H$ and $H + 1$ around the NU6.3 and NU8
-activation heights $H$, from every funding pool, where an off-by-one would turn a correct refusal
+activation heights $H$, from every funding pool this ZIP defines, where an off-by-one would turn a correct refusal
 into a privacy downgrade. The same is done on Testnet at Testnet's activation heights, to catch an
 implementation that uses Mainnet heights on Testnet or swaps the two tables. Every case whose
 address carries an Address Expiry Height states $\Delta$, and the expiry boundary is tested with
 two deltas; cases with no $h$ or no $t$ check `cannot_verify_expiry`. Each case also gives the next
-height at which its verdict could change, where there is one.
+height at which its verdict could change, where there is one. Cases marked `"scope": "library"`
+exercise options of the reference implementation that this ZIP doesn't define (the
+`allowPublicFallback` option, and coinbase as a funding source); they are not conformance cases.
 
+
+# Examples
+
+This section is non-normative. Each result below is the one the reference implementation returns, and each case is
+in the test vectors. Heights are Mainnet heights; NU8 activated at height 3,685,000.
+
+## A wallet paying a saved address across NU8
+
+A user saved an exchange withdrawal address before NU8: a Revision 0 Unified Address with a Sapling Receiver and a
+P2PKH Receiver, and no Orchard Receiver (`u1l8xunezsvhq8…`, zcash-test-vectors `unified_address` #0). Their
+wallet holds only Ironwood funds.
+
+| Payment height $h$ | Funding pool | Verdict | Lands in |
+|---|---|---|---|
+| 3,684,995 | Ironwood | `pay` (next possible change: 3,685,000) | Sapling |
+| 3,685,000 | Ironwood | `cannot_pay_from_these_funds` | — |
+| 3,685,100 | Transparent | `cannot_pay_from_these_funds` | — |
+| 3,685,100 | Sapling | `pay` | Sapling |
+
+At 3,684,995 the Sapling Receiver is the most preferred Receiver the wallet supports, and NU8 is not yet active, so
+the payment is shielded. From 3,685,000, ZIP 219 forbids the wallet to fund a Sapling output from Ironwood or
+transparent funds, and ZIP 316 does not let it skip the Sapling Receiver, so the verdict is
+`cannot_pay_from_these_funds`. The address is still valid, and the wallet must not call it invalid; it can tell the
+user that Sapling funds can pay it, or that the recipient can give an address with an Orchard Receiver. The procedure
+does not pick the P2PKH Receiver; see [Sapling and transparent Receivers after NU8].
+
+The same example shows why the procedure is run again at build time. Suppose the wallet checks the address with
+$h$ = 3,684,995, the user confirms a shielded payment, and the wallet builds the transaction five blocks later, for
+$h$ = 3,685,000. The new verdict is `cannot_pay_from_these_funds`, so the wallet must not send on the earlier
+confirmation. The "next possible change" of 3,685,000 tells it, at the first check, that this could happen.
+
+## An address that expires
+
+A Revision 2 address `zu…` with an Orchard Receiver carries an Address Expiry Height $E_h$ = 2,296,784
+(zcash-test-vectors `unified_address_r2`). The Sender uses $\Delta$ = 120, so its transaction sets
+`nExpiryHeight` = $h$ + 120.
+
+* At $h$ = 2,296,664, `nExpiryHeight` = 2,296,784, which is not above $E_h$: the verdict is `pay`.
+* At $h$ = 2,296,665, `nExpiryHeight` = 2,296,785, which is above $E_h$: the verdict is `expired`, although the chain
+  has not reached $E_h$ yet. A transaction that could be mined after the address expires must not be sent.
+
+The Sender does not shorten $\Delta$ to make the payment fit: ZIP 316 forbids deriving `nExpiryHeight` from the
+address's expiry. [^zip-0316-expiry]
+
+## A miner address across NU8
+
+Coinbase is outside this ZIP (see [Open issues]); this example shows why it is related. A mining pool configures as
+its miner address the same Unified Address as above, with a Sapling and a P2PKH Receiver.
+
+* Before NU8, a block template can pay the block reward to the Sapling Receiver: ZIP 213 allows Sapling coinbase
+  outputs. [^zip-0213]
+* From height 3,685,000, a coinbase transaction MUST NOT contain Sapling outputs. [^zip-0219-coinbase] ZIP 219 asks
+  block template software to reject a Sapling-only miner address, but this address also has a P2PKH Receiver. Zebra
+  pays that P2PKH Receiver, [^zebra-coinbase] and the reference implementation does the same, in test vectors marked
+  as outside this ZIP.
+
+The pool's rewards then land transparent: the amount and the payout are public, they can be spent only after 100
+confirmations, and they can no longer be shielded into Sapling, so the pool sweeps them into Ironwood instead. Whether
+skipping the Sapling Receiver for the transparent one is allowed here is the same question as for wallets, raised in
+zips#1610. [^zips-1610] A miner address with an Orchard Receiver avoids the question: from NU6.3 its rewards land in
+the *Ironwood pool*. [^zip-0213]
 
 # Rationale
 
@@ -279,10 +333,10 @@ height at which its verdict could change, where there is one.
 whether some Receivers can be paid at all. Without it, no answer about a Sapling Receiver after NU8
 is right for every Sender.
 
-**Why the default is `cannot_pay_from_these_funds`, not a fallback.** ZIP 316 forbids skipping a
-supported Receiver, and Revision 2 exists in part because Senders falling back to transparent
-Receivers was a privacy risk. [^zip-0316-rev2] The amendment makes the fallback possible only with
-the user's consent, so the payment can still be made without a hidden loss of privacy.
+**Why `cannot_pay_from_these_funds`, not a fallback.** ZIP 316 forbids skipping a supported
+Receiver, and Revision 2 exists in part because Senders falling back to transparent Receivers was a
+privacy risk. [^zip-0316-rev2] Whether a fallback with the user's consent should be allowed is for
+ZIP 316 to decide. [^zips-1610] Until it does, this ZIP refuses.
 
 **Why a PQ receiver in a Revision 0 address is accepted.** ZIP 273 forbids Producers from putting
 it there, but places no rule on Consumers, [^zip-0273-receiver] and librustzcash accepts it when
@@ -322,7 +376,8 @@ would add that height to its inputs if that proposal is adopted.
 
 `zcash-send-guard`: TypeScript with no runtime dependencies, MIT licensed. It decodes as specified
 in ZIPs 316 (Revisions 0 and 2), 320 and 273, validates Sapling and Orchard Receiver keys, and is
-tested against the zcash-test-vectors for those ZIPs.
+tested against the zcash-test-vectors for those ZIPs. Its `allowPublicFallback` option and its
+answers for coinbase are library features outside this ZIP.
 
 
 # Open issues
@@ -337,9 +392,11 @@ tested against the zcash-test-vectors for those ZIPs.
 * **Coinbase as a funding source.** The reference implementation also answers for block rewards (ZIPs 213, 219,
   248). It treats a TEX Address as not payable by a coinbase, because ZIP 320 requires that only funds from
   transparent inputs be sent to it. Should this ZIP cover the coinbase case normatively, given that ZIP 219 already
-  asks block template software to reject Sapling-only miner addresses?
-* **Where the amendment belongs.** It could be made directly to ZIP 316, which ZIP 280 lists as
-  updated for NU8, [^zip-0280] rather than proposed here.
+  asks block template software to reject Sapling-only miner addresses? The reference
+  implementation pays the transparent Receiver of a Sapling and transparent miner address after NU8;
+  whether that is allowed depends on the answer in zips#1610. [^zips-1610]
+* **Sapling and transparent Receivers after NU8.** Raised with ZIP 316's owners as zips#1610.
+  [^zips-1610] Until ZIP 316 answers, this ZIP returns `cannot_pay_from_these_funds`.
 
 
 # Acknowledgements
@@ -347,7 +404,8 @@ tested against the zcash-test-vectors for those ZIPs.
 Thanks to anggadzatma, whose review on the Zcash Community Forum led to the section on re-checking at
 build time, consent bound to the Receiver, and the test vectors around activation heights; and to
 acxxcxx, whose review led to the order of steps 7.1 and 7.2, failing closed without the current
-time, the note on $\Delta$, and the Testnet vectors.
+time, the note on $\Delta$, the Testnet vectors, and the split between this ZIP, ZIP 315 and
+ZIP 316.
 
 
 # References
@@ -362,7 +420,11 @@ time, the note on $\Delta$, and the Testnet vectors.
 
 [^zip-0211]: [ZIP 211: Disabling Addition of New Value to the Sprout Chain Value Pool](zip-0211.rst)
 
+[^zip-0219-coinbase]: [ZIP 219: Disabling Addition of New Value to the Sapling Chain Value Pool — Consensus rules](zip-0219.md#consensusrules)
+
 [^zip-0219-wallets]: [ZIP 219: Disabling Addition of New Value to the Sapling Chain Value Pool — Requirements for wallets and node software](zip-0219.md#requirementsforwalletsandnodesoftware)
+
+[^zip-0213]: [ZIP 213: Shielded Coinbase](zip-0213.rst)
 
 [^zip-0229]: [ZIP 229: Version 6 Transaction Format](zip-0229.md)
 
@@ -382,6 +444,10 @@ time, the note on $\Delta$, and the Testnet vectors.
 
 [^zip-0315-consent]: [ZIP 315: Best Practices for Wallet Implementations — User consent](zip-0315.rst#user-consent)
 
+[^zip-0315-leakage-consent]: [ZIP 315: Best Practices for Wallet Implementations — Obtaining user consent for information leakage](zip-0315.rst#obtaining-user-consent-for-information-leakage)
+
+[^zip-0315-pools]: [ZIP 315: Best Practices for Wallet Implementations — Information leakage for transfers between pools](zip-0315.rst#information-leakage-for-transfers-between-pools)
+
 [^zip-0316]: [ZIP 316: Unified Addresses and Unified Viewing Keys](zip-0316.rst)
 
 [^zip-0316-priority]: [ZIP 316: Unified Addresses and Unified Viewing Keys — Encoding of Unified Addresses](zip-0316.rst#encoding-of-unified-addresses)
@@ -392,7 +458,7 @@ time, the note on $\Delta$, and the Testnet vectors.
 
 [^zip-0316-expiry]: [ZIP 316: Unified Addresses and Unified Viewing Keys — Address Expiration Metadata](zip-0316.rst#address-expiration-metadata)
 
-[^zip-0316-rev2]: [ZIP 316: Unified Addresses and Unified Viewing Keys — Revision 2 rationale on transparent fallback](zip-0316.rst#revisions)
+[^zip-0316-rev2]: [ZIP 316: Unified Addresses and Unified Viewing Keys — Revision 2 rationale on transparent fallback](zip-0316.rst#rationale-for-removing-transparent-receivers-from-zu-unified-addresses)
 
 [^zip-0320]: [ZIP 320: Defining an Address Type to which funds can only be sent from Transparent Addresses](zip-0320.rst)
 
@@ -404,9 +470,11 @@ time, the note on $\Delta$, and the Testnet vectors.
 
 [^zips-1567]: [zcash/zips issue 1567: Guidance for wallets that meet a TEX address they can't pay](https://github.com/zcash/zips/issues/1567)
 
-[^zips-1568]: [zcash/zips pull request 1568: Add design considerations for user interfaces (ZIP 320)](https://github.com/zcash/zips/pull/1568)
+[^zips-1610]: [zcash/zips issue 1610: ZIP 316: receiver selection for a Sapling + transparent Unified Address after NU8 when the Sender holds no Sapling funds](https://github.com/zcash/zips/issues/1610)
 
 [^zips-1582]: [zcash/zips pull request 1582: Draft ZIP: Closing the Sapling and Orchard Pools to Note Creation](https://github.com/zcash/zips/pull/1582)
+
+[^zebra-coinbase]: [Zebra, zebra-rpc/src/methods/types/transaction.rs, coinbase receiver choice, at commit 14f7cd7](https://github.com/ZcashFoundation/zebra/blob/14f7cd7bb176b89594dc5903b8fd1bbc3b97469f/zebra-rpc/src/methods/types/transaction.rs#L336-L361)
 
 [^librustzcash-select]: [librustzcash, zcash_client_backend/src/data_api/wallet/input_selection.rs, at commit f6d0b0d](https://github.com/zcash/librustzcash/blob/f6d0b0d/zcash_client_backend/src/data_api/wallet/input_selection.rs)
 

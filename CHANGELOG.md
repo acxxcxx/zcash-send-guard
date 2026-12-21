@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased
+
+From the fourth round of review on the Zcash Community Forum (t/60330 post 12). No change to the library's code or to
+any expected result.
+
+- Draft ZIP: the proposed amendment to ZIP 316 is taken out. The question it answered, whether a Sender may pay the
+  transparent receiver of a Sapling + transparent address it can't fund after NU8, is now
+  [zcash/zips#1610](https://github.com/zcash/zips/issues/1610), for ZIP 316's owners. Until they answer, the draft
+  returns `cannot_pay_from_these_funds`. How a wallet asks for consent is left to ZIP 315 and cross-referenced; the
+  rule to re-run the check at build time stays in the draft. New non-normative Examples section: a wallet paying a
+  saved address across NU8, an address that expires, and a miner address across NU8.
+- Vectors: the 75 coinbase cases and the 4 `allowPublicFallback` cases carry `"scope": "library"`. They test this
+  library's answers and are not conformance cases for the draft ZIP; the other 219 are. The 8 coinbase cases that pay
+  a transparent receiver after NU8 carry a `note` pointing to zcash/zips#1610. Case order, names and expected results
+  are unchanged.
+- README and DESIGN.md no longer describe an amendment; `allowPublicFallback` is documented as a library option.
+
 ## 2.0.0 (2026-12-21)
 
 From the third round of review of the draft ZIP on the Zcash Community Forum, and an audit of the vectors.

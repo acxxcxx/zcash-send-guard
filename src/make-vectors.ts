@@ -47,8 +47,9 @@ const FUNDS = ["transparent", "sapling", "ironwood", "coinbase"] as const;
 const heights: [string, number][] = [["after NU8", NU8 + 100], ["before NU8", NU8 - 1], ["before NU6.3", NU63 - 1]];
 // H - 1 / H / H + 1 around each upgrade for receivers whose payability changes there ("before" is H - 1).
 const boundary: [string, number][] = [["at NU8", NU8], ["at NU8 + 1", NU8 + 1], ["at NU6.3", NU63], ["at NU6.3 + 1", NU63 + 1]];
-const cases: unknown[] = [];
 const expect = (v: ReturnType<typeof checkRecipient>) => ({ verdict: v.verdict, lands: v.lands ?? null, receiver: v.receiver ?? null, public: v.public ?? null, fallback: v.fallback ?? null, recheckAt: v.recheckAt ?? null });
+interface VectorCase { name: string; address: string; context: SendContext; expect: ReturnType<typeof expect> }
+const cases: VectorCase[] = [];
 const E_H = 2_296_784; // the expiry height in zcash-test-vectors unified_address_r2
 // Expiry height: nExpiryHeight = h + delta must not pass E_h. Both deltas are stated, so no default is assumed.
 const expiryHeights: [string, number, number | undefined][] = [
@@ -122,4 +123,16 @@ for (const [name, address] of Object.entries(T)) {
   }
 }
 
-console.log(JSON.stringify({ description: "Recipient payability vectors (draft ZIP Recipient Payability). context.height is the height of the block the payment is mined in; every case whose address has an expiry height states context.expiryDelta (nExpiryHeight = height + expiryDelta; coinbase uses its own height); with no context.height or no context.time, an address with an expiry height or time gets cannot_verify_expiry; expect.recheckAt is the next height at which the verdict could change, or null; sender capabilities tex, revision2 and pq default to true, allowPublicFallback to false.", source: "https://github.com/cryppit/zcash-send-guard", cases }, null, 2));
+// The draft ZIP defines three funding pools and no fallback. Coinbase and the public fallback option are library
+// answers; they keep their index so consumers don't break, and are labelled instead of moved.
+const ZIP_316_ISSUE = "https://github.com/zcash/zips/issues/1610";
+const labelled = cases.map((c) => {
+  const ctx = c.context;
+  if (ctx.funds !== "coinbase" && !(ctx.sender && "allowPublicFallback" in ctx.sender)) return c;
+  const note = ctx.funds === "coinbase" && c.expect.fallback === true
+    ? `Pays the transparent receiver because a coinbase can't pay Sapling after NU8 (ZIP 219), as Zebra does. Whether ZIP 316 allows this is open: ${ZIP_316_ISSUE}`
+    : undefined;
+  return { name: c.name, scope: "library", ...(note ? { note } : {}), address: c.address, context: c.context, expect: c.expect };
+});
+
+console.log(JSON.stringify({ description: "Recipient payability vectors (draft ZIP Recipient Payability). context.height is the height of the block the payment is mined in; every case whose address has an expiry height states context.expiryDelta (nExpiryHeight = height + expiryDelta; coinbase uses its own height); with no context.height or no context.time, an address with an expiry height or time gets cannot_verify_expiry; expect.recheckAt is the next height at which the verdict could change, or null; sender capabilities tex, revision2 and pq default to true. Cases with scope \"library\" are not conformance cases for the draft ZIP: coinbase as a funding source, and the library's allowPublicFallback option (default false), which pays a transparent receiver when a Sapling receiver can't be funded after NU8. The draft ZIP returns cannot_pay_from_these_funds there; the question is open for ZIP 316 at " + ZIP_316_ISSUE + ".", source: "https://github.com/cryppit/zcash-send-guard", cases: labelled }, null, 2));

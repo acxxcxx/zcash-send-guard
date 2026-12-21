@@ -1,5 +1,5 @@
 {
-  "description": "Recipient payability vectors (draft ZIP Recipient Payability). context.height is the height of the block the payment is mined in; every case whose address has an expiry height states context.expiryDelta (nExpiryHeight = height + expiryDelta; coinbase uses its own height); with no context.height or no context.time, an address with an expiry height or time gets cannot_verify_expiry; expect.recheckAt is the next height at which the verdict could change, or null; sender capabilities tex, revision2 and pq default to true, allowPublicFallback to false.",
+  "description": "Recipient payability vectors (draft ZIP Recipient Payability). context.height is the height of the block the payment is mined in; every case whose address has an expiry height states context.expiryDelta (nExpiryHeight = height + expiryDelta; coinbase uses its own height); with no context.height or no context.time, an address with an expiry height or time gets cannot_verify_expiry; expect.recheckAt is the next height at which the verdict could change, or null; sender capabilities tex, revision2 and pq default to true. Cases with scope \"library\" are not conformance cases for the draft ZIP: coinbase as a funding source, and the library's allowPublicFallback option (default false), which pays a transparent receiver when a Sapling receiver can't be funded after NU8. The draft ZIP returns cannot_pay_from_these_funds there; the question is open for ZIP 316 at https://github.com/zcash/zips/issues/1610.",
   "source": "https://github.com/cryppit/zcash-send-guard",
   "cases": [
     {
@@ -55,6 +55,8 @@
     },
     {
       "name": "R0 UA, P2PKH + Sapling (zcash-test-vectors unified_address #0); after NU8; from coinbase",
+      "scope": "library",
+      "note": "Pays the transparent receiver because a coinbase can't pay Sapling after NU8 (ZIP 219), as Zebra does. Whether ZIP 316 allows this is open: https://github.com/zcash/zips/issues/1610",
       "address": "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf",
       "context": {
         "network": "main",
@@ -123,6 +125,7 @@
     },
     {
       "name": "R0 UA, P2PKH + Sapling (zcash-test-vectors unified_address #0); before NU8; from coinbase",
+      "scope": "library",
       "address": "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf",
       "context": {
         "network": "main",
@@ -174,6 +177,7 @@
     },
     {
       "name": "R0 UA, P2PKH + Sapling (zcash-test-vectors unified_address #0); before NU6.3; from coinbase",
+      "scope": "library",
       "address": "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf",
       "context": {
         "network": "main",
@@ -242,6 +246,8 @@
     },
     {
       "name": "R0 UA, P2PKH + Sapling (zcash-test-vectors unified_address #0); at NU8; from coinbase",
+      "scope": "library",
+      "note": "Pays the transparent receiver because a coinbase can't pay Sapling after NU8 (ZIP 219), as Zebra does. Whether ZIP 316 allows this is open: https://github.com/zcash/zips/issues/1610",
       "address": "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf",
       "context": {
         "network": "main",
@@ -310,6 +316,8 @@
     },
     {
       "name": "R0 UA, P2PKH + Sapling (zcash-test-vectors unified_address #0); at NU8 + 1; from coinbase",
+      "scope": "library",
+      "note": "Pays the transparent receiver because a coinbase can't pay Sapling after NU8 (ZIP 219), as Zebra does. Whether ZIP 316 allows this is open: https://github.com/zcash/zips/issues/1610",
       "address": "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf",
       "context": {
         "network": "main",
@@ -378,6 +386,7 @@
     },
     {
       "name": "R0 UA, P2PKH + Sapling (zcash-test-vectors unified_address #0); at NU6.3; from coinbase",
+      "scope": "library",
       "address": "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf",
       "context": {
         "network": "main",
@@ -446,6 +455,7 @@
     },
     {
       "name": "R0 UA, P2PKH + Sapling (zcash-test-vectors unified_address #0); at NU6.3 + 1; from coinbase",
+      "scope": "library",
       "address": "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf",
       "context": {
         "network": "main",
@@ -514,6 +524,7 @@
     },
     {
       "name": "R0 UA, Sapling only; after NU8; from coinbase",
+      "scope": "library",
       "address": "u1eu3dyegpyue9fkk6e0ac8x3jdylk90uu8uxfvwshwd4xylgfc9h8x2wfxvrttgf5xrfr2je9w8ur8qgrc29cex2ddd6gwhfxgvtkyszf",
       "context": {
         "network": "main",
@@ -582,6 +593,7 @@
     },
     {
       "name": "R0 UA, Sapling only; before NU8; from coinbase",
+      "scope": "library",
       "address": "u1eu3dyegpyue9fkk6e0ac8x3jdylk90uu8uxfvwshwd4xylgfc9h8x2wfxvrttgf5xrfr2je9w8ur8qgrc29cex2ddd6gwhfxgvtkyszf",
       "context": {
         "network": "main",
@@ -633,6 +645,7 @@
     },
     {
       "name": "R0 UA, Sapling only; before NU6.3; from coinbase",
+      "scope": "library",
       "address": "u1eu3dyegpyue9fkk6e0ac8x3jdylk90uu8uxfvwshwd4xylgfc9h8x2wfxvrttgf5xrfr2je9w8ur8qgrc29cex2ddd6gwhfxgvtkyszf",
       "context": {
         "network": "main",
@@ -701,6 +714,7 @@
     },
     {
       "name": "R0 UA, Sapling only; at NU8; from coinbase",
+      "scope": "library",
       "address": "u1eu3dyegpyue9fkk6e0ac8x3jdylk90uu8uxfvwshwd4xylgfc9h8x2wfxvrttgf5xrfr2je9w8ur8qgrc29cex2ddd6gwhfxgvtkyszf",
       "context": {
         "network": "main",
@@ -769,6 +783,7 @@
     },
     {
       "name": "R0 UA, Sapling only; at NU8 + 1; from coinbase",
+      "scope": "library",
       "address": "u1eu3dyegpyue9fkk6e0ac8x3jdylk90uu8uxfvwshwd4xylgfc9h8x2wfxvrttgf5xrfr2je9w8ur8qgrc29cex2ddd6gwhfxgvtkyszf",
       "context": {
         "network": "main",
@@ -837,6 +852,7 @@
     },
     {
       "name": "R0 UA, Sapling only; at NU6.3; from coinbase",
+      "scope": "library",
       "address": "u1eu3dyegpyue9fkk6e0ac8x3jdylk90uu8uxfvwshwd4xylgfc9h8x2wfxvrttgf5xrfr2je9w8ur8qgrc29cex2ddd6gwhfxgvtkyszf",
       "context": {
         "network": "main",
@@ -905,6 +921,7 @@
     },
     {
       "name": "R0 UA, Sapling only; at NU6.3 + 1; from coinbase",
+      "scope": "library",
       "address": "u1eu3dyegpyue9fkk6e0ac8x3jdylk90uu8uxfvwshwd4xylgfc9h8x2wfxvrttgf5xrfr2je9w8ur8qgrc29cex2ddd6gwhfxgvtkyszf",
       "context": {
         "network": "main",
@@ -973,6 +990,8 @@
     },
     {
       "name": "R0 UA, P2SH + Sapling; after NU8; from coinbase",
+      "scope": "library",
+      "note": "Pays the transparent receiver because a coinbase can't pay Sapling after NU8 (ZIP 219), as Zebra does. Whether ZIP 316 allows this is open: https://github.com/zcash/zips/issues/1610",
       "address": "u1j8jgd2veckfxv4lx5snl65cck7afde2hv0hd6hhzdqg65kxyxl7w4jgmjzdcattpmq5p5nm74822kw8hmj8j425f4ljhxu7lxnype5nhfzc6kx3v0qlrv24x2hrtrmlvqspvwq3rqes",
       "context": {
         "network": "main",
@@ -1041,6 +1060,7 @@
     },
     {
       "name": "R0 UA, P2SH + Sapling; before NU8; from coinbase",
+      "scope": "library",
       "address": "u1j8jgd2veckfxv4lx5snl65cck7afde2hv0hd6hhzdqg65kxyxl7w4jgmjzdcattpmq5p5nm74822kw8hmj8j425f4ljhxu7lxnype5nhfzc6kx3v0qlrv24x2hrtrmlvqspvwq3rqes",
       "context": {
         "network": "main",
@@ -1092,6 +1112,7 @@
     },
     {
       "name": "R0 UA, P2SH + Sapling; before NU6.3; from coinbase",
+      "scope": "library",
       "address": "u1j8jgd2veckfxv4lx5snl65cck7afde2hv0hd6hhzdqg65kxyxl7w4jgmjzdcattpmq5p5nm74822kw8hmj8j425f4ljhxu7lxnype5nhfzc6kx3v0qlrv24x2hrtrmlvqspvwq3rqes",
       "context": {
         "network": "main",
@@ -1160,6 +1181,8 @@
     },
     {
       "name": "R0 UA, P2SH + Sapling; at NU8; from coinbase",
+      "scope": "library",
+      "note": "Pays the transparent receiver because a coinbase can't pay Sapling after NU8 (ZIP 219), as Zebra does. Whether ZIP 316 allows this is open: https://github.com/zcash/zips/issues/1610",
       "address": "u1j8jgd2veckfxv4lx5snl65cck7afde2hv0hd6hhzdqg65kxyxl7w4jgmjzdcattpmq5p5nm74822kw8hmj8j425f4ljhxu7lxnype5nhfzc6kx3v0qlrv24x2hrtrmlvqspvwq3rqes",
       "context": {
         "network": "main",
@@ -1228,6 +1251,8 @@
     },
     {
       "name": "R0 UA, P2SH + Sapling; at NU8 + 1; from coinbase",
+      "scope": "library",
+      "note": "Pays the transparent receiver because a coinbase can't pay Sapling after NU8 (ZIP 219), as Zebra does. Whether ZIP 316 allows this is open: https://github.com/zcash/zips/issues/1610",
       "address": "u1j8jgd2veckfxv4lx5snl65cck7afde2hv0hd6hhzdqg65kxyxl7w4jgmjzdcattpmq5p5nm74822kw8hmj8j425f4ljhxu7lxnype5nhfzc6kx3v0qlrv24x2hrtrmlvqspvwq3rqes",
       "context": {
         "network": "main",
@@ -1296,6 +1321,7 @@
     },
     {
       "name": "R0 UA, P2SH + Sapling; at NU6.3; from coinbase",
+      "scope": "library",
       "address": "u1j8jgd2veckfxv4lx5snl65cck7afde2hv0hd6hhzdqg65kxyxl7w4jgmjzdcattpmq5p5nm74822kw8hmj8j425f4ljhxu7lxnype5nhfzc6kx3v0qlrv24x2hrtrmlvqspvwq3rqes",
       "context": {
         "network": "main",
@@ -1364,6 +1390,7 @@
     },
     {
       "name": "R0 UA, P2SH + Sapling; at NU6.3 + 1; from coinbase",
+      "scope": "library",
       "address": "u1j8jgd2veckfxv4lx5snl65cck7afde2hv0hd6hhzdqg65kxyxl7w4jgmjzdcattpmq5p5nm74822kw8hmj8j425f4ljhxu7lxnype5nhfzc6kx3v0qlrv24x2hrtrmlvqspvwq3rqes",
       "context": {
         "network": "main",
@@ -1432,6 +1459,7 @@
     },
     {
       "name": "R0 UA, P2PKH + Sapling + Orchard; after NU8; from coinbase",
+      "scope": "library",
       "address": "u1m2p65qdnhexpfcmejjf6hjqd485xwfsrlf3cvc6wx5xhwrcq8myrdlqyhdpklz5d87ct0epfty0cr9d6q9fqtycx0j3vdhc2tzmkeejhtdqj3zrjqk3dd5ufpqkmueg89e6a6alvpaaxcx4fxsxqk4yj7g8dayn94d3afrsx66m3vq4rk03hc0ufmtkcm8wca7xja42f9kjau9708z7",
       "context": {
         "network": "main",
@@ -1500,6 +1528,7 @@
     },
     {
       "name": "R0 UA, P2PKH + Sapling + Orchard; before NU8; from coinbase",
+      "scope": "library",
       "address": "u1m2p65qdnhexpfcmejjf6hjqd485xwfsrlf3cvc6wx5xhwrcq8myrdlqyhdpklz5d87ct0epfty0cr9d6q9fqtycx0j3vdhc2tzmkeejhtdqj3zrjqk3dd5ufpqkmueg89e6a6alvpaaxcx4fxsxqk4yj7g8dayn94d3afrsx66m3vq4rk03hc0ufmtkcm8wca7xja42f9kjau9708z7",
       "context": {
         "network": "main",
@@ -1551,6 +1580,7 @@
     },
     {
       "name": "R0 UA, P2PKH + Sapling + Orchard; before NU6.3; from coinbase",
+      "scope": "library",
       "address": "u1m2p65qdnhexpfcmejjf6hjqd485xwfsrlf3cvc6wx5xhwrcq8myrdlqyhdpklz5d87ct0epfty0cr9d6q9fqtycx0j3vdhc2tzmkeejhtdqj3zrjqk3dd5ufpqkmueg89e6a6alvpaaxcx4fxsxqk4yj7g8dayn94d3afrsx66m3vq4rk03hc0ufmtkcm8wca7xja42f9kjau9708z7",
       "context": {
         "network": "main",
@@ -1619,6 +1649,7 @@
     },
     {
       "name": "R0 UA, P2PKH + Sapling + Orchard; at NU8; from coinbase",
+      "scope": "library",
       "address": "u1m2p65qdnhexpfcmejjf6hjqd485xwfsrlf3cvc6wx5xhwrcq8myrdlqyhdpklz5d87ct0epfty0cr9d6q9fqtycx0j3vdhc2tzmkeejhtdqj3zrjqk3dd5ufpqkmueg89e6a6alvpaaxcx4fxsxqk4yj7g8dayn94d3afrsx66m3vq4rk03hc0ufmtkcm8wca7xja42f9kjau9708z7",
       "context": {
         "network": "main",
@@ -1687,6 +1718,7 @@
     },
     {
       "name": "R0 UA, P2PKH + Sapling + Orchard; at NU8 + 1; from coinbase",
+      "scope": "library",
       "address": "u1m2p65qdnhexpfcmejjf6hjqd485xwfsrlf3cvc6wx5xhwrcq8myrdlqyhdpklz5d87ct0epfty0cr9d6q9fqtycx0j3vdhc2tzmkeejhtdqj3zrjqk3dd5ufpqkmueg89e6a6alvpaaxcx4fxsxqk4yj7g8dayn94d3afrsx66m3vq4rk03hc0ufmtkcm8wca7xja42f9kjau9708z7",
       "context": {
         "network": "main",
@@ -1755,6 +1787,7 @@
     },
     {
       "name": "R0 UA, P2PKH + Sapling + Orchard; at NU6.3; from coinbase",
+      "scope": "library",
       "address": "u1m2p65qdnhexpfcmejjf6hjqd485xwfsrlf3cvc6wx5xhwrcq8myrdlqyhdpklz5d87ct0epfty0cr9d6q9fqtycx0j3vdhc2tzmkeejhtdqj3zrjqk3dd5ufpqkmueg89e6a6alvpaaxcx4fxsxqk4yj7g8dayn94d3afrsx66m3vq4rk03hc0ufmtkcm8wca7xja42f9kjau9708z7",
       "context": {
         "network": "main",
@@ -1823,6 +1856,7 @@
     },
     {
       "name": "R0 UA, P2PKH + Sapling + Orchard; at NU6.3 + 1; from coinbase",
+      "scope": "library",
       "address": "u1m2p65qdnhexpfcmejjf6hjqd485xwfsrlf3cvc6wx5xhwrcq8myrdlqyhdpklz5d87ct0epfty0cr9d6q9fqtycx0j3vdhc2tzmkeejhtdqj3zrjqk3dd5ufpqkmueg89e6a6alvpaaxcx4fxsxqk4yj7g8dayn94d3afrsx66m3vq4rk03hc0ufmtkcm8wca7xja42f9kjau9708z7",
       "context": {
         "network": "main",
@@ -1891,6 +1925,7 @@
     },
     {
       "name": "R2 zu, Orchard only; after NU8; from coinbase",
+      "scope": "library",
       "address": "zu1vwlpny68nkeeltp20e6sxyhkh34uf30yctn4pk4jmucqaw9tj4j4c05czhk9hs3y8jw907az65uedwvh7u2vsyns2st8rukef5zmmx36",
       "context": {
         "network": "main",
@@ -1959,6 +1994,7 @@
     },
     {
       "name": "R2 zu, Orchard only; before NU8; from coinbase",
+      "scope": "library",
       "address": "zu1vwlpny68nkeeltp20e6sxyhkh34uf30yctn4pk4jmucqaw9tj4j4c05czhk9hs3y8jw907az65uedwvh7u2vsyns2st8rukef5zmmx36",
       "context": {
         "network": "main",
@@ -2010,6 +2046,7 @@
     },
     {
       "name": "R2 zu, Orchard only; before NU6.3; from coinbase",
+      "scope": "library",
       "address": "zu1vwlpny68nkeeltp20e6sxyhkh34uf30yctn4pk4jmucqaw9tj4j4c05czhk9hs3y8jw907az65uedwvh7u2vsyns2st8rukef5zmmx36",
       "context": {
         "network": "main",
@@ -2063,6 +2100,7 @@
     },
     {
       "name": "R2 zu, Orchard, expiry height 2296784 (zcash-test-vectors unified_address_r2); at E_h - 120; coinbase, no delta; from coinbase",
+      "scope": "library",
       "address": "zu1jn75qa00cea69xtz3ncl6d4lvxqzzyxq500km3jd4g3gupc5s5hf00gxf9truqgf7n32vhwy0qg3qevvcdgk2e0my9fn269hcjvzsf2umpwq8ew2d2",
       "context": {
         "network": "main",
@@ -2116,6 +2154,7 @@
     },
     {
       "name": "R2 zu, Orchard, expiry height 2296784 (zcash-test-vectors unified_address_r2); at E_h - 119; coinbase, no delta; from coinbase",
+      "scope": "library",
       "address": "zu1jn75qa00cea69xtz3ncl6d4lvxqzzyxq500km3jd4g3gupc5s5hf00gxf9truqgf7n32vhwy0qg3qevvcdgk2e0my9fn269hcjvzsf2umpwq8ew2d2",
       "context": {
         "network": "main",
@@ -2169,6 +2208,7 @@
     },
     {
       "name": "R2 zu, Orchard, expiry height 2296784 (zcash-test-vectors unified_address_r2); at E_h - 40; coinbase, no delta; from coinbase",
+      "scope": "library",
       "address": "zu1jn75qa00cea69xtz3ncl6d4lvxqzzyxq500km3jd4g3gupc5s5hf00gxf9truqgf7n32vhwy0qg3qevvcdgk2e0my9fn269hcjvzsf2umpwq8ew2d2",
       "context": {
         "network": "main",
@@ -2222,6 +2262,7 @@
     },
     {
       "name": "R2 zu, Orchard, expiry height 2296784 (zcash-test-vectors unified_address_r2); at E_h - 39; coinbase, no delta; from coinbase",
+      "scope": "library",
       "address": "zu1jn75qa00cea69xtz3ncl6d4lvxqzzyxq500km3jd4g3gupc5s5hf00gxf9truqgf7n32vhwy0qg3qevvcdgk2e0my9fn269hcjvzsf2umpwq8ew2d2",
       "context": {
         "network": "main",
@@ -2293,6 +2334,7 @@
     },
     {
       "name": "R2 zu, Orchard, expiry time 1800000000; after NU8; from coinbase",
+      "scope": "library",
       "address": "zu1848rp0ju5kncc274k587nz9qhdgppw2p8e0hh5sf6g58fattlas5wdv5lry058zq807dvzs3pgfyv5wuk3jcwqp3mg9aaaknxwd7fez757dwcf54pchrlxsn",
       "context": {
         "network": "main",
@@ -2362,6 +2404,7 @@
     },
     {
       "name": "R2 zu, Orchard + unknown MUST-understand 0xE7; after NU8; from coinbase",
+      "scope": "library",
       "address": "zu1xvtv50fccl5mapu7nyhd8zhy8wjuer38dd3n48tzc6drvqs89h43pufevukp03dvt2qgmm0qm49ra4s4yur9qxcjul6s9jjr4hfzm2g4znu7y",
       "context": {
         "network": "main",
@@ -2430,6 +2473,7 @@
     },
     {
       "name": "R2 tu, P2PKH only; after NU8; from coinbase",
+      "scope": "library",
       "address": "tu1y9xmxqf57nx9puzezv72ktwuppt49az5zswpjhr3uj7695werkearnejf64xu6qa25x",
       "context": {
         "network": "main",
@@ -2498,6 +2542,7 @@
     },
     {
       "name": "R2 tu, PQ only (ZIP 333 receiver #0); after NU8; from coinbase",
+      "scope": "library",
       "address": "tu1pdfndpydh8ld7a4jvaezadqzuwp9ggculldx35d5acr6anp2jh9yd8v9e5hqweswa7mmzv5jllz55mx5gshj42wq",
       "context": {
         "network": "main",
@@ -2566,6 +2611,7 @@
     },
     {
       "name": "R2 tu, PQ only (ZIP 333 receiver #0); before NU8; from coinbase",
+      "scope": "library",
       "address": "tu1pdfndpydh8ld7a4jvaezadqzuwp9ggculldx35d5acr6anp2jh9yd8v9e5hqweswa7mmzv5jllz55mx5gshj42wq",
       "context": {
         "network": "main",
@@ -2617,6 +2663,7 @@
     },
     {
       "name": "R2 tu, PQ only (ZIP 333 receiver #0); before NU6.3; from coinbase",
+      "scope": "library",
       "address": "tu1pdfndpydh8ld7a4jvaezadqzuwp9ggculldx35d5acr6anp2jh9yd8v9e5hqweswa7mmzv5jllz55mx5gshj42wq",
       "context": {
         "network": "main",
@@ -2685,6 +2732,7 @@
     },
     {
       "name": "R2 tu, Orchard + PQ; after NU8; from coinbase",
+      "scope": "library",
       "address": "tu1tygzf20yvmem7yztyp2j3kzg3stht2wncaadduv84z8ru9auh0gwwj4jg20y9vym4uwpr7jhmtpe2nr27h8rkg02jt6787t7qyhus5at6jesfcvwndmul6nzkc3kwny3sxulga4twn25gtfg9lp7u27gdy0lwpfc",
       "context": {
         "network": "main",
@@ -2753,6 +2801,7 @@
     },
     {
       "name": "R2 tu, Orchard + PQ; before NU8; from coinbase",
+      "scope": "library",
       "address": "tu1tygzf20yvmem7yztyp2j3kzg3stht2wncaadduv84z8ru9auh0gwwj4jg20y9vym4uwpr7jhmtpe2nr27h8rkg02jt6787t7qyhus5at6jesfcvwndmul6nzkc3kwny3sxulga4twn25gtfg9lp7u27gdy0lwpfc",
       "context": {
         "network": "main",
@@ -2804,6 +2853,7 @@
     },
     {
       "name": "R2 tu, Orchard + PQ; before NU6.3; from coinbase",
+      "scope": "library",
       "address": "tu1tygzf20yvmem7yztyp2j3kzg3stht2wncaadduv84z8ru9auh0gwwj4jg20y9vym4uwpr7jhmtpe2nr27h8rkg02jt6787t7qyhus5at6jesfcvwndmul6nzkc3kwny3sxulga4twn25gtfg9lp7u27gdy0lwpfc",
       "context": {
         "network": "main",
@@ -2872,6 +2922,7 @@
     },
     {
       "name": "R2 zu, Orchard, Testnet; after NU8; from coinbase",
+      "scope": "library",
       "address": "zutest1xudymsnvqz3ad73nqckt2sdzp3t0zzsvkqmlguj9dn7keedsklqlq6et8l8eu5qyeux4276gqxz20fp7t7042w299w4l6dn6dyzak6hj",
       "context": {
         "network": "main",
@@ -2940,6 +2991,7 @@
     },
     {
       "name": "Sapling zs1; after NU8; from coinbase",
+      "scope": "library",
       "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
       "context": {
         "network": "main",
@@ -3008,6 +3060,7 @@
     },
     {
       "name": "Sapling zs1; before NU8; from coinbase",
+      "scope": "library",
       "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
       "context": {
         "network": "main",
@@ -3059,6 +3112,7 @@
     },
     {
       "name": "Sapling zs1; before NU6.3; from coinbase",
+      "scope": "library",
       "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
       "context": {
         "network": "main",
@@ -3127,6 +3181,7 @@
     },
     {
       "name": "Sapling zs1; at NU8; from coinbase",
+      "scope": "library",
       "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
       "context": {
         "network": "main",
@@ -3195,6 +3250,7 @@
     },
     {
       "name": "Sapling zs1; at NU8 + 1; from coinbase",
+      "scope": "library",
       "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
       "context": {
         "network": "main",
@@ -3263,6 +3319,7 @@
     },
     {
       "name": "Sapling zs1; at NU6.3; from coinbase",
+      "scope": "library",
       "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
       "context": {
         "network": "main",
@@ -3331,6 +3388,7 @@
     },
     {
       "name": "Sapling zs1; at NU6.3 + 1; from coinbase",
+      "scope": "library",
       "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
       "context": {
         "network": "main",
@@ -3399,6 +3457,7 @@
     },
     {
       "name": "TEX (zcash-test-vectors zip_0320 #0); after NU8; from coinbase",
+      "scope": "library",
       "address": "tex10wur2u9clts5dcpu2vc6qg93uzyj7cca2xm732",
       "context": {
         "network": "main",
@@ -3467,6 +3526,7 @@
     },
     {
       "name": "P2PKH t1 (zcash-test-vectors zip_0320 #0); after NU8; from coinbase",
+      "scope": "library",
       "address": "t1V9mnyk5Z5cTNMCkLbaDwSskgJZucTLdgW",
       "context": {
         "network": "main",
@@ -3535,6 +3595,7 @@
     },
     {
       "name": "Sprout zc; after NU8; from coinbase",
+      "scope": "library",
       "address": "zc8E5gYid86n4bo2Usdq1cpr7PpfoJGzttwBHEEgGhGkLUg7SPPVFNB2AkRFXZ7usfphup5426dt1buMmY3fkYeRrQGLa8y",
       "context": {
         "network": "main",
@@ -3603,6 +3664,7 @@
     },
     {
       "name": "TEX with a Bech32 checksum; after NU8; from coinbase",
+      "scope": "library",
       "address": "tex10wur2u9clts5dcpu2vc6qg93uzyj7ccal6tj5g",
       "context": {
         "network": "main",
@@ -3671,6 +3733,7 @@
     },
     {
       "name": "R2 tu, PQ + Sapling (forbidden combination); after NU8; from coinbase",
+      "scope": "library",
       "address": "tu1afp2wnrfphehwsya7spftjyl9q5kme5wdhmvcxe43hyx58748hm2mzs5jv3vzrfm6j7affr7k4k3f0dryshtrd6emp86dakcc8uxy4qlnr7tsqnz0kpta7zg8p2fljppw98xh576kyu24qh6fqw4q0fheunamy0f",
       "context": {
         "network": "main",
@@ -3739,6 +3802,7 @@
     },
     {
       "name": "R2 tu, PQ with undefined scheme 2; after NU8; from coinbase",
+      "scope": "library",
       "address": "tu1fsg678pv8t56uamzqc4eavfpgfsf3ejknce2wef8l4r6yduuuk6nse4zfxf8ndf2g5fu06pvsta9gayupyv3l4xr",
       "context": {
         "network": "main",
@@ -3807,6 +3871,7 @@
     },
     {
       "name": "R0 UA, Orchard + PQ (accepted by consumers, as in librustzcash); after NU8; from coinbase",
+      "scope": "library",
       "address": "u1nmdq7qa7qleugynvztuqz33ngwa7yg0z9dhjtchsk2j2l64ar5y5pg4hansnvu8hu7ptxt5g7kemfcqxnzn6u58gw9xa63jugxmxydsk6jmqsdjtxj7kcua4gnlath733z4spek786gzzrk3nx2usdj8psn45lkk",
       "context": {
         "network": "main",
@@ -3875,6 +3940,7 @@
     },
     {
       "name": "R0 UA, Orchard + PQ (accepted by consumers, as in librustzcash); before NU8; from coinbase",
+      "scope": "library",
       "address": "u1nmdq7qa7qleugynvztuqz33ngwa7yg0z9dhjtchsk2j2l64ar5y5pg4hansnvu8hu7ptxt5g7kemfcqxnzn6u58gw9xa63jugxmxydsk6jmqsdjtxj7kcua4gnlath733z4spek786gzzrk3nx2usdj8psn45lkk",
       "context": {
         "network": "main",
@@ -3926,6 +3992,7 @@
     },
     {
       "name": "R0 UA, Orchard + PQ (accepted by consumers, as in librustzcash); before NU6.3; from coinbase",
+      "scope": "library",
       "address": "u1nmdq7qa7qleugynvztuqz33ngwa7yg0z9dhjtchsk2j2l64ar5y5pg4hansnvu8hu7ptxt5g7kemfcqxnzn6u58gw9xa63jugxmxydsk6jmqsdjtxj7kcua4gnlath733z4spek786gzzrk3nx2usdj8psn45lkk",
       "context": {
         "network": "main",
@@ -3994,6 +4061,7 @@
     },
     {
       "name": "Sapling zs1 with an all-zero pk_d (not a subgroup point); after NU8; from coinbase",
+      "scope": "library",
       "address": "zs1mrhc9y7jdh5r9ece8uqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqng5ypg",
       "context": {
         "network": "main",
@@ -4062,6 +4130,7 @@
     },
     {
       "name": "R2 zu, Orchard receiver with the identity as pk_d; after NU8; from coinbase",
+      "scope": "library",
       "address": "zu1tx6y639555va54sf29thpglrk5htwq64je3d37sr8ttqzwgv2m0v40vq0rpyz7m03prxsyv6cr00akkxf48nl7s9hmemckupv5nd338l",
       "context": {
         "network": "main",
@@ -4139,6 +4208,7 @@
     },
     {
       "name": "P2PKH + Sapling UA, sender opting into the proposed public fallback; after NU8; from ironwood",
+      "scope": "library",
       "address": "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf",
       "context": {
         "network": "main",
@@ -4159,6 +4229,7 @@
     },
     {
       "name": "P2PKH + Sapling UA, sender opting into the proposed public fallback; before NU8; from ironwood",
+      "scope": "library",
       "address": "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf",
       "context": {
         "network": "main",
@@ -4179,6 +4250,7 @@
     },
     {
       "name": "P2PKH + Sapling UA, sender opting into the proposed public fallback; at NU8; from ironwood",
+      "scope": "library",
       "address": "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf",
       "context": {
         "network": "main",
@@ -4199,6 +4271,7 @@
     },
     {
       "name": "P2PKH + Sapling UA, sender opting into the proposed public fallback; at NU8 + 1; from ironwood",
+      "scope": "library",
       "address": "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf",
       "context": {
         "network": "main",
@@ -4384,6 +4457,7 @@
     },
     {
       "name": "Testnet R0 UA, P2PKH + Sapling; before NU8; from coinbase",
+      "scope": "library",
       "address": "utest1m3ceyxj8e7y9uwcnf30zwe433vhzl74lkcvwj7n0dpa5pm0v9tsm57g8z0x5g8uthkq0c2n2qcc08aykqta6eeyzuth80w0zr4pgu6djyes8xa2czf2xvlmtvlggge8pf8fcurkzp35",
       "context": {
         "network": "test",
@@ -4452,6 +4526,8 @@
     },
     {
       "name": "Testnet R0 UA, P2PKH + Sapling; at NU8; from coinbase",
+      "scope": "library",
+      "note": "Pays the transparent receiver because a coinbase can't pay Sapling after NU8 (ZIP 219), as Zebra does. Whether ZIP 316 allows this is open: https://github.com/zcash/zips/issues/1610",
       "address": "utest1m3ceyxj8e7y9uwcnf30zwe433vhzl74lkcvwj7n0dpa5pm0v9tsm57g8z0x5g8uthkq0c2n2qcc08aykqta6eeyzuth80w0zr4pgu6djyes8xa2czf2xvlmtvlggge8pf8fcurkzp35",
       "context": {
         "network": "test",
@@ -4520,6 +4596,8 @@
     },
     {
       "name": "Testnet R0 UA, P2PKH + Sapling; at NU8 + 1; from coinbase",
+      "scope": "library",
+      "note": "Pays the transparent receiver because a coinbase can't pay Sapling after NU8 (ZIP 219), as Zebra does. Whether ZIP 316 allows this is open: https://github.com/zcash/zips/issues/1610",
       "address": "utest1m3ceyxj8e7y9uwcnf30zwe433vhzl74lkcvwj7n0dpa5pm0v9tsm57g8z0x5g8uthkq0c2n2qcc08aykqta6eeyzuth80w0zr4pgu6djyes8xa2czf2xvlmtvlggge8pf8fcurkzp35",
       "context": {
         "network": "test",
@@ -4571,6 +4649,7 @@
     },
     {
       "name": "Testnet R0 UA, P2PKH + Sapling; before NU6.3; from coinbase",
+      "scope": "library",
       "address": "utest1m3ceyxj8e7y9uwcnf30zwe433vhzl74lkcvwj7n0dpa5pm0v9tsm57g8z0x5g8uthkq0c2n2qcc08aykqta6eeyzuth80w0zr4pgu6djyes8xa2czf2xvlmtvlggge8pf8fcurkzp35",
       "context": {
         "network": "test",
@@ -4639,6 +4718,7 @@
     },
     {
       "name": "Testnet R0 UA, P2PKH + Sapling; at NU6.3; from coinbase",
+      "scope": "library",
       "address": "utest1m3ceyxj8e7y9uwcnf30zwe433vhzl74lkcvwj7n0dpa5pm0v9tsm57g8z0x5g8uthkq0c2n2qcc08aykqta6eeyzuth80w0zr4pgu6djyes8xa2czf2xvlmtvlggge8pf8fcurkzp35",
       "context": {
         "network": "test",
@@ -4707,6 +4787,7 @@
     },
     {
       "name": "Testnet R0 UA, P2PKH + Sapling; at NU6.3 + 1; from coinbase",
+      "scope": "library",
       "address": "utest1m3ceyxj8e7y9uwcnf30zwe433vhzl74lkcvwj7n0dpa5pm0v9tsm57g8z0x5g8uthkq0c2n2qcc08aykqta6eeyzuth80w0zr4pgu6djyes8xa2czf2xvlmtvlggge8pf8fcurkzp35",
       "context": {
         "network": "test",
@@ -4775,6 +4856,7 @@
     },
     {
       "name": "Testnet Sapling ztestsapling; before NU8; from coinbase",
+      "scope": "library",
       "address": "ztestsapling1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2ru7nl4f8",
       "context": {
         "network": "test",
@@ -4843,6 +4925,7 @@
     },
     {
       "name": "Testnet Sapling ztestsapling; at NU8; from coinbase",
+      "scope": "library",
       "address": "ztestsapling1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2ru7nl4f8",
       "context": {
         "network": "test",
@@ -4911,6 +4994,7 @@
     },
     {
       "name": "Testnet Sapling ztestsapling; at NU8 + 1; from coinbase",
+      "scope": "library",
       "address": "ztestsapling1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2ru7nl4f8",
       "context": {
         "network": "test",
@@ -4962,6 +5046,7 @@
     },
     {
       "name": "Testnet Sapling ztestsapling; before NU6.3; from coinbase",
+      "scope": "library",
       "address": "ztestsapling1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2ru7nl4f8",
       "context": {
         "network": "test",
@@ -5030,6 +5115,7 @@
     },
     {
       "name": "Testnet Sapling ztestsapling; at NU6.3; from coinbase",
+      "scope": "library",
       "address": "ztestsapling1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2ru7nl4f8",
       "context": {
         "network": "test",
@@ -5098,6 +5184,7 @@
     },
     {
       "name": "Testnet Sapling ztestsapling; at NU6.3 + 1; from coinbase",
+      "scope": "library",
       "address": "ztestsapling1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2ru7nl4f8",
       "context": {
         "network": "test",

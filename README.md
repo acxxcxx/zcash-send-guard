@@ -60,8 +60,9 @@ flowchart TD
 ```
 
 Simplified: a bare transparent, Sapling, TEX or Sprout address goes through the same steps with its one receiver. A Sapling receiver that
-can't be funded is not skipped for the transparent one (ZIP 316); the draft ZIP proposes allowing that only with the
-user's consent (`sender.allowPublicFallback`).
+can't be funded is not skipped for the transparent one (ZIP 316). Whether a wallet may do that with the user's consent
+is an open question for ZIP 316's owners ([zcash/zips#1610](https://github.com/zcash/zips/issues/1610)); the library
+offers it as an option, `sender.allowPublicFallback`, off by default.
 
 These rules live in seven ZIPs (211, 219, 273, 316, 320, 326, 2006). `zcash-send-guard` puts them in one function,
 with no dependencies, no network calls and no keys.
@@ -131,7 +132,8 @@ interface SendContext {
     tex?: boolean;                 // implements ZIP 320
     revision2?: boolean;           // reads zu/tu addresses
     pq?: boolean;                  // can write post-quantum outputs (ZIP 273)
-    allowPublicFallback?: boolean; // the draft ZIP's proposed fallback, with user consent; default false
+    allowPublicFallback?: boolean; // library option, not in the draft ZIP: pay the transparent receiver, with
+                                   // the user's consent, when a Sapling receiver can't be funded; default false
   };
 }
 ```
@@ -167,6 +169,11 @@ checkRecipient(minerAddress, { network: "main", height, funds: "coinbase" });
 
 For a unified address with Sapling and transparent receivers after NU8, it pays the transparent receiver, as Zebra 8
 does. A transparent block reward is public, matures after 100 blocks, and must be shielded before it can be spent.
+The draft ZIP doesn't cover coinbase, and whether a coinbase may skip the Sapling receiver is part of the open
+ZIP 316 question ([zcash/zips#1610](https://github.com/zcash/zips/issues/1610)). Example: a pool configures the miner
+address `u1…` with a Sapling and a P2PKH receiver. Before NU8 its block rewards could go to Sapling; from block
+3,685,000 they go to the P2PKH receiver, in public, and the pool sweeps them into Ironwood after 100 blocks, since it
+can no longer shield them into Sapling.
 
 The package ships a CommonJS build (`dist/cjs`) and an ES module build (`site/lib`). Build both with `npm run build`.
 
@@ -181,10 +188,11 @@ Without `--funds`, it prints the verdict for each funding pool.
 ## The ZIP
 
 [`zip/draft-anirudh-recipient-payability.md`](zip/draft-anirudh-recipient-payability.md) is a draft ZIP that specifies
-the procedure, the verdicts, and the user-interface rules. It also proposes an amendment to ZIP 316 for the case
-ZIP 316 and ZIP 219 leave open: an address whose most preferred receiver can't be funded. Under the amendment, a
-wallet may pay the transparent receiver only with the user's explicit consent. The draft hasn't been submitted, and
-it has no ZIP number; the ZIP Editors assign numbers.
+the procedure and the verdicts. For the case ZIP 316 and ZIP 219 don't cover, an address whose most preferred
+receiver can't be funded, it returns `cannot_pay_from_these_funds`; whether a wallet may pay the transparent receiver
+instead is a question for ZIP 316's owners in [zcash/zips#1610](https://github.com/zcash/zips/issues/1610). How a
+wallet asks for the user's consent is left to ZIP 315. The draft hasn't been submitted, and it has no ZIP number; the
+ZIP Editors assign numbers.
 
 ## Vectors
 
@@ -194,6 +202,10 @@ flag for 298 cases, and `recheckAt` where one applies. Every case whose address 
 receiver bytes.
 Every address with a Sapling receiver is tested one block before, at, and one block after the NU6.3 and NU8
 activation heights, from every funding pool. Any implementation in any language can be checked against it.
+79 cases carry `"scope": "library"`: the 75 coinbase cases and the 4 that use `allowPublicFallback`. They test this
+library's own answers and are not conformance cases for the draft ZIP; the other 219 are. Eight coinbase cases pay a
+transparent receiver because the Sapling one can't be paid after NU8, and carry a `note` pointing to the open ZIP 316
+question.
 
 ## Tests
 

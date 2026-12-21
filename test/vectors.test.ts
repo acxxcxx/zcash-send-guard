@@ -23,6 +23,17 @@ test("every committed payability vector matches the implementation", () => {
   }
 });
 
+test("cases outside the draft ZIP (the public fallback option, coinbase) are labelled scope: library", () => {
+  const raw = JSON.parse(readFileSync(new URL("../vectors/payability.json", import.meta.url), "utf8")).cases as (Case & { scope?: string; note?: string })[];
+  const outside = (c: Case) => c.context.funds === "coinbase" || (c.context.sender !== undefined && "allowPublicFallback" in c.context.sender);
+  for (const c of raw) assert.equal(c.scope, outside(c) ? "library" : undefined, c.name);
+  assert.equal(raw.filter((c) => c.scope === "library").length, 79);
+  // A coinbase that skips a Sapling receiver for a transparent one is the open ZIP 316 question.
+  const coinbaseFallback = raw.filter((c) => c.context.funds === "coinbase" && c.expect.fallback === true);
+  assert.equal(coinbaseFallback.length, 8);
+  for (const c of coinbaseFallback) assert.match(c.note ?? "", /zcash\/zips/, c.name);
+});
+
 test("vectors cover H - 1, H and H + 1 around NU6.3 and NU8 for every Sapling-bearing case and funding pool", () => {
   const names: string[] = (JSON.parse(readFileSync(new URL("../vectors/payability.json", import.meta.url), "utf8")).cases as { name: string }[]).map((c) => c.name);
   for (const base of ["R0 UA, P2PKH + Sapling (zcash-test-vectors unified_address #0)", "R0 UA, Sapling only", "R0 UA, P2SH + Sapling", "Sapling zs1"]) {
