@@ -1,5 +1,31 @@
 # Changelog
 
+## 2.0.0 (unreleased)
+
+From the third round of review of the draft ZIP on the Zcash Community Forum, and an audit of the vectors.
+
+**Breaking changes:**
+
+- New verdict `cannot_verify_expiry`: the address expires, and the height or the current time needed to check that
+  wasn't given. It replaces `wallet_cannot_pay` for an expiry time with no `time` (that verdict read as "your wallet
+  is too old" when the fix is a clock), and `pay` for an expiry height with no `height`, which is now held back too.
+  Code that switches over every verdict needs a case for it. `checkPayoutBatch` holds such addresses.
+- `expiryUnchecked` is removed: the verdict now says it.
+- `expiryDelta` must be a whole number of blocks, 0 or more; anything else throws a `RangeError`. 0 is allowed:
+  `nExpiryHeight = height` still sets an expiry (only `nExpiryHeight = 0` disables it, ZIP 203).
+
+Also:
+
+- Vectors: 298 cases (from 288). Every case whose address has an expiry height states its `expiryDelta`, and the
+  boundary is tested with deltas 120 and 40 (pay at `E_h - Δ`, expired at `E_h - Δ + 1`); one case for an expiry
+  height with no height. Each case now also pins `recheckAt` (or null). The only expected verdict that changed is the
+  expiry time with no current time, now `cannot_verify_expiry`.
+- README: the decision chart follows the code's order (Revision 2 support, then MUST-understand items, then whether
+  the expiry can be checked; a post-quantum receiver is checked against the height before the wallet's features), and
+  `SendContext` lists `coinbase`.
+- Draft ZIP: `cannot_verify_expiry` in the procedure; the Δ rule is "a whole number, 0 or more, and the transaction
+  MUST NOT disable expiry" instead of "Δ MUST NOT be 0"; a non-normative note on clock error.
+
 ## 1.3.0 (2026-12-21)
 
 From the second review of the draft ZIP on the Zcash Community Forum.

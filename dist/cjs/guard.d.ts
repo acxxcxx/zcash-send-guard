@@ -3,7 +3,7 @@ import { type Network } from "./decode.ts";
 export type Funds = "transparent" | "sapling" | "ironwood" | "coinbase";
 export type Lands = "ironwood" | "orchard" | "sapling" | "transparent" | "pq";
 export type ReceiverKind = "orchard" | "pq" | "sapling" | "sprout" | "p2pkh" | "p2sh" | "tex";
-export type VerdictCode = "pay" | "pay_public" | "pay_two_steps" | "cannot_pay_from_these_funds" | "wallet_cannot_pay" | "not_yet_payable" | "expired" | "wrong_network" | "unsupported_address" | "invalid";
+export type VerdictCode = "pay" | "pay_public" | "pay_two_steps" | "cannot_pay_from_these_funds" | "wallet_cannot_pay" | "not_yet_payable" | "expired" | "cannot_verify_expiry" | "wrong_network" | "unsupported_address" | "invalid";
 export interface SenderCapabilities {
     /** Can build shielded (Sapling and Orchard-protocol) outputs. Exchanges and hardware wallets often can't. Default true. */
     shielded?: boolean;
@@ -21,14 +21,21 @@ export interface SenderCapabilities {
 }
 export interface SendContext {
     network: Network;
-    /** Height of the block the transaction is expected to be mined in. Omitted: the latest rules apply. */
+    /**
+     * Height of the block the transaction is expected to be mined in. Omitted: the latest rules apply, and an address
+     * with an expiry height gets `cannot_verify_expiry`, since its expiry can't be ruled out.
+     */
     height?: number;
     /**
      * Current Unix time in seconds, for address expiry times. Omitted: an address with an expiry time gets
-     * `wallet_cannot_pay` with `expiryUnchecked`, since its expiry can't be ruled out.
+     * `cannot_verify_expiry`, since its expiry can't be ruled out.
      */
     time?: number;
-    /** The sender's transaction expiry delta in blocks (ZIP 203; default 120 since NU7 per ZIP 218). */
+    /**
+     * The sender's transaction expiry delta in blocks: nExpiryHeight = height + expiryDelta (ZIP 203). A whole number,
+     * 0 or more (0 still sets an expiry; only nExpiryHeight = 0 disables it). Default 120, the default since NU7 (ZIP 203,
+     * ZIP 218). Ignored for coinbase, whose nExpiryHeight is its own height.
+     */
     expiryDelta?: number;
     funds: Funds;
     sender?: SenderCapabilities;
@@ -49,11 +56,6 @@ export interface Verdict {
     message: string;
     expiryHeight?: number;
     expiryTime?: number;
-    /**
-     * The address has an expiry height but no payment height was given, or an expiry time but no current time was
-     * given, so that expiry wasn't checked. With an expiry time the verdict is then `wallet_cannot_pay`.
-     */
-    expiryUnchecked?: boolean;
     /**
      * A scheduling hint: the next payment height at which this verdict could change (an upgrade activation, or the
      * address's expiry height coming into reach). It tells a wallet when a re-check becomes urgent, never when one

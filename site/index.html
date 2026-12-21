@@ -88,11 +88,11 @@
 
   const $ = (id) => document.getElementById(id);
   const FUNDS = { transparent: "From transparent funds", sapling: "From Sapling funds", ironwood: "From shielded (Ironwood) funds" };
-  const TONE = { pay: "v-ok", pay_public: "v-warn", pay_two_steps: "v-warn", expired: "v-bad", invalid: "v-bad", wrong_network: "v-bad" };
+  const TONE = { pay: "v-ok", pay_public: "v-warn", pay_two_steps: "v-warn", expired: "v-bad", cannot_verify_expiry: "v-warn", invalid: "v-bad", wrong_network: "v-bad" };
   const WORDS = {
     pay: "Can pay: lands shielded", pay_public: "Can pay: lands public", pay_two_steps: "Can pay in two steps: lands public",
     cannot_pay_from_these_funds: "Can't pay from these funds", wallet_cannot_pay: "This wallet can't pay it", not_yet_payable: "Not payable yet",
-    expired: "Expired", wrong_network: "Wrong network", unsupported_address: "Unsupported address", invalid: "Invalid address",
+    expired: "Expired", cannot_verify_expiry: "Can't check its expiry: enter the height", wrong_network: "Wrong network", unsupported_address: "Unsupported address", invalid: "Invalid address",
   };
 
   const samples = {
@@ -123,7 +123,7 @@
       try { results[f] = checkRecipient(address, { ...ctx, funds: f }); } catch { /* Ironwood funds don't exist before NU6.3 */ }
     }
     const first = Object.values(results)[0];
-    const same = ["invalid", "wrong_network", "unsupported_address", "expired"].includes(first.verdict);
+    const same = ["invalid", "wrong_network", "unsupported_address", "expired", "cannot_verify_expiry"].includes(first.verdict);
     const entries = same ? [["Any funds", first]] : Object.entries(results).map(([f, v]) => [FUNDS[f], v]);
     out.innerHTML = entries.map(([title, v]) => `
       <section class="card">

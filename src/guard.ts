@@ -17,6 +17,7 @@ export type VerdictCode =
   | "wallet_cannot_pay"
   | "not_yet_payable"
   | "expired"
+  | "cannot_verify_expiry"
   | "wrong_network"
   | "unsupported_address"
   | "invalid";
@@ -39,14 +40,21 @@ export interface SenderCapabilities {
 
 export interface SendContext {
   network: Network;
-  /** Height of the block the transaction is expected to be mined in. Omitted: the latest rules apply. */
+  /**
+   * Height of the block the transaction is expected to be mined in. Omitted: the latest rules apply, and an address
+   * with an expiry height gets `cannot_verify_expiry`, since its expiry can't be ruled out.
+   */
   height?: number;
   /**
    * Current Unix time in seconds, for address expiry times. Omitted: an address with an expiry time gets
-   * `wallet_cannot_pay` with `expiryUnchecked`, since its expiry can't be ruled out.
+   * `cannot_verify_expiry`, since its expiry can't be ruled out.
    */
   time?: number;
-  /** The sender's transaction expiry delta in blocks (ZIP 203; default 120 since NU7 per ZIP 218). */
+  /**
+   * The sender's transaction expiry delta in blocks: nExpiryHeight = height + expiryDelta (ZIP 203). A whole number,
+   * 0 or more (0 still sets an expiry; only nExpiryHeight = 0 disables it). Default 120, the default since NU7 (ZIP 203,
+   * ZIP 218). Ignored for coinbase, whose nExpiryHeight is its own height.
+   */
   expiryDelta?: number;
   funds: Funds;
   sender?: SenderCapabilities;
@@ -68,11 +76,6 @@ export interface Verdict {
   message: string;
   expiryHeight?: number;
   expiryTime?: number;
-  /**
-   * The address has an expiry height but no payment height was given, or an expiry time but no current time was
-   * given, so that expiry wasn't checked. With an expiry time the verdict is then `wallet_cannot_pay`.
-   */
-  expiryUnchecked?: boolean;
   /**
    * A scheduling hint: the next payment height at which this verdict could change (an upgrade activation, or the
    * address's expiry height coming into reach). It tells a wallet when a re-check becomes urgent, never when one
@@ -101,6 +104,9 @@ const FUNDS_NAME: Record<Funds, string> = { transparent: "transparent", sapling:
 const FIXED: ReadonlySet<VerdictCode> = new Set(["invalid", "wrong_network", "expired", "unsupported_address"]);
 
 export function checkRecipient(address: string, ctx: SendContext): Verdict {
+  if (ctx.expiryDelta !== undefined && !(Number.isInteger(ctx.expiryDelta) && ctx.expiryDelta >= 0)) {
+    throw new RangeError("expiryDelta must be a whole number of blocks, 0 or more");
+  }
   const v = verdictFor(address, ctx);
   if (ctx.height === undefined || FIXED.has(v.verdict)) return v;
   const h = ctx.height;
@@ -163,12 +169,14 @@ function verdictFor(address: string, ctx: SendContext): Verdict {
 
   // Expiry (ZIP 316 Revision 2). The chain height is h - 1, and the address has expired once it is above E_h.
   // A transaction whose nExpiryHeight (h + delta) would be above E_h MUST NOT be sent.
-  const expiry: Pick<Verdict, "expiryHeight" | "expiryTime" | "expiryUnchecked"> = {};
+  const expiry: Pick<Verdict, "expiryHeight" | "expiryTime"> = {};
   if (d.expiryTime !== undefined) expiry.expiryTime = Number(d.expiryTime);
   if (d.expiryHeight !== undefined) {
     expiry.expiryHeight = d.expiryHeight;
-    if (ctx.height === undefined) expiry.expiryUnchecked = true;
-    else if (ctx.height - 1 > d.expiryHeight) {
+    if (ctx.height === undefined) {
+      // ZIP 316: the address MUST NOT be paid past its expiry height. Without the height, that can't be ruled out.
+      return { verdict: "cannot_verify_expiry", ...expiry, rule: "ZIP 316 Revision 2", message: "This address stops working at a set block height, and the payment height wasn't given, so it can't be confirmed that the address is still valid. Check again with the current height." };
+    } else if (ctx.height - 1 > d.expiryHeight) {
       return { verdict: "expired", ...expiry, rule: "ZIP 316 Revision 2", message: "This address has expired. Ask the recipient for a new address." };
     } else if (ctx.height + (coinbase ? 0 : (ctx.expiryDelta ?? DEFAULT_EXPIRY_DELTA)) > d.expiryHeight) {
       return { verdict: "expired", ...expiry, rule: "ZIP 316 Revision 2, ZIP 203", message: "This address expires before a payment sent now could be safely confirmed. Ask the recipient for a new address." };
@@ -177,7 +185,7 @@ function verdictFor(address: string, ctx: SendContext): Verdict {
   if (d.expiryTime !== undefined && ctx.time === undefined) {
     // ZIP 316: the address MUST be considered expired once the current time is past E_t. Without the time, that
     // can't be ruled out, so fail closed.
-    return { verdict: "wallet_cannot_pay", ...expiry, expiryUnchecked: true, rule: "ZIP 316 Revision 2", message: "This address stops working at a set time, and the current time wasn't given, so it can't be confirmed that the address is still valid. Check again with the current time." };
+    return { verdict: "cannot_verify_expiry", ...expiry, rule: "ZIP 316 Revision 2", message: "This address stops working at a set time, and the current time wasn't given, so it can't be confirmed that the address is still valid. Check again with the current time." };
   }
   if (d.expiryTime !== undefined && ctx.time !== undefined && BigInt(Math.floor(ctx.time)) > d.expiryTime) {
     return { verdict: "expired", ...expiry, rule: "ZIP 316 Revision 2", message: "This address has expired. Ask the recipient for a new address." };

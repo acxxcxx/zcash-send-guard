@@ -38,25 +38,28 @@ flowchart TD
     D -->|no| INV["invalid"]
     D -->|yes| N{"Right network?"}
     N -->|no| WN["wrong_network"]
-    N -->|yes| U{"Unknown MUST-understand<br/>metadata? (ZIP 316)"}
+    N -->|yes| V{"Wallet reads Revision 2<br/>(zu/tu) addresses?"}
+    V -->|no| WCP0["wallet_cannot_pay"]
+    V -->|yes| U{"Unknown MUST-understand<br/>metadata? (ZIP 316)"}
     U -->|yes| UA["unsupported_address"]
-    U -->|no| X{"Expired at this height<br/>or time?"}
+    U -->|no| K{"Expiry checkable?<br/>height given for an expiry height,<br/>time given for an expiry time"}
+    K -->|no| CVE["cannot_verify_expiry"]
+    K -->|yes| X{"Expired at this height<br/>or time?"}
     X -->|yes| EXP["expired"]
     X -->|no| R["Take receivers in preference order:<br/>Orchard, post-quantum, Sapling, transparent"]
-    R --> W{"Can this wallet write<br/>that kind of output?"}
+    R --> H{"Payable at this height?<br/>(PQ scheme defined, NU8 active)"}
+    H -->|no| NYP["not_yet_payable"]
+    H -->|yes| W{"Can this wallet write<br/>that kind of output?"}
     W -->|"no, try the next receiver"| R
     W -->|"no receiver left"| WCP["wallet_cannot_pay"]
-    W -->|yes| H{"Active at this height?<br/>(NU5, NU6.3, NU8)"}
-    H -->|no| NYP["not_yet_payable"]
-    H -->|yes| F{"Allowed from these funds?<br/>ZIP 219 Sapling rule, ZIP 320 TEX,<br/>ZIP 326/2006 Orchard to Ironwood"}
+    W -->|yes| F{"Allowed from these funds?<br/>ZIP 219 Sapling rule, ZIP 320 TEX,<br/>ZIP 326/2006 Orchard to Ironwood"}
     F -->|no| CP["cannot_pay_from_these_funds"]
     F -->|"yes, shielded"| PAY["pay<br/>+ where it lands"]
     F -->|"yes, transparent"| PUB["pay_public"]
     F -->|"TEX from shielded funds"| TWO["pay_two_steps"]
 ```
 
-Simplified: a bare transparent, Sapling, TEX or Sprout address goes through the same steps with its one receiver, and a
-wallet that can't read Revision 2 addresses gets `wallet_cannot_pay` before the expiry check. A Sapling receiver that
+Simplified: a bare transparent, Sapling, TEX or Sprout address goes through the same steps with its one receiver. A Sapling receiver that
 can't be funded is not skipped for the transparent one (ZIP 316); the draft ZIP proposes allowing that only with the
 user's consent (`sender.allowPublicFallback`).
 
@@ -98,7 +101,8 @@ Node.js 18 or later, or any modern browser. No dependencies. Both `import` and `
 | `cannot_pay_from_these_funds` | Valid address, but not payable from this pool |
 | `wallet_cannot_pay` | Valid address, but this wallet lacks a needed feature |
 | `not_yet_payable` | Valid address, but its receiver isn't payable at this height |
-| `expired` | The address's expiry height or time has passed |
+| `expired` | The address's expiry height or time has passed, or a payment sent now could confirm after it |
+| `cannot_verify_expiry` | The address expires, and the height or current time needed to check it wasn't given |
 | `wrong_network` | A Mainnet address on Testnet, or the reverse |
 | `unsupported_address` | Carries a MUST-understand rule this software doesn't know |
 | `invalid` | Not a Zcash address |
@@ -116,10 +120,12 @@ change. Use it to know when a re-check is urgent, never to skip one.
 ```ts
 interface SendContext {
   network: "main" | "test";
-  height?: number;        // block the payment will be mined in; omitted = latest rules (expiry heights unchecked)
-  time?: number;          // unix seconds, for expiry times; omitted = an address with an expiry time is not payable
-  expiryDelta?: number;   // your nExpiryHeight offset (default 120, ZIP 203/218)
-  funds: "transparent" | "sapling" | "ironwood";
+  height?: number;        // block the payment will be mined in; omitted = latest rules, and an address with an
+                          // expiry height gets cannot_verify_expiry
+  time?: number;          // unix seconds; omitted = an address with an expiry time gets cannot_verify_expiry
+  expiryDelta?: number;   // nExpiryHeight = height + expiryDelta: a whole number, 0 or more (default 120 since NU7,
+                          // ZIP 203); ignored for coinbase
+  funds: "transparent" | "sapling" | "ironwood" | "coinbase";
   sender?: {
     shielded?: boolean;            // can build shielded outputs (false for many exchanges and hardware wallets)
     tex?: boolean;                 // implements ZIP 320
@@ -183,7 +189,9 @@ it has no ZIP number; the ZIP Editors assign numbers.
 ## Vectors
 
 [`vectors/payability.json`](vectors/payability.json) holds the expected verdict, landing pool, receiver and fallback
-flag for 288 cases. Addresses come from zcash-test-vectors where one exists, or are built from its receiver bytes.
+flag for 298 cases, and `recheckAt` where one applies. Every case whose address has an expiry height states its
+`expiryDelta`, so no default is assumed. Addresses come from zcash-test-vectors where one exists, or are built from its
+receiver bytes.
 Every address with a Sapling receiver is tested one block before, at, and one block after the NU6.3 and NU8
 activation heights, from every funding pool. Any implementation in any language can be checked against it.
 

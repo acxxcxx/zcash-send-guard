@@ -48,18 +48,26 @@ const heights: [string, number][] = [["after NU8", NU8 + 100], ["before NU8", NU
 // H - 1 / H / H + 1 around each upgrade for receivers whose payability changes there ("before" is H - 1).
 const boundary: [string, number][] = [["at NU8", NU8], ["at NU8 + 1", NU8 + 1], ["at NU6.3", NU63], ["at NU6.3 + 1", NU63 + 1]];
 const cases: unknown[] = [];
+const expect = (v: ReturnType<typeof checkRecipient>) => ({ verdict: v.verdict, lands: v.lands ?? null, receiver: v.receiver ?? null, public: v.public ?? null, fallback: v.fallback ?? null, recheckAt: v.recheckAt ?? null });
+const E_H = 2_296_784; // the expiry height in zcash-test-vectors unified_address_r2
+// Expiry height: nExpiryHeight = h + delta must not pass E_h. Both deltas are stated, so no default is assumed.
+const expiryHeights: [string, number, number | undefined][] = [
+  ["at E_h - 120; delta 120", E_H - 120, 120], ["at E_h - 119; delta 120", E_H - 119, 120],
+  ["at E_h - 40; delta 40", E_H - 40, 40], ["at E_h - 39; delta 40", E_H - 39, 40],
+];
 for (const [name, address] of Object.entries(A)) {
   const hs = [...(/PQ|Sapling|Orchard|UA/.test(name) && !/Testnet|expiry|MUST|forbidden|undefined scheme|pk_d/.test(name) ? heights : heights.slice(0, 1))];
   if (/Sapling/.test(name) && !/forbidden|pk_d/.test(name)) hs.push(...boundary);
-  for (const [hn0, height] of hs) {
-    const hn = /expiry height/.test(name) ? "at E_h - 119 (default expiry delta 120)" : hn0;
+  const rows: [string, number, number | undefined][] = /expiry height/.test(name) ? expiryHeights : hs.map(([hn, h]) => [hn, h, undefined]);
+  for (const [hn, h, delta] of rows) {
     for (const funds of FUNDS) {
-      const h = /expiry height/.test(name) ? 2_296_784 - 119 : height; // nExpiryHeight h + 120 would pass E_h: must not send
       if (funds === "ironwood" && h < NU63) continue;
       const ctx: SendContext = { network: "main", height: h, funds };
+      if (delta !== undefined && funds !== "coinbase") ctx.expiryDelta = delta; // coinbase: nExpiryHeight is its height
       if (/expiry time/.test(name)) ctx.time = 1_800_000_001;
       const v = checkRecipient(address, ctx);
-      cases.push({ name: `${name}; ${hn}; from ${funds}`, address, context: ctx, expect: { verdict: v.verdict, lands: v.lands ?? null, receiver: v.receiver ?? null, public: v.public ?? null, fallback: v.fallback ?? null } });
+      const label = delta !== undefined && funds === "coinbase" ? hn.replace(`; delta ${delta}`, "; coinbase, no delta") : hn;
+      cases.push({ name: `${name}; ${label}; from ${funds}`, address, context: ctx, expect: expect(v) });
     }
   }
 }
@@ -79,16 +87,19 @@ for (const [name, address, sender] of [
   for (const [hn, height] of at) {
     const ctx: SendContext = { network: "main", height, funds: "shielded" in sender ? "transparent" : "ironwood", sender };
     const v = checkRecipient(address as string, ctx);
-    cases.push({ name: `${name}; ${hn}; from ${ctx.funds}`, address, context: ctx, expect: { verdict: v.verdict, lands: v.lands ?? null, receiver: v.receiver ?? null, public: v.public ?? null, fallback: v.fallback ?? null } });
+    cases.push({ name: `${name}; ${hn}; from ${ctx.funds}`, address, context: ctx, expect: expect(v) });
   }
 }
 
-// ZIP 316: an address with an expiry time can't be paid when the current time isn't known.
+// ZIP 316: an address with an expiry time can't be paid when the current time isn't known, nor one with an expiry
+// height when the payment height isn't known (cannot_verify_expiry).
 {
   const ctx: SendContext = { network: "main", height: NU8 + 100, funds: "ironwood" };
   const address = A["R2 zu, Orchard, expiry time 1800000000"];
-  const v = checkRecipient(address, ctx);
-  cases.push({ name: "R2 zu, Orchard, expiry time 1800000000; no current time; after NU8; from ironwood", address, context: ctx, expect: { verdict: v.verdict, lands: v.lands ?? null, receiver: v.receiver ?? null, public: v.public ?? null, fallback: v.fallback ?? null } });
+  cases.push({ name: "R2 zu, Orchard, expiry time 1800000000; no current time; after NU8; from ironwood", address, context: ctx, expect: expect(checkRecipient(address, ctx)) });
+  const name = "R2 zu, Orchard, expiry height 2296784 (zcash-test-vectors unified_address_r2)";
+  const noHeight: SendContext = { network: "main", funds: "ironwood", expiryDelta: 120 };
+  cases.push({ name: `${name}; no height; from ironwood`, address: A[name], context: noHeight, expect: expect(checkRecipient(A[name] as string, noHeight)) });
 }
 
 // Testnet: H - 1 / H / H + 1 around NU6.3 and NU8 at Testnet's own heights, to catch a Mainnet table used on Testnet.
@@ -106,9 +117,9 @@ for (const [name, address] of Object.entries(T)) {
       if (funds === "ironwood" && height < ACTIVATION.nu6_3.test) continue;
       const ctx: SendContext = { network: "test", height, funds };
       const v = checkRecipient(address, ctx);
-      cases.push({ name: `${name}; ${hn}; from ${funds}`, address, context: ctx, expect: { verdict: v.verdict, lands: v.lands ?? null, receiver: v.receiver ?? null, public: v.public ?? null, fallback: v.fallback ?? null } });
+      cases.push({ name: `${name}; ${hn}; from ${funds}`, address, context: ctx, expect: expect(v) });
     }
   }
 }
 
-console.log(JSON.stringify({ description: "Recipient payability vectors (draft ZIP Recipient Payability). context.height is the height of the block the payment is mined in; context.expiryDelta defaults to 120; with no context.time, an address with an expiry time is not payable; sender capabilities tex, revision2 and pq default to true, allowPublicFallback to false.", source: "https://github.com/cryppit/zcash-send-guard", cases }, null, 2));
+console.log(JSON.stringify({ description: "Recipient payability vectors (draft ZIP Recipient Payability). context.height is the height of the block the payment is mined in; every case whose address has an expiry height states context.expiryDelta (nExpiryHeight = height + expiryDelta; coinbase uses its own height); with no context.height or no context.time, an address with an expiry height or time gets cannot_verify_expiry; expect.recheckAt is the next height at which the verdict could change, or null; sender capabilities tex, revision2 and pq default to true, allowPublicFallback to false.", source: "https://github.com/cryppit/zcash-send-guard", cases }, null, 2));

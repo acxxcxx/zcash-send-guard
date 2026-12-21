@@ -7,7 +7,7 @@ interface Case {
   name: string;
   address: string;
   context: SendContext;
-  expect: { verdict: string; lands: string | null; receiver: string | null; public: boolean | null; fallback: boolean | null };
+  expect: { verdict: string; lands: string | null; receiver: string | null; public: boolean | null; fallback: boolean | null; recheckAt: number | null };
 }
 const { cases } = JSON.parse(readFileSync(new URL("../vectors/payability.json", import.meta.url), "utf8")) as { cases: Case[] };
 
@@ -16,7 +16,7 @@ test("every committed payability vector matches the implementation", () => {
   for (const c of cases) {
     const v = checkRecipient(c.address, c.context);
     assert.deepEqual(
-      { verdict: v.verdict, lands: v.lands ?? null, receiver: v.receiver ?? null, public: v.public ?? null, fallback: v.fallback ?? null },
+      { verdict: v.verdict, lands: v.lands ?? null, receiver: v.receiver ?? null, public: v.public ?? null, fallback: v.fallback ?? null, recheckAt: v.recheckAt ?? null },
       c.expect,
       c.name,
     );
@@ -60,10 +60,31 @@ test("a vector pins step 7 order: unknown MUST-understand item and a sender with
   assert.equal(c.expect.verdict, "wallet_cannot_pay");
 });
 
-test("a vector checks that an expiry time with no current time is not payable", () => {
+test("vectors check that an expiry time with no current time, or an expiry height with no height, is not payable", () => {
   const all = (JSON.parse(readFileSync(new URL("../vectors/payability.json", import.meta.url), "utf8")).cases as Case[]);
-  const c = all.find((x) => x.name.startsWith("R2 zu, Orchard, expiry time 1800000000; no current time"));
-  assert.ok(c);
-  assert.equal(c.context.time, undefined);
-  assert.equal(c.expect.verdict, "wallet_cannot_pay");
+  const t = all.find((x) => x.name.startsWith("R2 zu, Orchard, expiry time 1800000000; no current time"));
+  assert.ok(t);
+  assert.equal(t.context.time, undefined);
+  assert.equal(t.expect.verdict, "cannot_verify_expiry");
+  const h = all.find((x) => x.name.startsWith("R2 zu, Orchard, expiry height 2296784 (zcash-test-vectors unified_address_r2); no height"));
+  assert.ok(h);
+  assert.equal(h.context.height, undefined);
+  assert.equal(h.expect.verdict, "cannot_verify_expiry");
+});
+
+test("every vector whose address has an expiry height states its expiry delta, so no default is assumed", () => {
+  const all = (JSON.parse(readFileSync(new URL("../vectors/payability.json", import.meta.url), "utf8")).cases as Case[]);
+  const withEh = all.filter((x) => x.name.includes("expiry height") && x.context.height !== undefined && x.context.funds !== "coinbase");
+  assert.ok(withEh.length >= 4);
+  for (const c of withEh) assert.equal(typeof c.context.expiryDelta, "number", c.name);
+  // the boundary with an explicit delta: pay at E_h - delta, expired at E_h - delta + 1, for two deltas
+  for (const d of [120, 40]) {
+    assert.equal(all.find((x) => x.name.includes(`at E_h - ${d}; delta ${d}`))?.expect.verdict, "pay", `delta ${d}`);
+    assert.equal(all.find((x) => x.name.includes(`at E_h - ${d - 1}; delta ${d}`))?.expect.verdict, "expired", `delta ${d}`);
+  }
+});
+
+test("vectors pin recheckAt", () => {
+  const all = (JSON.parse(readFileSync(new URL("../vectors/payability.json", import.meta.url), "utf8")).cases as Case[]);
+  assert.ok(all.filter((x) => x.expect.recheckAt !== null).length >= 10);
 });

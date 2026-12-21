@@ -130,23 +130,37 @@ test("address expiry: the transaction's own expiry height must not pass the addr
   const gone = checkRecipient(ua, { network: "main", height: E + 2, funds: "sapling" });
   assert.equal(gone.verdict, "expired");
   assert.match(gone.message, /new address/i);
-  // without a height, the expiry height can't be checked, and the verdict says so
+  // without a height, the expiry height can't be checked, so the address must not be paid (fail closed)
   const unk = checkRecipient(ua, { network: "main", funds: "ironwood" });
-  assert.equal(unk.verdict, "pay");
-  assert.equal(unk.expiryUnchecked, true);
+  assert.equal(unk.verdict, "cannot_verify_expiry");
+  assert.equal(unk.expiryHeight, E);
+  assert.equal(unk.lands, undefined);
+  assert.match(unk.message, /height/i);
+  assert.doesNotMatch(unk.message, /too old|update/i);
+  assert.equal("expiryUnchecked" in unk, false);
   const timed = encodeUnified("zu", "main", [o, { typecode: 0xe1, data: le64(1_800_000_000n) }]);
   assert.equal(checkRecipient(timed, { ...after, time: 1_799_999_999, funds: "ironwood" }).verdict, "pay");
   assert.equal(checkRecipient(timed, { ...after, time: 1_800_000_001, funds: "ironwood" }).verdict, "expired");
-  assert.equal(checkRecipient(timed, { ...after, time: 1_799_999_999, funds: "ironwood" }).expiryUnchecked, undefined);
   // without the current time, the expiry time can't be checked, so the address must not be paid (fail closed)
   const untimed = checkRecipient(timed, { ...after, funds: "ironwood" });
-  assert.equal(untimed.verdict, "wallet_cannot_pay");
-  assert.equal(untimed.expiryUnchecked, true);
+  assert.equal(untimed.verdict, "cannot_verify_expiry");
   assert.equal(untimed.expiryTime, 1_800_000_000);
   assert.equal(untimed.lands, undefined);
   assert.match(untimed.message, /current time/i);
   assert.doesNotMatch(untimed.message, /too old|update/i);
-  assert.equal(whoCanPay(timed, after).transparent?.verdict, "wallet_cannot_pay");
+  assert.equal("expiryUnchecked" in untimed, false);
+  assert.equal(whoCanPay(timed, after).transparent?.verdict, "cannot_verify_expiry");
+});
+
+test("expiry delta: a whole number of blocks, 0 allowed (expiry is still set), negative or fractional rejected", () => {
+  const ua = "zu1jn75qa00cea69xtz3ncl6d4lvxqzzyxq500km3jd4g3gupc5s5hf00gxf9truqgf7n32vhwy0qg3qevvcdgk2e0my9fn269hcjvzsf2umpwq8ew2d2";
+  const E = 2_296_784;
+  // delta 0 gives nExpiryHeight = h, which is not 0, so expiry is not disabled (ZIP 203): payable while h <= E
+  assert.equal(checkRecipient(ua, { network: "main", height: E, funds: "sapling", expiryDelta: 0 }).verdict, "pay");
+  assert.equal(checkRecipient(ua, { network: "main", height: E + 1, funds: "sapling", expiryDelta: 0 }).verdict, "expired");
+  assert.throws(() => checkRecipient(ua, { network: "main", height: E - 200, funds: "sapling", expiryDelta: -1 }), RangeError);
+  assert.throws(() => checkRecipient(ua, { network: "main", height: E - 200, funds: "sapling", expiryDelta: 1.5 }), RangeError);
+  assert.throws(() => checkRecipient(ZS, { network: "main", height: NU8 + 1, funds: "ironwood", expiryDelta: -40 }), RangeError);
 });
 
 test("a Sender that can't read Revision 2 stops there, before any MUST-understand item (step 7 order)", () => {

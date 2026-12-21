@@ -110,15 +110,20 @@ reveals. [^zip-0315-consent]
 
 * the recipient string;
 * the network, Mainnet or Testnet;
-* the payment height $h$, at or above the NU5 activation height. A Sender MUST know $h$ to apply
-  the Address Expiry Height rule;
-* the current time $t$, if the Sender knows it. A Sender that doesn't know $t$ can't pay an address
-  that carries an Address Expiry Time (step 7.3);
+* the payment height $h$, at or above the NU5 activation height. A Sender MUST know $h$: it is
+  needed for the upgrade rules and the Address Expiry Height rule. An implementation called
+  without $h$ returns `cannot_verify_expiry` for an address that carries an Address Expiry Height
+  (step 7.3);
+* the current time $t$, if the Sender knows it. Without $t$, an address that carries an Address
+  Expiry Time gets `cannot_verify_expiry` (step 7.3);
 * the Sender's transaction expiry delta $\Delta$: the number of blocks it adds to $h$ to set
-  `nExpiryHeight`. [^zip-0203] This is the delta the Sender normally uses, not one chosen to fit
-  the address: ZIP 316 forbids deriving `nExpiryHeight` from an Address Expiry Height, because that
-  would reveal the address's expiry. [^zip-0316-expiry] $\Delta$ MUST NOT be 0: ZIP 316 requires a
-  non-zero `nExpiryHeight` in a transaction paying an address with an Address Expiry Height;
+  `nExpiryHeight`, a whole number, 0 or more. [^zip-0203] This is the delta the Sender normally
+  uses, not one chosen to fit the address: ZIP 316 forbids deriving `nExpiryHeight` from an Address
+  Expiry Height, because that would reveal the address's expiry. [^zip-0316-expiry] ZIP 316 also
+  requires a non-zero `nExpiryHeight` in a transaction paying an address with an Address Expiry
+  Height, so the Sender MUST NOT disable expiry (`nExpiryHeight` = 0) for such a payment; any
+  $\Delta \geq 0$ gives a non-zero `nExpiryHeight`. The default delta is 120 blocks since NU7
+  (ZIP 203); the test vectors state $\Delta$ for every case where it matters;
 * the funding pool: transparent, Sapling, or Ironwood. Ironwood is not a valid funding pool when
   $h$ is below the NU6.3 activation height;
 * the Sender's capabilities, each true or false:
@@ -142,6 +147,7 @@ given network.
 | `wallet_cannot_pay` | The address is valid, but the Sender lacks a capability needed to pay it. |
 | `not_yet_payable` | The address is valid, but its Receiver can't be paid at height $h$. |
 | `expired` | The address's expiry has passed, or would pass before the transaction expires. |
+| `cannot_verify_expiry` | The address carries an expiry, and $h$ or $t$, needed to check it, is unknown. |
 | `wrong_network` | The address is valid for a different network, including Regtest. |
 | `unsupported_address` | The address carries a MUST-understand Metadata Item the Sender doesn't recognise. |
 | `invalid` | The string doesn't decode as a Zcash address. |
@@ -171,12 +177,13 @@ pool the payment lands in: Ironwood, Orchard, Sapling, transparent, or PQ.
       decode Revision 2 can't read the Metadata Items either, so it stops here.
    2. If it carries a MUST-understand Metadata Item the Sender doesn't recognise, return
       `unsupported_address`. [^zip-0316-mu]
-   3. If it carries an Address Expiry Height $E_h$, return `expired` if $h - 1 > E_h$ (the chain
-      height is above $E_h$), or if $h + \Delta > E_h$ (the transaction's `nExpiryHeight` would be
-      above $E_h$, so it MUST NOT be sent). If it carries an Address Expiry Time $E_t$: if the
-      Sender doesn't know $t$, return `wallet_cannot_pay`, because ZIP 316 requires the address to
-      be treated as expired once $t > E_t$ and that can't be ruled out; otherwise return `expired`
-      if $t > E_t$. [^zip-0316-expiry]
+   3. If it carries an Address Expiry Height $E_h$: if $h$ is unknown, return
+      `cannot_verify_expiry`; return `expired` if $h - 1 > E_h$ (the chain height is above $E_h$),
+      or if $h + \Delta > E_h$ (the transaction's `nExpiryHeight` would be above $E_h$, so it MUST
+      NOT be sent). If it carries an Address Expiry Time $E_t$: if $t$ is unknown, return
+      `cannot_verify_expiry`, because ZIP 316 requires the address to be treated as expired once
+      $t > E_t$ and that can't be ruled out; otherwise return `expired` if $t > E_t$.
+      [^zip-0316-expiry]
    4. Consider the Receivers in ZIP 316's priority order, with the PQ receiver after Orchard as
       ZIP 273 specifies: [^zip-0273-receiver] Orchard, PQ, Sapling, then transparent. A Unified
       Address with a PQ receiver has no Sapling or transparent Receiver, so the PQ receiver's place
@@ -260,7 +267,10 @@ Addresses are taken from zcash-test-vectors where one exists, or built from thei
 Every address with a Sapling Receiver is tested at $H - 1$, $H$ and $H + 1$ around the NU6.3 and NU8
 activation heights $H$, from every funding pool, where an off-by-one would turn a correct refusal
 into a privacy downgrade. The same is done on Testnet at Testnet's activation heights, to catch an
-implementation that uses Mainnet heights on Testnet or swaps the two tables.
+implementation that uses Mainnet heights on Testnet or swaps the two tables. Every case whose
+address carries an Address Expiry Height states $\Delta$, and the expiry boundary is tested with
+two deltas; cases with no $h$ or no $t$ check `cannot_verify_expiry`. Each case also gives the next
+height at which its verdict could change, where there is one.
 
 
 # Rationale
@@ -284,6 +294,20 @@ wrong. The check is cheap next to building and broadcasting a transaction, so th
 again every time; the next-change height is allowed only as a hint. Asking again in both directions
 keeps the rule symmetric, which is simpler for implementers than an exception for changes that look
 like good news.
+
+**Why a separate verdict when the expiry can't be checked.** Without $h$ or $t$ the address may
+still be current; the remedy is a synced height or a clock, not a different wallet or a new address.
+`wallet_cannot_pay` would send users to update their wallet, and `expired` would send them to ask
+for a new address, so neither fits. A separate verdict also lets every implementation share the
+fail-closed test vectors.
+
+**Clock error (non-normative).** Step 7.3 compares $t$ with $E_t$ exactly, as ZIP 316 does. A
+Sender's clock can be wrong, and a transaction is mined some time after it is built. A Sender may
+therefore treat an address as expired somewhat before $E_t$, but never after it: a slow clock that
+pays after $E_t$ sends funds to an address the recipient may have stopped watching, while a fast
+clock only refuses early. One reasonable margin is the transaction's own expiry window, $\Delta$
+blocks (about 50 minutes at the default of 120 blocks and 25-second block spacing), since a
+transaction can wait that long to be mined. The exact margin is left to wallets.
 
 **Why expiry comes before Receiver selection.** An expired address can't be paid whatever its
 Receivers, and the user's remedy (ask for a new address) is the same in every case.
@@ -314,11 +338,6 @@ tested against the zcash-test-vectors for those ZIPs.
   248). It treats a TEX Address as not payable by a coinbase, because ZIP 320 requires that only funds from
   transparent inputs be sent to it. Should this ZIP cover the coinbase case normatively, given that ZIP 219 already
   asks block template software to reject Sapling-only miner addresses?
-* **A missing time or height.** Without $t$, an address with an Address Expiry Time gets
-  `wallet_cannot_pay`. Should that be a separate verdict, since the fix is a clock rather than a
-  wallet upgrade? And should an address with an Address Expiry Height likewise fail closed when the
-  caller of an implementation gives no $h$? This ZIP already requires a Sender to know $h$; the
-  reference implementation still lets a caller omit it for offline checks, and flags the result.
 * **Where the amendment belongs.** It could be made directly to ZIP 316, which ZIP 280 lists as
   updated for NU8, [^zip-0280] rather than proposed here.
 

@@ -15,6 +15,9 @@ const COINBASE_TRANSPARENT = "Block rewards sent to a transparent address are pu
 const FUNDS_NAME = { transparent: "transparent", sapling: "Sapling", ironwood: "shielded (Ironwood)", coinbase: "block reward" };
 const FIXED = new Set(["invalid", "wrong_network", "expired", "unsupported_address"]);
 export function checkRecipient(address, ctx) {
+    if (ctx.expiryDelta !== undefined && !(Number.isInteger(ctx.expiryDelta) && ctx.expiryDelta >= 0)) {
+        throw new RangeError("expiryDelta must be a whole number of blocks, 0 or more");
+    }
     const v = verdictFor(address, ctx);
     if (ctx.height === undefined || FIXED.has(v.verdict))
         return v;
@@ -86,8 +89,10 @@ function verdictFor(address, ctx) {
         expiry.expiryTime = Number(d.expiryTime);
     if (d.expiryHeight !== undefined) {
         expiry.expiryHeight = d.expiryHeight;
-        if (ctx.height === undefined)
-            expiry.expiryUnchecked = true;
+        if (ctx.height === undefined) {
+            // ZIP 316: the address MUST NOT be paid past its expiry height. Without the height, that can't be ruled out.
+            return { verdict: "cannot_verify_expiry", ...expiry, rule: "ZIP 316 Revision 2", message: "This address stops working at a set block height, and the payment height wasn't given, so it can't be confirmed that the address is still valid. Check again with the current height." };
+        }
         else if (ctx.height - 1 > d.expiryHeight) {
             return { verdict: "expired", ...expiry, rule: "ZIP 316 Revision 2", message: "This address has expired. Ask the recipient for a new address." };
         }
@@ -98,7 +103,7 @@ function verdictFor(address, ctx) {
     if (d.expiryTime !== undefined && ctx.time === undefined) {
         // ZIP 316: the address MUST be considered expired once the current time is past E_t. Without the time, that
         // can't be ruled out, so fail closed.
-        return { verdict: "wallet_cannot_pay", ...expiry, expiryUnchecked: true, rule: "ZIP 316 Revision 2", message: "This address stops working at a set time, and the current time wasn't given, so it can't be confirmed that the address is still valid. Check again with the current time." };
+        return { verdict: "cannot_verify_expiry", ...expiry, rule: "ZIP 316 Revision 2", message: "This address stops working at a set time, and the current time wasn't given, so it can't be confirmed that the address is still valid. Check again with the current time." };
     }
     if (d.expiryTime !== undefined && ctx.time !== undefined && BigInt(Math.floor(ctx.time)) > d.expiryTime) {
         return { verdict: "expired", ...expiry, rule: "ZIP 316 Revision 2", message: "This address has expired. Ask the recipient for a new address." };
