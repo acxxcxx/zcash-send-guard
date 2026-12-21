@@ -225,6 +225,8 @@ landing in Sapling to `cannot_pay_from_these_funds`, and an address with a PQ re
 * Consent to a public payment (`pay_public` or `pay_two_steps`) applies to the recipient string, the
   Receiver and the verdict it was given for. A Sender MUST NOT apply it to any other. ZIP 315
   allows blanket consent for some kinds of information; [^zip-0315-consent] this rule is narrower.
+  It is meant to move to ZIP 315, as one of the cases where blanket consent is inappropriate; this
+  draft will then refer to it there.
 * A Sender MAY compute, for a verdict at height $h$, the next payment height above $h$ at which the
   verdict could change: the next upgrade activation height, or the first height at which an Address
   Expiry Height comes into reach (step 7.3). This is a scheduling hint only: it says when a re-check
