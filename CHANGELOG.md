@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.0.0 (unreleased)
+## 2.0.0 (2026-12-21)
 
 From the third round of review of the draft ZIP on the Zcash Community Forum, and an audit of the vectors.
 
