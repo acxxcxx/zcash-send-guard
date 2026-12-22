@@ -189,6 +189,35 @@ can no longer shield them into Sapling.
 
 The package ships a CommonJS build (`dist/cjs`) and an ES module build (`site/lib`). Build both with `npm run build`.
 
+## When a send fails: an outdated app
+
+From v5 on, every transaction names the network upgrade it was built for (its consensus branch ID). After an upgrade
+activates, a node refuses transactions built for the previous one, so an app that missed the upgrade fails every send.
+The errors users see are raw node text, for example `incorrect consensus branch id` (an old Zkool build after NU7) or
+`transaction did not pass consensus validation: transaction uses an incorrect consensus branch id` (an SDK that predates
+NU8). Nothing was sent, but the user can't tell that.
+
+```ts
+import { explainSendError, checkTxUpgrade } from "zcash-send-guard";
+
+explainSendError({ error: rawErrorFromTheNode });
+// { code: "outdated_app", message: "This app needs an update before it can send. Your ZEC is safe: the network
+//   refused the transaction, so nothing was sent." }
+
+explainSendError({ error: rawErrorFromTheNode, txHex, network: "main", height: tipHeight + 1 });
+// adds: "It built the transaction for NU7, but the network has been on NU8 since block 3,685,000."
+//       appUpgrade: "NU7", networkUpgrade: "NU8"
+
+checkTxUpgrade(txHex, { network: "main", height: tipHeight + 1 });
+// Before sending: { ok: false, txUpgrade: "NU7", networkUpgrade: "NU8", message: "..." }
+```
+
+`checkTxUpgrade` is for the case with no error at all: a send that stays on "Sending..." because the server dropped a
+transaction built for an old upgrade. Checking before sending turns that into a clear message. It reads only the
+transaction's first 12 bytes; v4 and older transactions don't carry a branch ID, so it answers `ok: null` for them.
+An error it doesn't recognize gets `code: "unknown"` and `message: null`, so the app can show the raw error rather than a
+guess. The upgrade heights it knows are Mainnet NU6.3, NU7 and NU8, and Testnet NU8.
+
 ## CLI
 
 ```
@@ -251,7 +280,8 @@ Jubjub implementation on 300 random diversifiers and 300 random point encodings.
 - Regtest addresses are reported as `wrong_network`.
 - Zebra uses a v6 coinbase at heights with lockbox disbursements, where a post-quantum coinbase output can't be
   written. The guard doesn't model those heights.
-- This library checks addresses. It doesn't build, sign or send transactions.
+- This library checks addresses, and with `checkTxUpgrade` reads a transaction's header. It doesn't build, sign or send
+  transactions.
 
 ## Security
 

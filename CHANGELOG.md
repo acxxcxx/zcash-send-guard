@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+**Outdated-app send errors** (from the Zcash Community Forum, t/60341: two real user errors after NU7 and NU8).
+
+- `explainSendError({ error, txHex?, network?, height? })`: turns a node's "incorrect consensus branch id" rejection
+  into "This app needs an update before it can send. Your ZEC is safe..."; with the transaction and the height it also
+  says which upgrade the app built for and which one the network is on. Unrecognized errors return `code: "unknown"`
+  and `message: null`.
+- `checkTxUpgrade(txHex, { network, height })`: before sending, whether a v5+ transaction's consensus branch ID is the
+  one in effect at that height (`ok: true`, `false`, or `null` when it can't tell).
+- `upgradeAt(network, height)` and `BRANCH_IDS` (zcash_protocol 0.12.0's branch IDs by upgrade name).
+
 **Frozen pools** (draft ZIP "Emergency Freeze of Shielded Pools", zcash/zips PR 1540, merged as a draft on 20 Dec).
 Nothing changes unless you pass the new option.
 

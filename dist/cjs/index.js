@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.minerAddressFromUsername = exports.checkPayoutBatch = exports.encodeUnified = exports.decodeRecipient = exports.ACTIVATION = exports.whoCanPay = exports.checkRecipient = void 0;
+exports.BRANCH_IDS = exports.upgradeAt = exports.checkTxUpgrade = exports.explainSendError = exports.minerAddressFromUsername = exports.checkPayoutBatch = exports.encodeUnified = exports.decodeRecipient = exports.ACTIVATION = exports.whoCanPay = exports.checkRecipient = void 0;
 var guard_ts_1 = require("./guard.js");
 Object.defineProperty(exports, "checkRecipient", { enumerable: true, get: function () { return guard_ts_1.checkRecipient; } });
 Object.defineProperty(exports, "whoCanPay", { enumerable: true, get: function () { return guard_ts_1.whoCanPay; } });
@@ -11,3 +11,8 @@ Object.defineProperty(exports, "encodeUnified", { enumerable: true, get: functio
 var pool_ts_1 = require("./pool.js");
 Object.defineProperty(exports, "checkPayoutBatch", { enumerable: true, get: function () { return pool_ts_1.checkPayoutBatch; } });
 Object.defineProperty(exports, "minerAddressFromUsername", { enumerable: true, get: function () { return pool_ts_1.minerAddressFromUsername; } });
+var upgrade_ts_1 = require("./upgrade.js");
+Object.defineProperty(exports, "explainSendError", { enumerable: true, get: function () { return upgrade_ts_1.explainSendError; } });
+Object.defineProperty(exports, "checkTxUpgrade", { enumerable: true, get: function () { return upgrade_ts_1.checkTxUpgrade; } });
+Object.defineProperty(exports, "upgradeAt", { enumerable: true, get: function () { return upgrade_ts_1.upgradeAt; } });
+Object.defineProperty(exports, "BRANCH_IDS", { enumerable: true, get: function () { return upgrade_ts_1.BRANCH_IDS; } });
