@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.1.0 (2026-12-23)
 
 **Outdated-app send errors** (from the Zcash Community Forum, t/60341: two real user errors after NU7 and NU8).
 
