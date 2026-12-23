@@ -9,9 +9,11 @@ export interface Build {
     tIn: string[];
     /** Outputs paying the recipient. */
     recipientOutputs: number;
-    /** The sender's own change outputs. */
+    /** The sender's own change outputs, shielded and transparent. The count alone never asks again. */
     changeOutputs: number;
-    /** The fee in zatoshi. Never a reason to ask again on its own. */
+    /** Transparent addresses that change is sent to; empty when all change is shielded. A new entry links more of the user's history. */
+    tChange: string[];
+    /** The fee in zatoshi. Never a reason to ask again here; confirming a higher cost is the caller's separate step. */
     fee: number;
 }
 /** One side of a rebuild: the payability inputs (context) and the transaction facts. */
