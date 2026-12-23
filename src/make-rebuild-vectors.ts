@@ -33,6 +33,7 @@ const T1 = "t1V9mnyk5Z5cTNMCkLbaDwSskgJZucTLdgW"; // t1 P2PKH (zcash-test-vector
 const NU8 = ACTIVATION.nu8.main;
 const AFTER = 3_700_000; // comfortably after NU8 on mainnet
 const FREEZE = 3_700_050; // a made-up Ironwood freeze height (none is set on any network), as payability.json does
+const CLOSE = 3_700_050; // a made-up closure height (none is set on any network), as payability.json does
 
 // A default transaction: one recipient output, one shielded change output, a 10000-zat fee, spending from T1_A.
 const build = (over: Partial<Side["build"]> = {}): Side["build"] => ({ tIn: [T1_A], recipientOutputs: 1, changeOutputs: 1, tChange: [], fee: 10000, ...over });
@@ -143,6 +144,30 @@ const specs: RebuildCase[] = [
     before: { context: { network: "main", height: AFTER, funds: "transparent" }, build: build({ recipientOutputs: 1 }) },
     after: { context: { network: "main", height: AFTER, funds: "transparent" }, build: build({ recipientOutputs: 2 }) },
   },
+  {
+    name: "P2PKH + Sapling + Orchard UA from Sapling funds, Sapling closes before the build: the total spent is now public, ask again",
+    address: UA_TSO,
+    before: { context: { network: "main", height: CLOSE - 1, funds: "sapling", closedHeights: { sapling: CLOSE } }, build: build({ tIn: [] }) },
+    after: { context: { network: "main", height: CLOSE, funds: "sapling", closedHeights: { sapling: CLOSE } }, build: build({ tIn: [] }) },
+  },
+  {
+    name: "t1 from Ironwood funds, Ironwood closes before the build: the total spent is now public, ask again",
+    address: T1,
+    before: { context: { network: "main", height: CLOSE - 1, funds: "ironwood", closedHeights: { ironwood: CLOSE } }, build: build({ tIn: [] }) },
+    after: { context: { network: "main", height: CLOSE, funds: "ironwood", closedHeights: { ironwood: CLOSE } }, build: build({ tIn: [] }) },
+  },
+  {
+    name: "P2PKH + Sapling + Orchard UA, Sapling closes, funds from Ironwood: the payment doesn't touch Sapling, re-check only",
+    address: UA_TSO,
+    before: { context: { network: "main", height: CLOSE - 1, funds: "ironwood", closedHeights: { sapling: CLOSE } }, build: build({ tIn: [] }) },
+    after: { context: { network: "main", height: CLOSE, funds: "ironwood", closedHeights: { sapling: CLOSE } }, build: build({ tIn: [] }) },
+  },
+  {
+    name: "P2PKH + Sapling + Orchard UA from Sapling funds, Sapling already closed when confirmed, rebuilt with a higher fee: re-check only",
+    address: UA_TSO,
+    before: { context: { network: "main", height: CLOSE, funds: "sapling", closedHeights: { sapling: CLOSE } }, build: build({ tIn: [], fee: 10000 }) },
+    after: { context: { network: "main", height: CLOSE + 1, funds: "sapling", closedHeights: { sapling: CLOSE } }, build: build({ tIn: [], fee: 15000 }) },
+  },
 ];
 
 const cases = specs.map((c) => ({ name: c.name, address: c.address, before: c.before, after: c.after, expect: shouldAskAgain(c.address, c.before, c.after) }));
@@ -161,7 +186,9 @@ const description =
   "(empty when all change is shielded), fee is in zatoshi. In tChange, fresh is true only if the address was never seen on " +
   "chain and never given to anyone; a wallet that isn't sure says false. expect.askAgain is whether the Sender must obtain " +
   "the user's consent again (ZIP 315), and expect.reason is the first change that requires it. A Sender asks again when " +
-  "the verdict, the Receiver or the landing pool changes (the draft's current rule), when a transparent input comes from an " +
+  "the verdict, the Receiver or the landing pool changes (the draft's current rule), when the funds' pool has closed to " +
+  "note creation since the user confirmed, so the total spent becomes public (context.closedHeights, as in payability.json), " +
+  "when a transparent input comes from an " +
   "address not in before.tIn, when change goes to an address that isn't fresh and is in neither before.tIn nor " +
   "before.tChange, when before.tChange is empty and after.tChange isn't (unless transparent funds pay a transparent " +
   "receiver, so the change amount was public already), or when a recipient output is added or removed; a changed fee, " +

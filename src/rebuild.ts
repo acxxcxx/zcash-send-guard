@@ -7,6 +7,9 @@
 // cryppit/zcash-send-guard#1:
 //   Ask again when what the payment reveals changes — the verdict, the Receiver, or the landing
 //   pool (the draft's current rule) — or when the rebuild reveals more about the user:
+//   - the total spent becomes public: the funds' pool closed to note creation in between, so no
+//     change can go back into it (topic 60330, post #31: closures are left to this check, which
+//     must compare what becomes public, not only the verdict, Receiver and pool);
 //   - a transparent input from an address the confirmed payment didn't spend from;
 //   - change to a used transparent address that is not in the confirmed payment;
 //   - transparent change, to any address, when the confirmed payment had none, unless the change amount
@@ -63,6 +66,7 @@ export type AskAgainReason =
   | "verdict changed"
   | "receiver changed"
   | "landing pool changed"
+  | "the total spent is now public"
   | "a new transparent address is linked"
   | "change is now public"
   | "a recipient output was added or removed"
@@ -77,7 +81,7 @@ export interface AskAgain {
 /** The parts of the verdict consent is bound to (draft ZIP: the verdict, the Receiver, the landing pool), and whether it pays publicly. */
 function confirmed(address: string, ctx: SendContext) {
   const v = checkRecipient(address, ctx);
-  return { verdict: v.verdict, receiver: v.receiver ?? null, lands: v.lands ?? null, public: v.public === true };
+  return { verdict: v.verdict, receiver: v.receiver ?? null, lands: v.lands ?? null, public: v.public === true, spentTotalPublic: v.spentTotalPublic === true };
 }
 
 /**
@@ -95,6 +99,9 @@ export function shouldAskAgain(address: string, before: Side, after: Side): AskA
   if (a.verdict !== b.verdict) return { askAgain: true, reason: "verdict changed" };
   if (a.receiver !== b.receiver) return { askAgain: true, reason: "receiver changed" };
   if (a.lands !== b.lands) return { askAgain: true, reason: "landing pool changed" };
+  // The same payment can reveal more with the same verdict: once the funds' pool is closed to note creation, no change
+  // goes back into it, so the total spent from it is public. Only that direction asks; becoming private reveals less.
+  if (a.spentTotalPublic && !b.spentTotalPublic) return { askAgain: true, reason: "the total spent is now public" };
 
   // Spending from an address says more than sending change to it: it ties the address and its history to the
   // other inputs. So a new input is compared only with the addresses the confirmed payment spent from, while

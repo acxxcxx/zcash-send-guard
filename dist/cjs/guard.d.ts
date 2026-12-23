@@ -65,6 +65,11 @@ export interface Verdict {
     public?: boolean;
     /** The payment can carry a memo. */
     memo?: boolean;
+    /**
+     * The funds are in a pool closed to note creation, so no change can go back into it and the total spent from it is
+     * visible on chain. Set only then; transparent funds, public anyway, don't set it.
+     */
+    spentTotalPublic?: boolean;
     /** A more preferred receiver in the Unified Address was skipped (because its pool is frozen, the sender can't build
      *  shielded outputs, or with `allowPublicFallback`). */
     fallback?: boolean;

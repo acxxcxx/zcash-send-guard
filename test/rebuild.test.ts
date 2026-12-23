@@ -100,3 +100,33 @@ test("a change address with no fresh flag counts as used", () => {
   for (const c of after.build.tChange) delete (c as { fresh?: boolean }).fresh;
   assert.deepEqual(shouldAskAgain(replaces.address, replaces.before, after), linked);
 });
+
+test("a closure of the funds' pool between confirming and building asks again: the total spent is now public", () => {
+  const closes = cases.filter((c) => c.name.includes("closes before the build"));
+  assert.equal(closes.length, 2, "Sapling funds when Sapling closes, Ironwood funds when Ironwood closes");
+  for (const c of closes) {
+    assert.deepEqual(c.expect, { askAgain: true, reason: "the total spent is now public" }, c.name);
+    // The verdict, Receiver and landing pool are the same on both sides; only what becomes public differs.
+    const [b, a] = [c.before.context, c.after.context];
+    assert.equal(b.funds, a.funds, c.name);
+  }
+  const other = cases.find((c) => c.name.includes("Sapling closes, funds from Ironwood"));
+  assert.ok(other, "closure of a pool the funds aren't in");
+  assert.deepEqual(other.expect, recheck, "a payment the closure doesn't touch is only re-checked");
+});
+
+test("the total spent becoming public is checked after the verdict, Receiver and pool, and never asks when it stops being public", () => {
+  const c = cases.find((x) => x.name.includes("Sapling funds, Sapling closes before the build"));
+  assert.ok(c);
+  assert.deepEqual(shouldAskAgain(c.address, c.after, c.before), recheck, "the reverse reveals less");
+  const both = structuredClone(c.after);
+  both.build.recipientOutputs += 1;
+  assert.deepEqual(shouldAskAgain(c.address, c.before, both).reason, "the total spent is now public", "reported before a later reason");
+});
+
+test("a pool already closed when the user confirmed doesn't ask again: the user was told the total would be public", () => {
+  const c = cases.find((x) => x.name.includes("Sapling already closed when confirmed"));
+  assert.ok(c, "already-closed case");
+  assert.ok(c.before.context.height !== undefined && c.before.context.height >= (c.before.context.closedHeights?.sapling ?? Infinity), "closed on both sides");
+  assert.deepEqual(c.expect, recheck);
+});

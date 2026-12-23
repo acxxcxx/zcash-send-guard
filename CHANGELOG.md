@@ -1,5 +1,22 @@
 # Changelog
 
+## 2.3.0 (unreleased)
+
+**A closure between confirming and building asks again** (follow-up to the build-time re-check, as agreed in t/60330
+post 31: closures are left to the payability check, which must compare what becomes public).
+
+- New verdict field `spentTotalPublic: true` when the funds are in a pool closed to note creation: no change can go back
+  into it, so the total spent from it is public. It is set exactly where the message already said so; transparent funds
+  don't set it.
+- `shouldAskAgain` returns the new reason `"the total spent is now public"` when the funds' pool closed after the user
+  confirmed, even though the verdict, Receiver and landing pool are the same. A pool already closed when the user
+  confirmed, or a closure of a pool the funds aren't in, is a re-check only. Code that switches over every
+  `AskAgainReason` needs a case for it.
+- Vectors: 4 new rebuild cases (21 in all); the 17 earlier cases, their order and their expected results are
+  unchanged. `payability.json` is unchanged: its `expect` doesn't carry the new field.
+- Draft ZIP: "Re-checking at build time" and "Pools closed to note creation" say that a closure after the user's
+  confirmation needs consent again.
+
 ## 2.2.0 (2026-12-23)
 
 **Build-time re-check** (contributed by acxxcxx in pull request #1; the rule was agreed on the Zcash Community Forum,

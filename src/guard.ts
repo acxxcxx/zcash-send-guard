@@ -87,6 +87,11 @@ export interface Verdict {
   public?: boolean;
   /** The payment can carry a memo. */
   memo?: boolean;
+  /**
+   * The funds are in a pool closed to note creation, so no change can go back into it and the total spent from it is
+   * visible on chain. Set only then; transparent funds, public anyway, don't set it.
+   */
+  spentTotalPublic?: boolean;
   /** A more preferred receiver in the Unified Address was skipped (because its pool is frozen, the sender can't build
    *  shielded outputs, or with `allowPublicFallback`). */
   fallback?: boolean;
@@ -149,7 +154,7 @@ export function checkRecipient(address: string, ctx: SendContext): Verdict {
   // Funds in a closed pool can still pay, but no change can go back into that pool, so the total spent is public.
   if ((ctx.funds === "sapling" || ctx.funds === "ironwood") && PAYS.has(v.verdict) && inEffect(ctx.closedHeights, ctx.funds, ctx.height)) {
     const name = POOL_NAME[ctx.funds];
-    v = { ...v, rule: `${v.rule}, ${CLOSE_RULE}`, message: `${v.message} Your ${name} funds can still be spent, but no change can go back into the ${name} pool, so the total of the ${name} notes spent will be public.` };
+    v = { ...v, spentTotalPublic: true, rule: `${v.rule}, ${CLOSE_RULE}`, message: `${v.message} Your ${name} funds can still be spent, but no change can go back into the ${name} pool, so the total of the ${name} notes spent will be public.` };
   }
   if (ctx.height === undefined || FIXED.has(v.verdict)) return v;
   const h = ctx.height;

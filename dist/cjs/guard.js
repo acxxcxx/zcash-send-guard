@@ -44,7 +44,7 @@ function checkRecipient(address, ctx) {
     // Funds in a closed pool can still pay, but no change can go back into that pool, so the total spent is public.
     if ((ctx.funds === "sapling" || ctx.funds === "ironwood") && PAYS.has(v.verdict) && inEffect(ctx.closedHeights, ctx.funds, ctx.height)) {
         const name = POOL_NAME[ctx.funds];
-        v = { ...v, rule: `${v.rule}, ${CLOSE_RULE}`, message: `${v.message} Your ${name} funds can still be spent, but no change can go back into the ${name} pool, so the total of the ${name} notes spent will be public.` };
+        v = { ...v, spentTotalPublic: true, rule: `${v.rule}, ${CLOSE_RULE}`, message: `${v.message} Your ${name} funds can still be spent, but no change can go back into the ${name} pool, so the total of the ${name} notes spent will be public.` };
     }
     if (ctx.height === undefined || FIXED.has(v.verdict))
         return v;

@@ -194,3 +194,15 @@ test("a unified address receiver in a pool that is both frozen and closed is tre
   assert.equal(p.verdict, "pay_public");
   assert.match(p.message, /Orchard receiver is in a frozen pool/);
 });
+
+test("funds in a closed pool mark the verdict spentTotalPublic; nothing else does", () => {
+  assert.equal(checkRecipient(ZU, ctx("sapling", { sapling: C })).spentTotalPublic, true);
+  assert.equal(checkRecipient(T1, ctx("ironwood", { ironwood: C })).spentTotalPublic, true);
+  assert.equal(checkRecipient(TEX, ctx("sapling", { sapling: C })).spentTotalPublic, true);
+  // before the closure height, from a pool that isn't closed, from transparent funds, or with no payment: not set
+  assert.equal(checkRecipient(ZU, ctx("sapling", { sapling: C }, C - 1)).spentTotalPublic, undefined);
+  assert.equal(checkRecipient(ZU, ctx("ironwood", { sapling: C })).spentTotalPublic, undefined);
+  assert.equal(checkRecipient(T1, ctx("transparent", { sapling: C, ironwood: C })).spentTotalPublic, undefined);
+  assert.equal(checkRecipient(ZS, ctx("sapling", { sapling: C })).spentTotalPublic, undefined);
+  assert.equal(checkRecipient(ZU, { network: "main", height: H, funds: "sapling" }).spentTotalPublic, undefined);
+});

@@ -243,6 +243,9 @@ landing in Sapling to `cannot_pay_from_these_funds`, and an address with a PQ re
   MUST NOT send on that confirmation. It shows the new result and obtains consent again as ZIP 315
   describes. [^zip-0315-leakage-consent] This applies whichever way the change goes: a payment that
   becomes payable, or lands in a different pool, is still not the payment the user confirmed.
+  It also applies when the verdict, the Receiver and the landing pool are the same but the funding
+  pool has closed to note creation since the user confirmed, so the total spent from it becomes
+  public (see [Pools closed to note creation]).
 * Consent to a public payment (`pay_public` or `pay_two_steps`) applies to the recipient string, the
   Receiver and the verdict it was given for. A Sender MUST NOT apply it to any other. ZIP 315
   allows blanket consent for some kinds of information; [^zip-0315-consent] this rule is narrower.
@@ -306,7 +309,8 @@ applies it to a payment:
 * Unlike a freeze, a closure does not stop funds in the closed pool from being spent, so step 2
   doesn't apply. A transaction that spends them can't create change in that pool, so the total
   value it spends from there is public; [^zips-1582-privacy] a Sender SHOULD say so when it asks the
-  user to confirm.
+  user to confirm. If the pool closes between the user's confirmation and the build, the Sender
+  obtains consent again ([Re-checking at build time]).
 * A freeze of a pool is stronger than its closure: where both apply, the pool is treated as frozen.
 
 The closure draft states no rule for block template software. A coinbase output can't create a note
