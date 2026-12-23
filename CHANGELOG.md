@@ -1,6 +1,17 @@
 # Changelog
 
-## 2.2.0 (unreleased)
+## 2.2.0 (2026-12-23)
+
+**Build-time re-check** (contributed by acxxcxx in pull request #1; the rule was agreed on the Zcash Community Forum,
+t/60330).
+
+- `shouldAskAgain(address, before, after)`: whether a rebuilt payment needs the user's consent again or only a re-check,
+  with the first reason found. It asks again when the verdict, Receiver or landing pool changes, a transparent input
+  comes from a new address, change goes to a used transparent address not in the confirmed payment, transparent change
+  appears where there was none (unless every amount was public already), or a recipient output is added or removed.
+  The fee never asks again here; confirming a higher fee is the wallet's separate step.
+- Types `Build`, `ChangeAddress`, `Side`, `AskAgain` and `AskAgainReason` are exported.
+- Vectors: `vectors/rebuild.json`, 17 cases; `npm run vectors:rebuild` regenerates it.
 
 **Pools closed to note creation** (draft ZIP "Closing the Sapling and Orchard Pools to Note Creation", zcash/zips PR
 1582, open). Nothing changes unless you pass the new option.
