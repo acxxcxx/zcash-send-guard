@@ -4,8 +4,10 @@ export type Funds = "transparent" | "sapling" | "ironwood" | "coinbase";
 export type Lands = "ironwood" | "orchard" | "sapling" | "transparent" | "pq";
 /** A pool the emergency freeze draft can freeze (zcash/zips PR 1540). */
 export type FreezablePool = "sapling" | "orchard" | "ironwood";
+/** A pool the draft ZIP "Closing the Sapling and Orchard Pools to Note Creation" can close (zcash/zips PR 1582). */
+export type ClosablePool = "sapling" | "orchard" | "ironwood";
 export type ReceiverKind = "orchard" | "pq" | "sapling" | "sprout" | "p2pkh" | "p2sh" | "tex";
-export type VerdictCode = "pay" | "pay_public" | "pay_two_steps" | "cannot_pay_from_these_funds" | "wallet_cannot_pay" | "not_yet_payable" | "pool_frozen" | "expired" | "cannot_verify_expiry" | "wrong_network" | "unsupported_address" | "invalid";
+export type VerdictCode = "pay" | "pay_public" | "pay_two_steps" | "cannot_pay_from_these_funds" | "wallet_cannot_pay" | "not_yet_payable" | "pool_frozen" | "pool_closed" | "expired" | "cannot_verify_expiry" | "wrong_network" | "unsupported_address" | "invalid";
 export interface SenderCapabilities {
     /** Can build shielded (Sapling and Orchard-protocol) outputs. Exchanges and hardware wallets often can't. Default true. */
     shielded?: boolean;
@@ -47,6 +49,13 @@ export interface SendContext {
      * pool is frozen, as on every network today. With no `height`, a pool that has a freeze height counts as frozen.
      */
     freezeHeights?: Partial<Record<FreezablePool, number>>;
+    /**
+     * Heights from which pools are closed to note creation (draft ZIP "Closing the Sapling and Orchard Pools to Note
+     * Creation"). From its height no note can be created in a pool, so nothing can be paid into it, but its funds can
+     * still be spent, with no change back into it. Omitted: no pool is closed, as on every network today. With no
+     * `height`, a pool that has a closure height counts as closed. A freeze of the same pool is stronger and wins.
+     */
+    closedHeights?: Partial<Record<ClosablePool, number>>;
 }
 export interface Verdict {
     verdict: VerdictCode;
@@ -67,7 +76,7 @@ export interface Verdict {
     expiryTime?: number;
     /**
      * A scheduling hint: the next payment height at which this verdict could change (an upgrade activation, a freeze
-     * height in `freezeHeights`, or the address's expiry height coming into reach). It tells a wallet when a re-check becomes urgent, never when one
+     * height in `freezeHeights`, a closure height in `closedHeights`, or the address's expiry height coming into reach). It tells a wallet when a re-check becomes urgent, never when one
      * becomes unnecessary: the check must still be run again when the transaction is built. Absent when no height was
      * given, when no change is scheduled in these rules, or when the verdict can't change with height.
      */

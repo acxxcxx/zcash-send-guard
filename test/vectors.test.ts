@@ -27,11 +27,18 @@ test("cases outside the draft ZIP (the public fallback option, coinbase) are lab
   const raw = JSON.parse(readFileSync(new URL("../vectors/payability.json", import.meta.url), "utf8")).cases as (Case & { scope?: string; note?: string })[];
   const outside = (c: Case) => c.context.funds === "coinbase" || (c.context.sender !== undefined && "allowPublicFallback" in c.context.sender);
   for (const c of raw) assert.equal(c.scope, outside(c) ? "library" : undefined, c.name);
-  assert.equal(raw.filter((c) => c.scope === "library").length, 103);
+  assert.equal(raw.filter((c) => c.scope === "library").length, 129);
   // A coinbase that skips a Sapling receiver for a transparent one is the open ZIP 316 question.
-  const coinbaseFallback = raw.filter((c) => c.context.funds === "coinbase" && c.expect.fallback === true && c.context.freezeHeights === undefined);
+  const coinbaseFallback = raw.filter((c) => c.context.funds === "coinbase" && c.expect.fallback === true && c.context.freezeHeights === undefined && c.context.closedHeights === undefined);
   assert.equal(coinbaseFallback.length, 8);
   for (const c of coinbaseFallback) assert.match(c.note ?? "", /zcash\/zips/, c.name);
+  // Every coinbase fallback's note names each reason in the verdict's rule, and no other.
+  for (const c of raw.filter((x) => x.context.funds === "coinbase" && x.expect.fallback === true)) {
+    const rule = checkRecipient(c.address, c.context).rule;
+    assert.equal(/frozen pools/.test(c.note ?? ""), rule.includes("Emergency Freeze"), c.name);
+    assert.equal(/closed pools/.test(c.note ?? ""), rule.includes("Note Creation"), c.name);
+    assert.equal(/zcash\/zips/.test(c.note ?? ""), rule.includes("ZIP 219"), c.name);
+  }
 });
 
 test("vectors cover H - 1, H and H + 1 around NU6.3 and NU8 for every Sapling-bearing case and funding pool", () => {
@@ -116,4 +123,26 @@ test("vectors cover frozen pools: each freeze set from every funding pool, and H
   assert.ok(frozenCases.some((c) => c.expect.verdict === "pool_frozen"));
   assert.ok(frozenCases.some((c) => c.expect.verdict === "pay_public" && c.expect.fallback === true && c.context.funds !== "coinbase"));
   assert.ok(frozenCases.some((c) => c.expect.verdict === "cannot_pay_from_these_funds" && c.context.funds === "ironwood"));
+});
+
+test("vectors cover pools closed to note creation: each closure set from every funding pool, H - 1 / H / H + 1, and a mix with a freeze", () => {
+  const all = (JSON.parse(readFileSync(new URL("../vectors/payability.json", import.meta.url), "utf8")).cases as (Case & { note?: string })[]);
+  const names = all.map((c) => c.name);
+  for (const base of ["R0 UA, P2PKH + Sapling + Orchard", "R0 UA, P2PKH + Sapling (zcash-test-vectors unified_address #0)", "Sapling zs1", "R2 tu, Orchard + PQ"]) {
+    for (const set of ["ironwood", "sapling", "sapling + ironwood"]) {
+      for (const funds of ["transparent", "sapling", "ironwood", "coinbase"]) {
+        assert.ok(names.includes(`${base}; closed ${set}; after NU8; from ${funds}`), `${base} ${set} ${funds}`);
+      }
+    }
+  }
+  for (const at of ["at closure - 1", "at closure", "at closure + 1"]) {
+    for (const funds of ["transparent", "sapling"]) assert.ok(names.includes(`R0 UA, P2PKH + Sapling (zcash-test-vectors unified_address #0); closed sapling; ${at}; from ${funds}`), `${at} ${funds}`);
+  }
+  const closedCases = all.filter((c) => c.context.closedHeights !== undefined);
+  assert.ok(closedCases.some((c) => c.expect.verdict === "pool_closed"));
+  // funds in a closed pool still pay (unlike a freeze)
+  assert.ok(closedCases.some((c) => c.context.funds === "sapling" && c.context.closedHeights?.sapling !== undefined && c.expect.verdict === "pay"));
+  assert.ok(closedCases.some((c) => c.expect.verdict === "pay_public" && c.expect.fallback === true && c.context.funds !== "coinbase"));
+  assert.ok(closedCases.some((c) => c.context.freezeHeights !== undefined && c.expect.verdict === "pool_frozen"));
+  assert.ok(closedCases.some((c) => c.expect.recheckAt !== null));
 });

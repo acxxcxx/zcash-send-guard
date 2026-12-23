@@ -103,6 +103,7 @@ Node.js 18 or later, or any modern browser. No dependencies. Both `import` and `
 | `wallet_cannot_pay` | Valid address, but this wallet lacks a needed feature |
 | `not_yet_payable` | Valid address, but its receiver isn't payable at this height |
 | `pool_frozen` | Valid address, but every receiver this wallet could pay is in a frozen pool |
+| `pool_closed` | Valid address, but every receiver this wallet could pay is in a pool closed to new notes |
 | `expired` | The address's expiry height or time has passed, or a payment sent now could confirm after it |
 | `cannot_verify_expiry` | The address expires, and the height or current time needed to check it wasn't given |
 | `wrong_network` | A Mainnet address on Testnet, or the reverse |
@@ -141,6 +142,11 @@ interface SendContext {
     orchard?: number;
     ironwood?: number;
   };
+  closedHeights?: {       // pools closed to note creation (draft ZIP "Closing the Sapling and Orchard Pools to Note
+    sapling?: number;     // Creation"): nothing can be paid into a pool from its height on, but its funds can still be
+    orchard?: number;     // spent; omitted = nothing closed, as on every network today
+    ironwood?: number;
+  };
 }
 ```
 
@@ -152,6 +158,12 @@ a frozen pool can't pay anything (`cannot_pay_from_these_funds`). A receiver who
 address didn't have it, and the next one is paid with `fallback: true`. If none is left, the verdict is `pool_frozen`:
 no wallet could pay it, so tell the user the pool is frozen, not that the address is wrong. A future freeze height
 shows up in `recheckAt`.
+
+**Pools closed to new notes.** A draft ZIP would close the Sapling and Orchard pools to note creation; no closure
+height is set on any network. Pass one in `closedHeights` to see its effect. A receiver whose pool is closed is skipped
+as above, and if none is left the verdict is `pool_closed`. Funds in a closed pool can still pay, but no change can go
+back into that pool, so the message says the total spent from it will be public. Since NU6.3 an Orchard receiver lands
+in Ironwood, so closing the Orchard pool leaves it payable. A freeze of the same pool wins over its closure.
 
 ## For mining pools
 
@@ -233,24 +245,26 @@ the procedure and the verdicts. For the case ZIP 316 and ZIP 219 don't cover, an
 receiver can't be funded, it returns `cannot_pay_from_these_funds`; whether a wallet may pay the transparent receiver
 instead is a question for ZIP 316's owners in [zcash/zips#1610](https://github.com/zcash/zips/issues/1610). How a
 wallet asks for the user's consent is left to ZIP 315. It also applies the wallet rules of the draft ZIP for an
-emergency freeze of shielded pools: no frozen pool as a destination, and frozen funds shown as frozen. The draft hasn't been submitted, and it has no ZIP number; the
+emergency freeze of shielded pools: no frozen pool as a destination, and frozen funds shown as frozen; and those of the
+draft ZIP closing pools to note creation: no closed pool as a destination. The payability draft hasn't been submitted, and it has no ZIP number; the
 ZIP Editors assign numbers.
 
 ## Vectors
 
 [`vectors/payability.json`](vectors/payability.json) holds the expected verdict, landing pool, receiver and fallback
-flag for 399 cases, and `recheckAt` where one applies. Every case whose address has an expiry height states its
+flag for 507 cases, and `recheckAt` where one applies. Every case whose address has an expiry height states its
 `expiryDelta`, so no default is assumed. Addresses come from zcash-test-vectors where one exists, or are built from its
 receiver bytes.
 Every address with a Sapling receiver is tested one block before, at, and one block after the NU6.3 and NU8
 activation heights, from every funding pool. Any implementation in any language can be checked against it.
-101 cases set `freezeHeights` (with a made-up freeze height, since none is set on any network): each freeze of Sapling,
+106 cases set `freezeHeights` (with a made-up freeze height, since none is set on any network): each freeze of Sapling,
 Ironwood or both from every funding pool, one block before, at and after the freeze height, and the Orchard pool's
-freeze before NU6.3.
-103 cases carry `"scope": "library"`: the 99 coinbase cases and the 4 that use `allowPublicFallback`. They test this
-library's own answers and are not conformance cases for the draft ZIP; the other 296 are. Eight coinbase cases pay a
-transparent receiver because the Sapling one can't be paid after NU8, and carry a `note` pointing to the open ZIP 316
-question.
+freeze before NU6.3. 108 cases set `closedHeights` the same way (5 of them with a freeze as well), including the Orchard
+pool's closure before NU6.3 and after it.
+129 cases carry `"scope": "library"`: the 125 coinbase cases and the 4 that use `allowPublicFallback`. They test this
+library's own answers and are not conformance cases for the draft ZIP; the other 378 are. Each coinbase case that pays a
+fallback receiver carries a `note` naming every reason a receiver was skipped: a frozen pool, a closed pool, or the
+Sapling receiver that can't be paid after NU8, which points to the open ZIP 316 question.
 
 ## Upstream-format vectors
 

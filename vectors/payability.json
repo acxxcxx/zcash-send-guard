@@ -1,5 +1,5 @@
 {
-  "description": "Recipient payability vectors (draft ZIP Recipient Payability). context.height is the height of the block the payment is mined in; every case whose address has an expiry height states context.expiryDelta (nExpiryHeight = height + expiryDelta; coinbase uses its own height); with no context.height or no context.time, an address with an expiry height or time gets cannot_verify_expiry; context.freezeHeights, when present, gives freeze heights per pool (draft ZIP Emergency Freeze of Shielded Pools; no height is set on any network, so these cases use a made-up one): a pool is frozen at every height at or above its freeze height, funds in a frozen pool pay nothing, and a receiver whose landing pool is frozen is skipped (expect.fallback true when another receiver is paid, verdict pool_frozen when none is left); expect.recheckAt is the next height at which the verdict could change, or null; sender capabilities tex, revision2 and pq default to true. Cases with scope \"library\" are not conformance cases for the draft ZIP: coinbase as a funding source, and the library's allowPublicFallback option (default false), which pays a transparent receiver when a Sapling receiver can't be funded after NU8. The draft ZIP returns cannot_pay_from_these_funds there; the question is open for ZIP 316 at https://github.com/zcash/zips/issues/1610.",
+  "description": "Recipient payability vectors (draft ZIP Recipient Payability). context.height is the height of the block the payment is mined in; every case whose address has an expiry height states context.expiryDelta (nExpiryHeight = height + expiryDelta; coinbase uses its own height); with no context.height or no context.time, an address with an expiry height or time gets cannot_verify_expiry; context.freezeHeights, when present, gives freeze heights per pool (draft ZIP Emergency Freeze of Shielded Pools; no height is set on any network, so these cases use a made-up one): a pool is frozen at every height at or above its freeze height, funds in a frozen pool pay nothing, and a receiver whose landing pool is frozen is skipped (expect.fallback true when another receiver is paid, verdict pool_frozen when none is left); context.closedHeights, when present, gives heights from which pools are closed to note creation (draft ZIP Closing the Sapling and Orchard Pools to Note Creation; also made-up heights): funds in a closed pool can still pay, a receiver whose landing pool is closed is skipped (verdict pool_closed when none is left), and a freeze of a pool wins over its closure; expect.recheckAt is the next height at which the verdict could change, or null; sender capabilities tex, revision2 and pq default to true. Cases with scope \"library\" are not conformance cases for the draft ZIP: coinbase as a funding source, and the library's allowPublicFallback option (default false), which pays a transparent receiver when a Sapling receiver can't be funded after NU8. The draft ZIP returns cannot_pay_from_these_funds there; the question is open for ZIP 316 at https://github.com/zcash/zips/issues/1610.",
   "source": "https://github.com/cryppit/zcash-send-guard",
   "cases": [
     {
@@ -5263,7 +5263,7 @@
     {
       "name": "R0 UA, P2PKH + Sapling + Orchard; frozen ironwood; after NU8; from coinbase",
       "scope": "library",
-      "note": "Pays a receiver outside the frozen pools, as the freeze draft's block-template rule does for a miner address.",
+      "note": "Pays a receiver outside the frozen pools, as the freeze draft's block-template rule does for a miner address. Pays the transparent receiver because a coinbase can't pay Sapling after NU8 (ZIP 219), as Zebra does. Whether ZIP 316 allows this is open: https://github.com/zcash/zips/issues/1610",
       "address": "u1m2p65qdnhexpfcmejjf6hjqd485xwfsrlf3cvc6wx5xhwrcq8myrdlqyhdpklz5d87ct0epfty0cr9d6q9fqtycx0j3vdhc2tzmkeejhtdqj3zrjqk3dd5ufpqkmueg89e6a6alvpaaxcx4fxsxqk4yj7g8dayn94d3afrsx66m3vq4rk03hc0ufmtkcm8wca7xja42f9kjau9708z7",
       "context": {
         "network": "main",
@@ -5759,7 +5759,7 @@
     {
       "name": "R0 UA, P2PKH + Sapling (zcash-test-vectors unified_address #0); frozen ironwood; after NU8; from coinbase",
       "scope": "library",
-      "note": "Pays a receiver outside the frozen pools, as the freeze draft's block-template rule does for a miner address.",
+      "note": "Pays the transparent receiver because a coinbase can't pay Sapling after NU8 (ZIP 219), as Zebra does. Whether ZIP 316 allows this is open: https://github.com/zcash/zips/issues/1610",
       "address": "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf",
       "context": {
         "network": "main",
@@ -7288,6 +7288,2246 @@
         "verdict": "pay",
         "lands": "ironwood",
         "receiver": "orchard",
+        "public": false,
+        "fallback": null,
+        "recheckAt": 3685500
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling + Orchard; closed ironwood; after NU8; from transparent",
+      "address": "u1m2p65qdnhexpfcmejjf6hjqd485xwfsrlf3cvc6wx5xhwrcq8myrdlqyhdpklz5d87ct0epfty0cr9d6q9fqtycx0j3vdhc2tzmkeejhtdqj3zrjqk3dd5ufpqkmueg89e6a6alvpaaxcx4fxsxqk4yj7g8dayn94d3afrsx66m3vq4rk03hc0ufmtkcm8wca7xja42f9kjau9708z7",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "transparent",
+        "closedHeights": {
+          "ironwood": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "cannot_pay_from_these_funds",
+        "lands": null,
+        "receiver": "sapling",
+        "public": null,
+        "fallback": null,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling + Orchard; closed ironwood; after NU8; from sapling",
+      "address": "u1m2p65qdnhexpfcmejjf6hjqd485xwfsrlf3cvc6wx5xhwrcq8myrdlqyhdpklz5d87ct0epfty0cr9d6q9fqtycx0j3vdhc2tzmkeejhtdqj3zrjqk3dd5ufpqkmueg89e6a6alvpaaxcx4fxsxqk4yj7g8dayn94d3afrsx66m3vq4rk03hc0ufmtkcm8wca7xja42f9kjau9708z7",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "sapling",
+        "closedHeights": {
+          "ironwood": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "sapling",
+        "receiver": "sapling",
+        "public": false,
+        "fallback": true,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling + Orchard; closed ironwood; after NU8; from ironwood",
+      "address": "u1m2p65qdnhexpfcmejjf6hjqd485xwfsrlf3cvc6wx5xhwrcq8myrdlqyhdpklz5d87ct0epfty0cr9d6q9fqtycx0j3vdhc2tzmkeejhtdqj3zrjqk3dd5ufpqkmueg89e6a6alvpaaxcx4fxsxqk4yj7g8dayn94d3afrsx66m3vq4rk03hc0ufmtkcm8wca7xja42f9kjau9708z7",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "ironwood",
+        "closedHeights": {
+          "ironwood": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "cannot_pay_from_these_funds",
+        "lands": null,
+        "receiver": "sapling",
+        "public": null,
+        "fallback": null,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling + Orchard; closed ironwood; after NU8; from coinbase",
+      "scope": "library",
+      "note": "Pays a receiver outside the closed pools: from the closure height a coinbase can't create a note in a closed pool either. The closure draft states no block-template rule, so this is the library's answer. Pays the transparent receiver because a coinbase can't pay Sapling after NU8 (ZIP 219), as Zebra does. Whether ZIP 316 allows this is open: https://github.com/zcash/zips/issues/1610",
+      "address": "u1m2p65qdnhexpfcmejjf6hjqd485xwfsrlf3cvc6wx5xhwrcq8myrdlqyhdpklz5d87ct0epfty0cr9d6q9fqtycx0j3vdhc2tzmkeejhtdqj3zrjqk3dd5ufpqkmueg89e6a6alvpaaxcx4fxsxqk4yj7g8dayn94d3afrsx66m3vq4rk03hc0ufmtkcm8wca7xja42f9kjau9708z7",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "coinbase",
+        "closedHeights": {
+          "ironwood": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay_public",
+        "lands": "transparent",
+        "receiver": "p2pkh",
+        "public": true,
+        "fallback": true,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling + Orchard; closed sapling; after NU8; from transparent",
+      "address": "u1m2p65qdnhexpfcmejjf6hjqd485xwfsrlf3cvc6wx5xhwrcq8myrdlqyhdpklz5d87ct0epfty0cr9d6q9fqtycx0j3vdhc2tzmkeejhtdqj3zrjqk3dd5ufpqkmueg89e6a6alvpaaxcx4fxsxqk4yj7g8dayn94d3afrsx66m3vq4rk03hc0ufmtkcm8wca7xja42f9kjau9708z7",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "transparent",
+        "closedHeights": {
+          "sapling": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "ironwood",
+        "receiver": "orchard",
+        "public": false,
+        "fallback": null,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling + Orchard; closed sapling; after NU8; from sapling",
+      "address": "u1m2p65qdnhexpfcmejjf6hjqd485xwfsrlf3cvc6wx5xhwrcq8myrdlqyhdpklz5d87ct0epfty0cr9d6q9fqtycx0j3vdhc2tzmkeejhtdqj3zrjqk3dd5ufpqkmueg89e6a6alvpaaxcx4fxsxqk4yj7g8dayn94d3afrsx66m3vq4rk03hc0ufmtkcm8wca7xja42f9kjau9708z7",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "sapling",
+        "closedHeights": {
+          "sapling": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "ironwood",
+        "receiver": "orchard",
+        "public": false,
+        "fallback": null,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling + Orchard; closed sapling; after NU8; from ironwood",
+      "address": "u1m2p65qdnhexpfcmejjf6hjqd485xwfsrlf3cvc6wx5xhwrcq8myrdlqyhdpklz5d87ct0epfty0cr9d6q9fqtycx0j3vdhc2tzmkeejhtdqj3zrjqk3dd5ufpqkmueg89e6a6alvpaaxcx4fxsxqk4yj7g8dayn94d3afrsx66m3vq4rk03hc0ufmtkcm8wca7xja42f9kjau9708z7",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "ironwood",
+        "closedHeights": {
+          "sapling": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "ironwood",
+        "receiver": "orchard",
+        "public": false,
+        "fallback": null,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling + Orchard; closed sapling; after NU8; from coinbase",
+      "scope": "library",
+      "address": "u1m2p65qdnhexpfcmejjf6hjqd485xwfsrlf3cvc6wx5xhwrcq8myrdlqyhdpklz5d87ct0epfty0cr9d6q9fqtycx0j3vdhc2tzmkeejhtdqj3zrjqk3dd5ufpqkmueg89e6a6alvpaaxcx4fxsxqk4yj7g8dayn94d3afrsx66m3vq4rk03hc0ufmtkcm8wca7xja42f9kjau9708z7",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "coinbase",
+        "closedHeights": {
+          "sapling": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "ironwood",
+        "receiver": "orchard",
+        "public": false,
+        "fallback": null,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling + Orchard; closed sapling + ironwood; after NU8; from transparent",
+      "address": "u1m2p65qdnhexpfcmejjf6hjqd485xwfsrlf3cvc6wx5xhwrcq8myrdlqyhdpklz5d87ct0epfty0cr9d6q9fqtycx0j3vdhc2tzmkeejhtdqj3zrjqk3dd5ufpqkmueg89e6a6alvpaaxcx4fxsxqk4yj7g8dayn94d3afrsx66m3vq4rk03hc0ufmtkcm8wca7xja42f9kjau9708z7",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "transparent",
+        "closedHeights": {
+          "sapling": 3685050,
+          "ironwood": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay_public",
+        "lands": "transparent",
+        "receiver": "p2pkh",
+        "public": true,
+        "fallback": true,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling + Orchard; closed sapling + ironwood; after NU8; from sapling",
+      "address": "u1m2p65qdnhexpfcmejjf6hjqd485xwfsrlf3cvc6wx5xhwrcq8myrdlqyhdpklz5d87ct0epfty0cr9d6q9fqtycx0j3vdhc2tzmkeejhtdqj3zrjqk3dd5ufpqkmueg89e6a6alvpaaxcx4fxsxqk4yj7g8dayn94d3afrsx66m3vq4rk03hc0ufmtkcm8wca7xja42f9kjau9708z7",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "sapling",
+        "closedHeights": {
+          "sapling": 3685050,
+          "ironwood": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay_public",
+        "lands": "transparent",
+        "receiver": "p2pkh",
+        "public": true,
+        "fallback": true,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling + Orchard; closed sapling + ironwood; after NU8; from ironwood",
+      "address": "u1m2p65qdnhexpfcmejjf6hjqd485xwfsrlf3cvc6wx5xhwrcq8myrdlqyhdpklz5d87ct0epfty0cr9d6q9fqtycx0j3vdhc2tzmkeejhtdqj3zrjqk3dd5ufpqkmueg89e6a6alvpaaxcx4fxsxqk4yj7g8dayn94d3afrsx66m3vq4rk03hc0ufmtkcm8wca7xja42f9kjau9708z7",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "ironwood",
+        "closedHeights": {
+          "sapling": 3685050,
+          "ironwood": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay_public",
+        "lands": "transparent",
+        "receiver": "p2pkh",
+        "public": true,
+        "fallback": true,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling + Orchard; closed sapling + ironwood; after NU8; from coinbase",
+      "scope": "library",
+      "note": "Pays a receiver outside the closed pools: from the closure height a coinbase can't create a note in a closed pool either. The closure draft states no block-template rule, so this is the library's answer.",
+      "address": "u1m2p65qdnhexpfcmejjf6hjqd485xwfsrlf3cvc6wx5xhwrcq8myrdlqyhdpklz5d87ct0epfty0cr9d6q9fqtycx0j3vdhc2tzmkeejhtdqj3zrjqk3dd5ufpqkmueg89e6a6alvpaaxcx4fxsxqk4yj7g8dayn94d3afrsx66m3vq4rk03hc0ufmtkcm8wca7xja42f9kjau9708z7",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "coinbase",
+        "closedHeights": {
+          "sapling": 3685050,
+          "ironwood": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay_public",
+        "lands": "transparent",
+        "receiver": "p2pkh",
+        "public": true,
+        "fallback": true,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "R2 zu, Orchard only; closed ironwood; after NU8; from transparent",
+      "address": "zu1vwlpny68nkeeltp20e6sxyhkh34uf30yctn4pk4jmucqaw9tj4j4c05czhk9hs3y8jw907az65uedwvh7u2vsyns2st8rukef5zmmx36",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "transparent",
+        "closedHeights": {
+          "ironwood": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pool_closed",
+        "lands": null,
+        "receiver": null,
+        "public": null,
+        "fallback": null,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "R2 zu, Orchard only; closed ironwood; after NU8; from sapling",
+      "address": "zu1vwlpny68nkeeltp20e6sxyhkh34uf30yctn4pk4jmucqaw9tj4j4c05czhk9hs3y8jw907az65uedwvh7u2vsyns2st8rukef5zmmx36",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "sapling",
+        "closedHeights": {
+          "ironwood": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pool_closed",
+        "lands": null,
+        "receiver": null,
+        "public": null,
+        "fallback": null,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "R2 zu, Orchard only; closed ironwood; after NU8; from ironwood",
+      "address": "zu1vwlpny68nkeeltp20e6sxyhkh34uf30yctn4pk4jmucqaw9tj4j4c05czhk9hs3y8jw907az65uedwvh7u2vsyns2st8rukef5zmmx36",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "ironwood",
+        "closedHeights": {
+          "ironwood": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pool_closed",
+        "lands": null,
+        "receiver": null,
+        "public": null,
+        "fallback": null,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "R2 zu, Orchard only; closed ironwood; after NU8; from coinbase",
+      "scope": "library",
+      "address": "zu1vwlpny68nkeeltp20e6sxyhkh34uf30yctn4pk4jmucqaw9tj4j4c05czhk9hs3y8jw907az65uedwvh7u2vsyns2st8rukef5zmmx36",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "coinbase",
+        "closedHeights": {
+          "ironwood": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pool_closed",
+        "lands": null,
+        "receiver": null,
+        "public": null,
+        "fallback": null,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "R2 zu, Orchard only; closed sapling; after NU8; from transparent",
+      "address": "zu1vwlpny68nkeeltp20e6sxyhkh34uf30yctn4pk4jmucqaw9tj4j4c05czhk9hs3y8jw907az65uedwvh7u2vsyns2st8rukef5zmmx36",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "transparent",
+        "closedHeights": {
+          "sapling": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "ironwood",
+        "receiver": "orchard",
+        "public": false,
+        "fallback": null,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "R2 zu, Orchard only; closed sapling; after NU8; from sapling",
+      "address": "zu1vwlpny68nkeeltp20e6sxyhkh34uf30yctn4pk4jmucqaw9tj4j4c05czhk9hs3y8jw907az65uedwvh7u2vsyns2st8rukef5zmmx36",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "sapling",
+        "closedHeights": {
+          "sapling": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "ironwood",
+        "receiver": "orchard",
+        "public": false,
+        "fallback": null,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "R2 zu, Orchard only; closed sapling; after NU8; from ironwood",
+      "address": "zu1vwlpny68nkeeltp20e6sxyhkh34uf30yctn4pk4jmucqaw9tj4j4c05czhk9hs3y8jw907az65uedwvh7u2vsyns2st8rukef5zmmx36",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "ironwood",
+        "closedHeights": {
+          "sapling": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "ironwood",
+        "receiver": "orchard",
+        "public": false,
+        "fallback": null,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "R2 zu, Orchard only; closed sapling; after NU8; from coinbase",
+      "scope": "library",
+      "address": "zu1vwlpny68nkeeltp20e6sxyhkh34uf30yctn4pk4jmucqaw9tj4j4c05czhk9hs3y8jw907az65uedwvh7u2vsyns2st8rukef5zmmx36",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "coinbase",
+        "closedHeights": {
+          "sapling": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "ironwood",
+        "receiver": "orchard",
+        "public": false,
+        "fallback": null,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "R2 zu, Orchard only; closed sapling + ironwood; after NU8; from transparent",
+      "address": "zu1vwlpny68nkeeltp20e6sxyhkh34uf30yctn4pk4jmucqaw9tj4j4c05czhk9hs3y8jw907az65uedwvh7u2vsyns2st8rukef5zmmx36",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "transparent",
+        "closedHeights": {
+          "sapling": 3685050,
+          "ironwood": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pool_closed",
+        "lands": null,
+        "receiver": null,
+        "public": null,
+        "fallback": null,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "R2 zu, Orchard only; closed sapling + ironwood; after NU8; from sapling",
+      "address": "zu1vwlpny68nkeeltp20e6sxyhkh34uf30yctn4pk4jmucqaw9tj4j4c05czhk9hs3y8jw907az65uedwvh7u2vsyns2st8rukef5zmmx36",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "sapling",
+        "closedHeights": {
+          "sapling": 3685050,
+          "ironwood": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pool_closed",
+        "lands": null,
+        "receiver": null,
+        "public": null,
+        "fallback": null,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "R2 zu, Orchard only; closed sapling + ironwood; after NU8; from ironwood",
+      "address": "zu1vwlpny68nkeeltp20e6sxyhkh34uf30yctn4pk4jmucqaw9tj4j4c05czhk9hs3y8jw907az65uedwvh7u2vsyns2st8rukef5zmmx36",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "ironwood",
+        "closedHeights": {
+          "sapling": 3685050,
+          "ironwood": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pool_closed",
+        "lands": null,
+        "receiver": null,
+        "public": null,
+        "fallback": null,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "R2 zu, Orchard only; closed sapling + ironwood; after NU8; from coinbase",
+      "scope": "library",
+      "address": "zu1vwlpny68nkeeltp20e6sxyhkh34uf30yctn4pk4jmucqaw9tj4j4c05czhk9hs3y8jw907az65uedwvh7u2vsyns2st8rukef5zmmx36",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "coinbase",
+        "closedHeights": {
+          "sapling": 3685050,
+          "ironwood": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pool_closed",
+        "lands": null,
+        "receiver": null,
+        "public": null,
+        "fallback": null,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling (zcash-test-vectors unified_address #0); closed ironwood; after NU8; from transparent",
+      "address": "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "transparent",
+        "closedHeights": {
+          "ironwood": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "cannot_pay_from_these_funds",
+        "lands": null,
+        "receiver": "sapling",
+        "public": null,
+        "fallback": null,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling (zcash-test-vectors unified_address #0); closed ironwood; after NU8; from sapling",
+      "address": "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "sapling",
+        "closedHeights": {
+          "ironwood": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "sapling",
+        "receiver": "sapling",
+        "public": false,
+        "fallback": null,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling (zcash-test-vectors unified_address #0); closed ironwood; after NU8; from ironwood",
+      "address": "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "ironwood",
+        "closedHeights": {
+          "ironwood": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "cannot_pay_from_these_funds",
+        "lands": null,
+        "receiver": "sapling",
+        "public": null,
+        "fallback": null,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling (zcash-test-vectors unified_address #0); closed ironwood; after NU8; from coinbase",
+      "scope": "library",
+      "note": "Pays the transparent receiver because a coinbase can't pay Sapling after NU8 (ZIP 219), as Zebra does. Whether ZIP 316 allows this is open: https://github.com/zcash/zips/issues/1610",
+      "address": "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "coinbase",
+        "closedHeights": {
+          "ironwood": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay_public",
+        "lands": "transparent",
+        "receiver": "p2pkh",
+        "public": true,
+        "fallback": true,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling (zcash-test-vectors unified_address #0); closed sapling; after NU8; from transparent",
+      "address": "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "transparent",
+        "closedHeights": {
+          "sapling": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay_public",
+        "lands": "transparent",
+        "receiver": "p2pkh",
+        "public": true,
+        "fallback": true,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling (zcash-test-vectors unified_address #0); closed sapling; after NU8; from sapling",
+      "address": "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "sapling",
+        "closedHeights": {
+          "sapling": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay_public",
+        "lands": "transparent",
+        "receiver": "p2pkh",
+        "public": true,
+        "fallback": true,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling (zcash-test-vectors unified_address #0); closed sapling; after NU8; from ironwood",
+      "address": "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "ironwood",
+        "closedHeights": {
+          "sapling": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay_public",
+        "lands": "transparent",
+        "receiver": "p2pkh",
+        "public": true,
+        "fallback": true,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling (zcash-test-vectors unified_address #0); closed sapling; after NU8; from coinbase",
+      "scope": "library",
+      "note": "Pays a receiver outside the closed pools: from the closure height a coinbase can't create a note in a closed pool either. The closure draft states no block-template rule, so this is the library's answer.",
+      "address": "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "coinbase",
+        "closedHeights": {
+          "sapling": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay_public",
+        "lands": "transparent",
+        "receiver": "p2pkh",
+        "public": true,
+        "fallback": true,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling (zcash-test-vectors unified_address #0); closed sapling + ironwood; after NU8; from transparent",
+      "address": "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "transparent",
+        "closedHeights": {
+          "sapling": 3685050,
+          "ironwood": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay_public",
+        "lands": "transparent",
+        "receiver": "p2pkh",
+        "public": true,
+        "fallback": true,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling (zcash-test-vectors unified_address #0); closed sapling + ironwood; after NU8; from sapling",
+      "address": "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "sapling",
+        "closedHeights": {
+          "sapling": 3685050,
+          "ironwood": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay_public",
+        "lands": "transparent",
+        "receiver": "p2pkh",
+        "public": true,
+        "fallback": true,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling (zcash-test-vectors unified_address #0); closed sapling + ironwood; after NU8; from ironwood",
+      "address": "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "ironwood",
+        "closedHeights": {
+          "sapling": 3685050,
+          "ironwood": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay_public",
+        "lands": "transparent",
+        "receiver": "p2pkh",
+        "public": true,
+        "fallback": true,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling (zcash-test-vectors unified_address #0); closed sapling + ironwood; after NU8; from coinbase",
+      "scope": "library",
+      "note": "Pays a receiver outside the closed pools: from the closure height a coinbase can't create a note in a closed pool either. The closure draft states no block-template rule, so this is the library's answer.",
+      "address": "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "coinbase",
+        "closedHeights": {
+          "sapling": 3685050,
+          "ironwood": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay_public",
+        "lands": "transparent",
+        "receiver": "p2pkh",
+        "public": true,
+        "fallback": true,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "Sapling zs1; closed ironwood; after NU8; from transparent",
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "transparent",
+        "closedHeights": {
+          "ironwood": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "cannot_pay_from_these_funds",
+        "lands": null,
+        "receiver": "sapling",
+        "public": null,
+        "fallback": null,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "Sapling zs1; closed ironwood; after NU8; from sapling",
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "sapling",
+        "closedHeights": {
+          "ironwood": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "sapling",
+        "receiver": "sapling",
+        "public": false,
+        "fallback": null,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "Sapling zs1; closed ironwood; after NU8; from ironwood",
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "ironwood",
+        "closedHeights": {
+          "ironwood": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "cannot_pay_from_these_funds",
+        "lands": null,
+        "receiver": "sapling",
+        "public": null,
+        "fallback": null,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "Sapling zs1; closed ironwood; after NU8; from coinbase",
+      "scope": "library",
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "coinbase",
+        "closedHeights": {
+          "ironwood": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "cannot_pay_from_these_funds",
+        "lands": null,
+        "receiver": "sapling",
+        "public": null,
+        "fallback": null,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "Sapling zs1; closed sapling; after NU8; from transparent",
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "transparent",
+        "closedHeights": {
+          "sapling": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pool_closed",
+        "lands": null,
+        "receiver": "sapling",
+        "public": null,
+        "fallback": null,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "Sapling zs1; closed sapling; after NU8; from sapling",
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "sapling",
+        "closedHeights": {
+          "sapling": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pool_closed",
+        "lands": null,
+        "receiver": "sapling",
+        "public": null,
+        "fallback": null,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "Sapling zs1; closed sapling; after NU8; from ironwood",
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "ironwood",
+        "closedHeights": {
+          "sapling": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pool_closed",
+        "lands": null,
+        "receiver": "sapling",
+        "public": null,
+        "fallback": null,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "Sapling zs1; closed sapling; after NU8; from coinbase",
+      "scope": "library",
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "coinbase",
+        "closedHeights": {
+          "sapling": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pool_closed",
+        "lands": null,
+        "receiver": "sapling",
+        "public": null,
+        "fallback": null,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "Sapling zs1; closed sapling + ironwood; after NU8; from transparent",
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "transparent",
+        "closedHeights": {
+          "sapling": 3685050,
+          "ironwood": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pool_closed",
+        "lands": null,
+        "receiver": "sapling",
+        "public": null,
+        "fallback": null,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "Sapling zs1; closed sapling + ironwood; after NU8; from sapling",
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "sapling",
+        "closedHeights": {
+          "sapling": 3685050,
+          "ironwood": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pool_closed",
+        "lands": null,
+        "receiver": "sapling",
+        "public": null,
+        "fallback": null,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "Sapling zs1; closed sapling + ironwood; after NU8; from ironwood",
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "ironwood",
+        "closedHeights": {
+          "sapling": 3685050,
+          "ironwood": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pool_closed",
+        "lands": null,
+        "receiver": "sapling",
+        "public": null,
+        "fallback": null,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "Sapling zs1; closed sapling + ironwood; after NU8; from coinbase",
+      "scope": "library",
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "coinbase",
+        "closedHeights": {
+          "sapling": 3685050,
+          "ironwood": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pool_closed",
+        "lands": null,
+        "receiver": "sapling",
+        "public": null,
+        "fallback": null,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "R2 tu, Orchard + PQ; closed ironwood; after NU8; from transparent",
+      "address": "tu1tygzf20yvmem7yztyp2j3kzg3stht2wncaadduv84z8ru9auh0gwwj4jg20y9vym4uwpr7jhmtpe2nr27h8rkg02jt6787t7qyhus5at6jesfcvwndmul6nzkc3kwny3sxulga4twn25gtfg9lp7u27gdy0lwpfc",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "transparent",
+        "closedHeights": {
+          "ironwood": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay_public",
+        "lands": "pq",
+        "receiver": "pq",
+        "public": true,
+        "fallback": true,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "R2 tu, Orchard + PQ; closed ironwood; after NU8; from sapling",
+      "address": "tu1tygzf20yvmem7yztyp2j3kzg3stht2wncaadduv84z8ru9auh0gwwj4jg20y9vym4uwpr7jhmtpe2nr27h8rkg02jt6787t7qyhus5at6jesfcvwndmul6nzkc3kwny3sxulga4twn25gtfg9lp7u27gdy0lwpfc",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "sapling",
+        "closedHeights": {
+          "ironwood": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay_public",
+        "lands": "pq",
+        "receiver": "pq",
+        "public": true,
+        "fallback": true,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "R2 tu, Orchard + PQ; closed ironwood; after NU8; from ironwood",
+      "address": "tu1tygzf20yvmem7yztyp2j3kzg3stht2wncaadduv84z8ru9auh0gwwj4jg20y9vym4uwpr7jhmtpe2nr27h8rkg02jt6787t7qyhus5at6jesfcvwndmul6nzkc3kwny3sxulga4twn25gtfg9lp7u27gdy0lwpfc",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "ironwood",
+        "closedHeights": {
+          "ironwood": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay_public",
+        "lands": "pq",
+        "receiver": "pq",
+        "public": true,
+        "fallback": true,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "R2 tu, Orchard + PQ; closed ironwood; after NU8; from coinbase",
+      "scope": "library",
+      "note": "Pays a receiver outside the closed pools: from the closure height a coinbase can't create a note in a closed pool either. The closure draft states no block-template rule, so this is the library's answer.",
+      "address": "tu1tygzf20yvmem7yztyp2j3kzg3stht2wncaadduv84z8ru9auh0gwwj4jg20y9vym4uwpr7jhmtpe2nr27h8rkg02jt6787t7qyhus5at6jesfcvwndmul6nzkc3kwny3sxulga4twn25gtfg9lp7u27gdy0lwpfc",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "coinbase",
+        "closedHeights": {
+          "ironwood": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay_public",
+        "lands": "pq",
+        "receiver": "pq",
+        "public": true,
+        "fallback": true,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "R2 tu, Orchard + PQ; closed sapling; after NU8; from transparent",
+      "address": "tu1tygzf20yvmem7yztyp2j3kzg3stht2wncaadduv84z8ru9auh0gwwj4jg20y9vym4uwpr7jhmtpe2nr27h8rkg02jt6787t7qyhus5at6jesfcvwndmul6nzkc3kwny3sxulga4twn25gtfg9lp7u27gdy0lwpfc",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "transparent",
+        "closedHeights": {
+          "sapling": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "ironwood",
+        "receiver": "orchard",
+        "public": false,
+        "fallback": null,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "R2 tu, Orchard + PQ; closed sapling; after NU8; from sapling",
+      "address": "tu1tygzf20yvmem7yztyp2j3kzg3stht2wncaadduv84z8ru9auh0gwwj4jg20y9vym4uwpr7jhmtpe2nr27h8rkg02jt6787t7qyhus5at6jesfcvwndmul6nzkc3kwny3sxulga4twn25gtfg9lp7u27gdy0lwpfc",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "sapling",
+        "closedHeights": {
+          "sapling": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "ironwood",
+        "receiver": "orchard",
+        "public": false,
+        "fallback": null,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "R2 tu, Orchard + PQ; closed sapling; after NU8; from ironwood",
+      "address": "tu1tygzf20yvmem7yztyp2j3kzg3stht2wncaadduv84z8ru9auh0gwwj4jg20y9vym4uwpr7jhmtpe2nr27h8rkg02jt6787t7qyhus5at6jesfcvwndmul6nzkc3kwny3sxulga4twn25gtfg9lp7u27gdy0lwpfc",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "ironwood",
+        "closedHeights": {
+          "sapling": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "ironwood",
+        "receiver": "orchard",
+        "public": false,
+        "fallback": null,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "R2 tu, Orchard + PQ; closed sapling; after NU8; from coinbase",
+      "scope": "library",
+      "address": "tu1tygzf20yvmem7yztyp2j3kzg3stht2wncaadduv84z8ru9auh0gwwj4jg20y9vym4uwpr7jhmtpe2nr27h8rkg02jt6787t7qyhus5at6jesfcvwndmul6nzkc3kwny3sxulga4twn25gtfg9lp7u27gdy0lwpfc",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "coinbase",
+        "closedHeights": {
+          "sapling": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "ironwood",
+        "receiver": "orchard",
+        "public": false,
+        "fallback": null,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "R2 tu, Orchard + PQ; closed sapling + ironwood; after NU8; from transparent",
+      "address": "tu1tygzf20yvmem7yztyp2j3kzg3stht2wncaadduv84z8ru9auh0gwwj4jg20y9vym4uwpr7jhmtpe2nr27h8rkg02jt6787t7qyhus5at6jesfcvwndmul6nzkc3kwny3sxulga4twn25gtfg9lp7u27gdy0lwpfc",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "transparent",
+        "closedHeights": {
+          "sapling": 3685050,
+          "ironwood": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay_public",
+        "lands": "pq",
+        "receiver": "pq",
+        "public": true,
+        "fallback": true,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "R2 tu, Orchard + PQ; closed sapling + ironwood; after NU8; from sapling",
+      "address": "tu1tygzf20yvmem7yztyp2j3kzg3stht2wncaadduv84z8ru9auh0gwwj4jg20y9vym4uwpr7jhmtpe2nr27h8rkg02jt6787t7qyhus5at6jesfcvwndmul6nzkc3kwny3sxulga4twn25gtfg9lp7u27gdy0lwpfc",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "sapling",
+        "closedHeights": {
+          "sapling": 3685050,
+          "ironwood": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay_public",
+        "lands": "pq",
+        "receiver": "pq",
+        "public": true,
+        "fallback": true,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "R2 tu, Orchard + PQ; closed sapling + ironwood; after NU8; from ironwood",
+      "address": "tu1tygzf20yvmem7yztyp2j3kzg3stht2wncaadduv84z8ru9auh0gwwj4jg20y9vym4uwpr7jhmtpe2nr27h8rkg02jt6787t7qyhus5at6jesfcvwndmul6nzkc3kwny3sxulga4twn25gtfg9lp7u27gdy0lwpfc",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "ironwood",
+        "closedHeights": {
+          "sapling": 3685050,
+          "ironwood": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay_public",
+        "lands": "pq",
+        "receiver": "pq",
+        "public": true,
+        "fallback": true,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "R2 tu, Orchard + PQ; closed sapling + ironwood; after NU8; from coinbase",
+      "scope": "library",
+      "note": "Pays a receiver outside the closed pools: from the closure height a coinbase can't create a note in a closed pool either. The closure draft states no block-template rule, so this is the library's answer.",
+      "address": "tu1tygzf20yvmem7yztyp2j3kzg3stht2wncaadduv84z8ru9auh0gwwj4jg20y9vym4uwpr7jhmtpe2nr27h8rkg02jt6787t7qyhus5at6jesfcvwndmul6nzkc3kwny3sxulga4twn25gtfg9lp7u27gdy0lwpfc",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "coinbase",
+        "closedHeights": {
+          "sapling": 3685050,
+          "ironwood": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay_public",
+        "lands": "pq",
+        "receiver": "pq",
+        "public": true,
+        "fallback": true,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "TEX (zcash-test-vectors zip_0320 #0); closed ironwood; after NU8; from transparent",
+      "address": "tex10wur2u9clts5dcpu2vc6qg93uzyj7cca2xm732",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "transparent",
+        "closedHeights": {
+          "ironwood": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay_public",
+        "lands": "transparent",
+        "receiver": "tex",
+        "public": true,
+        "fallback": null,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "TEX (zcash-test-vectors zip_0320 #0); closed ironwood; after NU8; from sapling",
+      "address": "tex10wur2u9clts5dcpu2vc6qg93uzyj7cca2xm732",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "sapling",
+        "closedHeights": {
+          "ironwood": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay_two_steps",
+        "lands": "transparent",
+        "receiver": "tex",
+        "public": true,
+        "fallback": null,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "TEX (zcash-test-vectors zip_0320 #0); closed ironwood; after NU8; from ironwood",
+      "address": "tex10wur2u9clts5dcpu2vc6qg93uzyj7cca2xm732",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "ironwood",
+        "closedHeights": {
+          "ironwood": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay_two_steps",
+        "lands": "transparent",
+        "receiver": "tex",
+        "public": true,
+        "fallback": null,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "TEX (zcash-test-vectors zip_0320 #0); closed ironwood; after NU8; from coinbase",
+      "scope": "library",
+      "address": "tex10wur2u9clts5dcpu2vc6qg93uzyj7cca2xm732",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "coinbase",
+        "closedHeights": {
+          "ironwood": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "cannot_pay_from_these_funds",
+        "lands": null,
+        "receiver": "tex",
+        "public": null,
+        "fallback": null,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "TEX (zcash-test-vectors zip_0320 #0); closed sapling; after NU8; from transparent",
+      "address": "tex10wur2u9clts5dcpu2vc6qg93uzyj7cca2xm732",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "transparent",
+        "closedHeights": {
+          "sapling": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay_public",
+        "lands": "transparent",
+        "receiver": "tex",
+        "public": true,
+        "fallback": null,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "TEX (zcash-test-vectors zip_0320 #0); closed sapling; after NU8; from sapling",
+      "address": "tex10wur2u9clts5dcpu2vc6qg93uzyj7cca2xm732",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "sapling",
+        "closedHeights": {
+          "sapling": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay_two_steps",
+        "lands": "transparent",
+        "receiver": "tex",
+        "public": true,
+        "fallback": null,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "TEX (zcash-test-vectors zip_0320 #0); closed sapling; after NU8; from ironwood",
+      "address": "tex10wur2u9clts5dcpu2vc6qg93uzyj7cca2xm732",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "ironwood",
+        "closedHeights": {
+          "sapling": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay_two_steps",
+        "lands": "transparent",
+        "receiver": "tex",
+        "public": true,
+        "fallback": null,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "TEX (zcash-test-vectors zip_0320 #0); closed sapling; after NU8; from coinbase",
+      "scope": "library",
+      "address": "tex10wur2u9clts5dcpu2vc6qg93uzyj7cca2xm732",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "coinbase",
+        "closedHeights": {
+          "sapling": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "cannot_pay_from_these_funds",
+        "lands": null,
+        "receiver": "tex",
+        "public": null,
+        "fallback": null,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "TEX (zcash-test-vectors zip_0320 #0); closed sapling + ironwood; after NU8; from transparent",
+      "address": "tex10wur2u9clts5dcpu2vc6qg93uzyj7cca2xm732",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "transparent",
+        "closedHeights": {
+          "sapling": 3685050,
+          "ironwood": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay_public",
+        "lands": "transparent",
+        "receiver": "tex",
+        "public": true,
+        "fallback": null,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "TEX (zcash-test-vectors zip_0320 #0); closed sapling + ironwood; after NU8; from sapling",
+      "address": "tex10wur2u9clts5dcpu2vc6qg93uzyj7cca2xm732",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "sapling",
+        "closedHeights": {
+          "sapling": 3685050,
+          "ironwood": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay_two_steps",
+        "lands": "transparent",
+        "receiver": "tex",
+        "public": true,
+        "fallback": null,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "TEX (zcash-test-vectors zip_0320 #0); closed sapling + ironwood; after NU8; from ironwood",
+      "address": "tex10wur2u9clts5dcpu2vc6qg93uzyj7cca2xm732",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "ironwood",
+        "closedHeights": {
+          "sapling": 3685050,
+          "ironwood": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay_two_steps",
+        "lands": "transparent",
+        "receiver": "tex",
+        "public": true,
+        "fallback": null,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "TEX (zcash-test-vectors zip_0320 #0); closed sapling + ironwood; after NU8; from coinbase",
+      "scope": "library",
+      "address": "tex10wur2u9clts5dcpu2vc6qg93uzyj7cca2xm732",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "coinbase",
+        "closedHeights": {
+          "sapling": 3685050,
+          "ironwood": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "cannot_pay_from_these_funds",
+        "lands": null,
+        "receiver": "tex",
+        "public": null,
+        "fallback": null,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "P2PKH t1 (zcash-test-vectors zip_0320 #0); closed ironwood; after NU8; from transparent",
+      "address": "t1V9mnyk5Z5cTNMCkLbaDwSskgJZucTLdgW",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "transparent",
+        "closedHeights": {
+          "ironwood": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay_public",
+        "lands": "transparent",
+        "receiver": "p2pkh",
+        "public": true,
+        "fallback": null,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "P2PKH t1 (zcash-test-vectors zip_0320 #0); closed ironwood; after NU8; from sapling",
+      "address": "t1V9mnyk5Z5cTNMCkLbaDwSskgJZucTLdgW",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "sapling",
+        "closedHeights": {
+          "ironwood": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay_public",
+        "lands": "transparent",
+        "receiver": "p2pkh",
+        "public": true,
+        "fallback": null,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "P2PKH t1 (zcash-test-vectors zip_0320 #0); closed ironwood; after NU8; from ironwood",
+      "address": "t1V9mnyk5Z5cTNMCkLbaDwSskgJZucTLdgW",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "ironwood",
+        "closedHeights": {
+          "ironwood": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay_public",
+        "lands": "transparent",
+        "receiver": "p2pkh",
+        "public": true,
+        "fallback": null,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "P2PKH t1 (zcash-test-vectors zip_0320 #0); closed ironwood; after NU8; from coinbase",
+      "scope": "library",
+      "address": "t1V9mnyk5Z5cTNMCkLbaDwSskgJZucTLdgW",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "coinbase",
+        "closedHeights": {
+          "ironwood": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay_public",
+        "lands": "transparent",
+        "receiver": "p2pkh",
+        "public": true,
+        "fallback": null,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "P2PKH t1 (zcash-test-vectors zip_0320 #0); closed sapling; after NU8; from transparent",
+      "address": "t1V9mnyk5Z5cTNMCkLbaDwSskgJZucTLdgW",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "transparent",
+        "closedHeights": {
+          "sapling": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay_public",
+        "lands": "transparent",
+        "receiver": "p2pkh",
+        "public": true,
+        "fallback": null,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "P2PKH t1 (zcash-test-vectors zip_0320 #0); closed sapling; after NU8; from sapling",
+      "address": "t1V9mnyk5Z5cTNMCkLbaDwSskgJZucTLdgW",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "sapling",
+        "closedHeights": {
+          "sapling": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay_public",
+        "lands": "transparent",
+        "receiver": "p2pkh",
+        "public": true,
+        "fallback": null,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "P2PKH t1 (zcash-test-vectors zip_0320 #0); closed sapling; after NU8; from ironwood",
+      "address": "t1V9mnyk5Z5cTNMCkLbaDwSskgJZucTLdgW",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "ironwood",
+        "closedHeights": {
+          "sapling": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay_public",
+        "lands": "transparent",
+        "receiver": "p2pkh",
+        "public": true,
+        "fallback": null,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "P2PKH t1 (zcash-test-vectors zip_0320 #0); closed sapling; after NU8; from coinbase",
+      "scope": "library",
+      "address": "t1V9mnyk5Z5cTNMCkLbaDwSskgJZucTLdgW",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "coinbase",
+        "closedHeights": {
+          "sapling": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay_public",
+        "lands": "transparent",
+        "receiver": "p2pkh",
+        "public": true,
+        "fallback": null,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "P2PKH t1 (zcash-test-vectors zip_0320 #0); closed sapling + ironwood; after NU8; from transparent",
+      "address": "t1V9mnyk5Z5cTNMCkLbaDwSskgJZucTLdgW",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "transparent",
+        "closedHeights": {
+          "sapling": 3685050,
+          "ironwood": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay_public",
+        "lands": "transparent",
+        "receiver": "p2pkh",
+        "public": true,
+        "fallback": null,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "P2PKH t1 (zcash-test-vectors zip_0320 #0); closed sapling + ironwood; after NU8; from sapling",
+      "address": "t1V9mnyk5Z5cTNMCkLbaDwSskgJZucTLdgW",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "sapling",
+        "closedHeights": {
+          "sapling": 3685050,
+          "ironwood": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay_public",
+        "lands": "transparent",
+        "receiver": "p2pkh",
+        "public": true,
+        "fallback": null,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "P2PKH t1 (zcash-test-vectors zip_0320 #0); closed sapling + ironwood; after NU8; from ironwood",
+      "address": "t1V9mnyk5Z5cTNMCkLbaDwSskgJZucTLdgW",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "ironwood",
+        "closedHeights": {
+          "sapling": 3685050,
+          "ironwood": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay_public",
+        "lands": "transparent",
+        "receiver": "p2pkh",
+        "public": true,
+        "fallback": null,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "P2PKH t1 (zcash-test-vectors zip_0320 #0); closed sapling + ironwood; after NU8; from coinbase",
+      "scope": "library",
+      "address": "t1V9mnyk5Z5cTNMCkLbaDwSskgJZucTLdgW",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "coinbase",
+        "closedHeights": {
+          "sapling": 3685050,
+          "ironwood": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay_public",
+        "lands": "transparent",
+        "receiver": "p2pkh",
+        "public": true,
+        "fallback": null,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling (zcash-test-vectors unified_address #0); closed sapling; at closure - 1; from transparent",
+      "address": "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf",
+      "context": {
+        "network": "main",
+        "height": 3685049,
+        "funds": "transparent",
+        "closedHeights": {
+          "sapling": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "cannot_pay_from_these_funds",
+        "lands": null,
+        "receiver": "sapling",
+        "public": null,
+        "fallback": null,
+        "recheckAt": 3685050
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling (zcash-test-vectors unified_address #0); closed sapling; at closure - 1; from sapling",
+      "address": "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf",
+      "context": {
+        "network": "main",
+        "height": 3685049,
+        "funds": "sapling",
+        "closedHeights": {
+          "sapling": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "sapling",
+        "receiver": "sapling",
+        "public": false,
+        "fallback": null,
+        "recheckAt": 3685050
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling (zcash-test-vectors unified_address #0); closed sapling; at closure - 1; from ironwood",
+      "address": "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf",
+      "context": {
+        "network": "main",
+        "height": 3685049,
+        "funds": "ironwood",
+        "closedHeights": {
+          "sapling": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "cannot_pay_from_these_funds",
+        "lands": null,
+        "receiver": "sapling",
+        "public": null,
+        "fallback": null,
+        "recheckAt": 3685050
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling (zcash-test-vectors unified_address #0); closed sapling; at closure - 1; from coinbase",
+      "scope": "library",
+      "note": "Pays the transparent receiver because a coinbase can't pay Sapling after NU8 (ZIP 219), as Zebra does. Whether ZIP 316 allows this is open: https://github.com/zcash/zips/issues/1610",
+      "address": "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf",
+      "context": {
+        "network": "main",
+        "height": 3685049,
+        "funds": "coinbase",
+        "closedHeights": {
+          "sapling": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay_public",
+        "lands": "transparent",
+        "receiver": "p2pkh",
+        "public": true,
+        "fallback": true,
+        "recheckAt": 3685050
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling (zcash-test-vectors unified_address #0); closed sapling; at closure; from transparent",
+      "address": "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf",
+      "context": {
+        "network": "main",
+        "height": 3685050,
+        "funds": "transparent",
+        "closedHeights": {
+          "sapling": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay_public",
+        "lands": "transparent",
+        "receiver": "p2pkh",
+        "public": true,
+        "fallback": true,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling (zcash-test-vectors unified_address #0); closed sapling; at closure; from sapling",
+      "address": "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf",
+      "context": {
+        "network": "main",
+        "height": 3685050,
+        "funds": "sapling",
+        "closedHeights": {
+          "sapling": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay_public",
+        "lands": "transparent",
+        "receiver": "p2pkh",
+        "public": true,
+        "fallback": true,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling (zcash-test-vectors unified_address #0); closed sapling; at closure; from ironwood",
+      "address": "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf",
+      "context": {
+        "network": "main",
+        "height": 3685050,
+        "funds": "ironwood",
+        "closedHeights": {
+          "sapling": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay_public",
+        "lands": "transparent",
+        "receiver": "p2pkh",
+        "public": true,
+        "fallback": true,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling (zcash-test-vectors unified_address #0); closed sapling; at closure; from coinbase",
+      "scope": "library",
+      "note": "Pays a receiver outside the closed pools: from the closure height a coinbase can't create a note in a closed pool either. The closure draft states no block-template rule, so this is the library's answer.",
+      "address": "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf",
+      "context": {
+        "network": "main",
+        "height": 3685050,
+        "funds": "coinbase",
+        "closedHeights": {
+          "sapling": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay_public",
+        "lands": "transparent",
+        "receiver": "p2pkh",
+        "public": true,
+        "fallback": true,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling (zcash-test-vectors unified_address #0); closed sapling; at closure + 1; from transparent",
+      "address": "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf",
+      "context": {
+        "network": "main",
+        "height": 3685051,
+        "funds": "transparent",
+        "closedHeights": {
+          "sapling": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay_public",
+        "lands": "transparent",
+        "receiver": "p2pkh",
+        "public": true,
+        "fallback": true,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling (zcash-test-vectors unified_address #0); closed sapling; at closure + 1; from sapling",
+      "address": "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf",
+      "context": {
+        "network": "main",
+        "height": 3685051,
+        "funds": "sapling",
+        "closedHeights": {
+          "sapling": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay_public",
+        "lands": "transparent",
+        "receiver": "p2pkh",
+        "public": true,
+        "fallback": true,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling (zcash-test-vectors unified_address #0); closed sapling; at closure + 1; from ironwood",
+      "address": "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf",
+      "context": {
+        "network": "main",
+        "height": 3685051,
+        "funds": "ironwood",
+        "closedHeights": {
+          "sapling": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay_public",
+        "lands": "transparent",
+        "receiver": "p2pkh",
+        "public": true,
+        "fallback": true,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling (zcash-test-vectors unified_address #0); closed sapling; at closure + 1; from coinbase",
+      "scope": "library",
+      "note": "Pays a receiver outside the closed pools: from the closure height a coinbase can't create a note in a closed pool either. The closure draft states no block-template rule, so this is the library's answer.",
+      "address": "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf",
+      "context": {
+        "network": "main",
+        "height": 3685051,
+        "funds": "coinbase",
+        "closedHeights": {
+          "sapling": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay_public",
+        "lands": "transparent",
+        "receiver": "p2pkh",
+        "public": true,
+        "fallback": true,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "R2 zu, Orchard only; closed orchard; before NU6.3; from transparent",
+      "address": "zu1vwlpny68nkeeltp20e6sxyhkh34uf30yctn4pk4jmucqaw9tj4j4c05czhk9hs3y8jw907az65uedwvh7u2vsyns2st8rukef5zmmx36",
+      "context": {
+        "network": "main",
+        "height": 3428142,
+        "funds": "transparent",
+        "closedHeights": {
+          "orchard": 3428043
+        }
+      },
+      "expect": {
+        "verdict": "pool_closed",
+        "lands": null,
+        "receiver": null,
+        "public": null,
+        "fallback": null,
+        "recheckAt": 3428143
+      }
+    },
+    {
+      "name": "R2 zu, Orchard only; closed orchard; before NU6.3; from sapling",
+      "address": "zu1vwlpny68nkeeltp20e6sxyhkh34uf30yctn4pk4jmucqaw9tj4j4c05czhk9hs3y8jw907az65uedwvh7u2vsyns2st8rukef5zmmx36",
+      "context": {
+        "network": "main",
+        "height": 3428142,
+        "funds": "sapling",
+        "closedHeights": {
+          "orchard": 3428043
+        }
+      },
+      "expect": {
+        "verdict": "pool_closed",
+        "lands": null,
+        "receiver": null,
+        "public": null,
+        "fallback": null,
+        "recheckAt": 3428143
+      }
+    },
+    {
+      "name": "R2 zu, Orchard only; closed orchard; after NU8; from transparent",
+      "address": "zu1vwlpny68nkeeltp20e6sxyhkh34uf30yctn4pk4jmucqaw9tj4j4c05czhk9hs3y8jw907az65uedwvh7u2vsyns2st8rukef5zmmx36",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "transparent",
+        "closedHeights": {
+          "orchard": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "ironwood",
+        "receiver": "orchard",
+        "public": false,
+        "fallback": null,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "R2 zu, Orchard only; closed orchard; after NU8; from sapling",
+      "address": "zu1vwlpny68nkeeltp20e6sxyhkh34uf30yctn4pk4jmucqaw9tj4j4c05czhk9hs3y8jw907az65uedwvh7u2vsyns2st8rukef5zmmx36",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "sapling",
+        "closedHeights": {
+          "orchard": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "ironwood",
+        "receiver": "orchard",
+        "public": false,
+        "fallback": null,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "R2 zu, Orchard only; closed orchard; after NU8; from ironwood",
+      "address": "zu1vwlpny68nkeeltp20e6sxyhkh34uf30yctn4pk4jmucqaw9tj4j4c05czhk9hs3y8jw907az65uedwvh7u2vsyns2st8rukef5zmmx36",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "ironwood",
+        "closedHeights": {
+          "orchard": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "ironwood",
+        "receiver": "orchard",
+        "public": false,
+        "fallback": null,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "R2 zu, Orchard only; closed orchard; after NU8; from coinbase",
+      "scope": "library",
+      "address": "zu1vwlpny68nkeeltp20e6sxyhkh34uf30yctn4pk4jmucqaw9tj4j4c05czhk9hs3y8jw907az65uedwvh7u2vsyns2st8rukef5zmmx36",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "coinbase",
+        "closedHeights": {
+          "orchard": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "ironwood",
+        "receiver": "orchard",
+        "public": false,
+        "fallback": null,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling + Orchard; closed sapling, frozen ironwood; after NU8; from transparent",
+      "address": "u1m2p65qdnhexpfcmejjf6hjqd485xwfsrlf3cvc6wx5xhwrcq8myrdlqyhdpklz5d87ct0epfty0cr9d6q9fqtycx0j3vdhc2tzmkeejhtdqj3zrjqk3dd5ufpqkmueg89e6a6alvpaaxcx4fxsxqk4yj7g8dayn94d3afrsx66m3vq4rk03hc0ufmtkcm8wca7xja42f9kjau9708z7",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "transparent",
+        "closedHeights": {
+          "sapling": 3685050
+        },
+        "freezeHeights": {
+          "ironwood": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay_public",
+        "lands": "transparent",
+        "receiver": "p2pkh",
+        "public": true,
+        "fallback": true,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling + Orchard; closed sapling, frozen ironwood; after NU8; from sapling",
+      "address": "u1m2p65qdnhexpfcmejjf6hjqd485xwfsrlf3cvc6wx5xhwrcq8myrdlqyhdpklz5d87ct0epfty0cr9d6q9fqtycx0j3vdhc2tzmkeejhtdqj3zrjqk3dd5ufpqkmueg89e6a6alvpaaxcx4fxsxqk4yj7g8dayn94d3afrsx66m3vq4rk03hc0ufmtkcm8wca7xja42f9kjau9708z7",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "sapling",
+        "closedHeights": {
+          "sapling": 3685050
+        },
+        "freezeHeights": {
+          "ironwood": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay_public",
+        "lands": "transparent",
+        "receiver": "p2pkh",
+        "public": true,
+        "fallback": true,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling + Orchard; closed sapling, frozen ironwood; after NU8; from ironwood",
+      "address": "u1m2p65qdnhexpfcmejjf6hjqd485xwfsrlf3cvc6wx5xhwrcq8myrdlqyhdpklz5d87ct0epfty0cr9d6q9fqtycx0j3vdhc2tzmkeejhtdqj3zrjqk3dd5ufpqkmueg89e6a6alvpaaxcx4fxsxqk4yj7g8dayn94d3afrsx66m3vq4rk03hc0ufmtkcm8wca7xja42f9kjau9708z7",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "ironwood",
+        "closedHeights": {
+          "sapling": 3685050
+        },
+        "freezeHeights": {
+          "ironwood": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "cannot_pay_from_these_funds",
+        "lands": null,
+        "receiver": null,
+        "public": null,
+        "fallback": null,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "R0 UA, P2PKH + Sapling + Orchard; closed sapling, frozen ironwood; after NU8; from coinbase",
+      "scope": "library",
+      "note": "Pays a receiver outside the frozen pools, as the freeze draft's block-template rule does for a miner address. Pays a receiver outside the closed pools: from the closure height a coinbase can't create a note in a closed pool either. The closure draft states no block-template rule, so this is the library's answer.",
+      "address": "u1m2p65qdnhexpfcmejjf6hjqd485xwfsrlf3cvc6wx5xhwrcq8myrdlqyhdpklz5d87ct0epfty0cr9d6q9fqtycx0j3vdhc2tzmkeejhtdqj3zrjqk3dd5ufpqkmueg89e6a6alvpaaxcx4fxsxqk4yj7g8dayn94d3afrsx66m3vq4rk03hc0ufmtkcm8wca7xja42f9kjau9708z7",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "coinbase",
+        "closedHeights": {
+          "sapling": 3685050
+        },
+        "freezeHeights": {
+          "ironwood": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pay_public",
+        "lands": "transparent",
+        "receiver": "p2pkh",
+        "public": true,
+        "fallback": true,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "R2 zu, Orchard only; closed sapling, frozen ironwood; after NU8; from transparent",
+      "address": "zu1vwlpny68nkeeltp20e6sxyhkh34uf30yctn4pk4jmucqaw9tj4j4c05czhk9hs3y8jw907az65uedwvh7u2vsyns2st8rukef5zmmx36",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "transparent",
+        "closedHeights": {
+          "sapling": 3685050
+        },
+        "freezeHeights": {
+          "ironwood": 3685050
+        }
+      },
+      "expect": {
+        "verdict": "pool_frozen",
+        "lands": null,
+        "receiver": null,
+        "public": null,
+        "fallback": null,
+        "recheckAt": null
+      }
+    },
+    {
+      "name": "Sapling zs1; closed sapling from NU8 + 500 (not yet); after NU8; from sapling",
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "context": {
+        "network": "main",
+        "height": 3685100,
+        "funds": "sapling",
+        "closedHeights": {
+          "sapling": 3685500
+        }
+      },
+      "expect": {
+        "verdict": "pay",
+        "lands": "sapling",
+        "receiver": "sapling",
         "public": false,
         "fallback": null,
         "recheckAt": 3685500

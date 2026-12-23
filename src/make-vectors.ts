@@ -146,17 +146,49 @@ for (const [name, address] of Object.entries(T)) {
   add("R2 zu, Orchard only; frozen ironwood from NU8 + 500 (not yet); after NU8; from ironwood", { network: "main", height: NU8 + 100, funds: "ironwood", freezeHeights: { ironwood: NU8 + 500 } });
 }
 
+// Pools closed to note creation (draft ZIP "Closing the Sapling and Orchard Pools to Note Creation"): no height is set
+// on any network, so these use a made-up closure height C after NU8. Funds in a closed pool can still pay; a receiver in
+// a closed pool is skipped; a freeze of a pool is stronger than its closure.
+{
+  const C = NU8 + 50;
+  const sets: [string, SendContext["closedHeights"]][] = [["ironwood", { ironwood: C }], ["sapling", { sapling: C }], ["sapling + ironwood", { sapling: C, ironwood: C }]];
+  const closedAddrs = ["R0 UA, P2PKH + Sapling + Orchard", "R2 zu, Orchard only", "R0 UA, P2PKH + Sapling (zcash-test-vectors unified_address #0)", "Sapling zs1", "R2 tu, Orchard + PQ", "TEX (zcash-test-vectors zip_0320 #0)", "P2PKH t1 (zcash-test-vectors zip_0320 #0)"];
+  const add = (name: string, ctx: SendContext) => cases.push({ name, address: A[name.split("; ")[0] as string] as string, context: ctx, expect: expect(checkRecipient(A[name.split("; ")[0] as string] as string, ctx)) });
+  for (const base of closedAddrs) {
+    for (const [sn, closedHeights] of sets) {
+      for (const funds of FUNDS) add(`${base}; closed ${sn}; after NU8; from ${funds}`, { network: "main", height: NU8 + 100, funds, closedHeights });
+    }
+  }
+  for (const [at, height] of [["at closure - 1", C - 1], ["at closure", C], ["at closure + 1", C + 1]] as const) {
+    for (const funds of FUNDS) add(`R0 UA, P2PKH + Sapling (zcash-test-vectors unified_address #0); closed sapling; ${at}; from ${funds}`, { network: "main", height, funds, closedHeights: { sapling: C } });
+  }
+  // Before NU6.3 an Orchard receiver lands in the Orchard pool; after it, closing the Orchard pool leaves it payable.
+  for (const funds of ["transparent", "sapling"] as const) add(`R2 zu, Orchard only; closed orchard; before NU6.3; from ${funds}`, { network: "main", height: NU63 - 1, funds, closedHeights: { orchard: NU63 - 100 } });
+  for (const funds of FUNDS) add(`R2 zu, Orchard only; closed orchard; after NU8; from ${funds}`, { network: "main", height: NU8 + 100, funds, closedHeights: { orchard: C } });
+  // A freeze is stronger than a closure: Sapling closed and Ironwood frozen.
+  for (const funds of FUNDS) add(`R0 UA, P2PKH + Sapling + Orchard; closed sapling, frozen ironwood; after NU8; from ${funds}`, { network: "main", height: NU8 + 100, funds, closedHeights: { sapling: C }, freezeHeights: { ironwood: C } });
+  add("R2 zu, Orchard only; closed sapling, frozen ironwood; after NU8; from transparent", { network: "main", height: NU8 + 100, funds: "transparent", closedHeights: { sapling: C }, freezeHeights: { ironwood: C } });
+  // A closure announced for a later height: payable now, recheckAt is the closure height.
+  add("Sapling zs1; closed sapling from NU8 + 500 (not yet); after NU8; from sapling", { network: "main", height: NU8 + 100, funds: "sapling", closedHeights: { sapling: NU8 + 500 } });
+}
+
 // The draft ZIP defines three funding pools and no fallback. Coinbase and the public fallback option are library
 // answers; they keep their index so consumers don't break, and are labelled instead of moved.
 const ZIP_316_ISSUE = "https://github.com/zcash/zips/issues/1610";
 const labelled = cases.map((c) => {
   const ctx = c.context;
   if (ctx.funds !== "coinbase" && !(ctx.sender && "allowPublicFallback" in ctx.sender)) return c;
-  const note = ctx.funds !== "coinbase" || c.expect.fallback !== true ? undefined
-    : ctx.freezeHeights !== undefined
-      ? "Pays a receiver outside the frozen pools, as the freeze draft's block-template rule does for a miner address."
-      : `Pays the transparent receiver because a coinbase can't pay Sapling after NU8 (ZIP 219), as Zebra does. Whether ZIP 316 allows this is open: ${ZIP_316_ISSUE}`;
+  // A coinbase fallback's note gives each reason the verdict's rule names, in the order a receiver was skipped.
+  let note: string | undefined;
+  if (ctx.funds === "coinbase" && c.expect.fallback === true) {
+    const rule = checkRecipient(c.address, ctx).rule;
+    const parts: string[] = [];
+    if (rule.includes("Emergency Freeze")) parts.push("Pays a receiver outside the frozen pools, as the freeze draft's block-template rule does for a miner address.");
+    if (rule.includes("Note Creation")) parts.push("Pays a receiver outside the closed pools: from the closure height a coinbase can't create a note in a closed pool either. The closure draft states no block-template rule, so this is the library's answer.");
+    if (rule.includes("ZIP 219")) parts.push(`Pays the transparent receiver because a coinbase can't pay Sapling after NU8 (ZIP 219), as Zebra does. Whether ZIP 316 allows this is open: ${ZIP_316_ISSUE}`);
+    note = parts.join(" ");
+  }
   return { name: c.name, scope: "library", ...(note ? { note } : {}), address: c.address, context: c.context, expect: c.expect };
 });
 
-console.log(JSON.stringify({ description: "Recipient payability vectors (draft ZIP Recipient Payability). context.height is the height of the block the payment is mined in; every case whose address has an expiry height states context.expiryDelta (nExpiryHeight = height + expiryDelta; coinbase uses its own height); with no context.height or no context.time, an address with an expiry height or time gets cannot_verify_expiry; context.freezeHeights, when present, gives freeze heights per pool (draft ZIP Emergency Freeze of Shielded Pools; no height is set on any network, so these cases use a made-up one): a pool is frozen at every height at or above its freeze height, funds in a frozen pool pay nothing, and a receiver whose landing pool is frozen is skipped (expect.fallback true when another receiver is paid, verdict pool_frozen when none is left); expect.recheckAt is the next height at which the verdict could change, or null; sender capabilities tex, revision2 and pq default to true. Cases with scope \"library\" are not conformance cases for the draft ZIP: coinbase as a funding source, and the library's allowPublicFallback option (default false), which pays a transparent receiver when a Sapling receiver can't be funded after NU8. The draft ZIP returns cannot_pay_from_these_funds there; the question is open for ZIP 316 at " + ZIP_316_ISSUE + ".", source: "https://github.com/cryppit/zcash-send-guard", cases: labelled }, null, 2));
+console.log(JSON.stringify({ description: "Recipient payability vectors (draft ZIP Recipient Payability). context.height is the height of the block the payment is mined in; every case whose address has an expiry height states context.expiryDelta (nExpiryHeight = height + expiryDelta; coinbase uses its own height); with no context.height or no context.time, an address with an expiry height or time gets cannot_verify_expiry; context.freezeHeights, when present, gives freeze heights per pool (draft ZIP Emergency Freeze of Shielded Pools; no height is set on any network, so these cases use a made-up one): a pool is frozen at every height at or above its freeze height, funds in a frozen pool pay nothing, and a receiver whose landing pool is frozen is skipped (expect.fallback true when another receiver is paid, verdict pool_frozen when none is left); context.closedHeights, when present, gives heights from which pools are closed to note creation (draft ZIP Closing the Sapling and Orchard Pools to Note Creation; also made-up heights): funds in a closed pool can still pay, a receiver whose landing pool is closed is skipped (verdict pool_closed when none is left), and a freeze of a pool wins over its closure; expect.recheckAt is the next height at which the verdict could change, or null; sender capabilities tex, revision2 and pq default to true. Cases with scope \"library\" are not conformance cases for the draft ZIP: coinbase as a funding source, and the library's allowPublicFallback option (default false), which pays a transparent receiver when a Sapling receiver can't be funded after NU8. The draft ZIP returns cannot_pay_from_these_funds there; the question is open for ZIP 316 at " + ZIP_316_ISSUE + ".", source: "https://github.com/cryppit/zcash-send-guard", cases: labelled }, null, 2));

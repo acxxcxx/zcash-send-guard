@@ -87,7 +87,8 @@ The procedure runs locally and needs no network access or keys, so applying it r
 privacy effect is on what users are told: they learn before paying whether a payment will land
 public, so a Sender can obtain the user's consent as ZIP 315 requires for any information a wallet
 reveals. [^zip-0315-consent] The procedure never chooses a Receiver that ZIP 316 doesn't allow,
-except that it skips a Receiver in a frozen pool, which no Sender can pay (see [Frozen pools]).
+except that it skips a Receiver in a frozen pool or a pool closed to note creation, which no Sender
+can pay (see [Frozen pools] and [Pools closed to note creation]).
 
 
 # Requirements
@@ -134,6 +135,9 @@ except that it skips a Receiver in a frozen pool, which no Sender can pay (see [
 * the pools frozen at $h$: each of the *Sapling pool*, *Orchard pool* and *Ironwood pool* whose
   freeze height, assigned by a restriction announcement the Sender follows, is at or below $h$.
   [^draft-freeze] None, while no freeze has been called (see [Frozen pools]);
+* the pools closed to note creation at $h$: each of the *Sapling pool*, *Orchard pool* and
+  *Ironwood pool* whose closure height (`CLOSED_TO_NOTE_CREATION_HEIGHT`) is at or below $h$.
+  [^zips-1582] None, while no closure height is set (see [Pools closed to note creation]);
 * the Sender's capabilities, each true or false:
   * `shielded`: it can create Sapling and Orchard-protocol outputs;
   * `tex`: it implements ZIP 320, including the two-transaction procedure for shielded funds;
@@ -155,6 +159,7 @@ given network.
 | `wallet_cannot_pay` | The address is valid, but the Sender lacks a capability needed to pay it. |
 | `not_yet_payable` | The address is valid, but its Receiver can't be paid at height $h$. |
 | `pool_frozen` | The address is valid, but every Receiver the Sender could pay is in a frozen pool. |
+| `pool_closed` | The address is valid, but every Receiver the Sender could pay is in a pool closed to note creation. |
 | `expired` | The address's expiry has passed, or would pass before the transaction expires. |
 | `cannot_verify_expiry` | The address carries an expiry, and $h$ or $t$, needed to check it, is unknown. |
 | `wrong_network` | The address is valid for a different network, including Regtest. |
@@ -182,7 +187,8 @@ pool the payment lands in: Ironwood, Orchard, Sapling, transparent, or PQ.
 4. **P2PKH or P2SH address**: return `pay_public`, landing transparent.
 5. **TEX Address**: if not `tex`, return `wallet_cannot_pay`. If the funding pool is transparent,
    return `pay_public`; otherwise return `pay_two_steps`.
-6. **Sapling address**: if the *Sapling pool* is frozen at $h$, return `pool_frozen`. If not
+6. **Sapling address**: if the *Sapling pool* is frozen at $h$, return `pool_frozen`; if it is
+   closed to note creation at $h$, return `pool_closed`. If not
    `shielded`, return `wallet_cannot_pay`. If NU8 is active and the
    funding pool is not Sapling, return `cannot_pay_from_these_funds`. Otherwise return `pay`,
    landing in Sapling.
@@ -202,7 +208,8 @@ pool the payment lands in: Ironwood, Orchard, Sapling, transparent, or PQ.
       ZIP 273 specifies: [^zip-0273-receiver] Orchard, PQ, Sapling, then transparent. A Unified
       Address with a PQ receiver has no Sapling or transparent Receiver, so the PQ receiver's place
       relative to them never matters. Skip an Orchard or Sapling Receiver whose landing pool, as
-      given below, is frozen at $h$, as if the address didn't have it (see [Frozen pools]). Choose
+      given below, is frozen or closed to note creation at $h$, as if the address didn't have it
+      (see [Frozen pools] and [Pools closed to note creation]). Choose
       the first remaining Receiver the Sender supports, as follows:
       * **Orchard**: supported if `shielded`. The payment lands in the *Ironwood pool* if NU6.3 is
         active (ZIP 326), [^zip-0326] otherwise in the *Orchard pool*. Return `pay`.
@@ -217,10 +224,11 @@ pool the payment lands in: Ironwood, Orchard, Sapling, transparent, or PQ.
         Receiver was skipped because the Sender is not `shielded`, the result is a *fallback*, as
         ZIP 316 already allows.
 
-      If a Receiver was skipped because its pool is frozen, the Receiver paid is a *fallback*,
-      whichever kind it is.
+      If a Receiver was skipped because its pool is frozen or closed, the Receiver paid is a
+      *fallback*, whichever kind it is.
    5. If no Receiver remains: return `pool_frozen` if a Receiver was skipped because its pool is
-      frozen, otherwise `wallet_cannot_pay`.
+      frozen; otherwise `pool_closed` if one was skipped because its pool is closed to note
+      creation; otherwise `wallet_cannot_pay`.
 
 ## Re-checking at build time
 
@@ -241,8 +249,8 @@ landing in Sapling to `cannot_pay_from_these_funds`, and an address with a PQ re
   It is meant to move to ZIP 315, as one of the cases where blanket consent is inappropriate; this
   draft will then refer to it there.
 * A Sender MAY compute, for a verdict at height $h$, the next payment height above $h$ at which the
-  verdict could change: the next upgrade activation height, the next freeze height the Sender knows
-  of, or the first height at which an Address Expiry Height comes into reach (step 7.3). This is a scheduling hint only: it says when a re-check
+  verdict could change: the next upgrade activation height, the next freeze or closure height the
+  Sender knows of, or the first height at which an Address Expiry Height comes into reach (step 7.3). This is a scheduling hint only: it says when a re-check
   becomes urgent, and MUST NOT be used to skip the re-check at build time.
 
 Once a transaction is built, its consensus branch ID ties it to the rules on one side of the upgrade,
@@ -282,6 +290,28 @@ A freeze can be announced after a user confirms a payment and before the wallet 
 re-check at build time ([Re-checking at build time]) uses the pools frozen at the build height, so it
 catches this.
 
+## Pools closed to note creation
+
+The draft in zips#1582 defines, for each of the *Sapling pool*, the *Orchard pool* and the *Ironwood
+pool*, a height `CLOSED_TO_NOTE_CREATION_HEIGHT` from which no note created in that pool can ever be
+spent, and proposes closing the Sapling and Orchard pools as soon as practical. [^zips-1582] It
+states that a Unified Address or other payment request that can only be satisfied by creating a note
+in a pool cannot be paid once that pool is closed. No closure height is set on any network. This ZIP
+applies it to a payment:
+
+* A Sapling or Orchard Receiver whose landing pool is closed can't be paid by any Sender, so step
+  7.4 skips it, as for a frozen pool. Since NU6.3 an Orchard Receiver lands in the *Ironwood pool*,
+  so closing the *Orchard pool* leaves it payable; closing the *Ironwood pool* does not.
+* If no Receiver is left, the verdict is `pool_closed`.
+* Unlike a freeze, a closure does not stop funds in the closed pool from being spent, so step 2
+  doesn't apply. A transaction that spends them can't create change in that pool, so the total
+  value it spends from there is public; [^zips-1582-privacy] a Sender SHOULD say so when it asks the
+  user to confirm.
+* A freeze of a pool is stronger than its closure: where both apply, the pool is treated as frozen.
+
+The closure draft states no rule for block template software. A coinbase output can't create a note
+in a closed pool either, so the reference implementation pays a miner address's next Receiver.
+
 ## User interface
 
 * For `expired`, the Sender SHOULD suggest asking the recipient for a new address, as ZIP 316
@@ -292,6 +322,9 @@ catches this.
 * For `pool_frozen`, the Sender SHOULD say that the recipient's pool is frozen, not that the address
   is wrong, and suggest asking the recipient for an address with a Receiver in a pool that isn't
   frozen. When the funding pool is frozen, it SHOULD show those funds as frozen. [^draft-freeze-wallets]
+* For `pool_closed`, the Sender SHOULD say that the recipient's pool no longer accepts payments, not
+  that the address is wrong, and suggest asking the recipient for a Unified Address with a Receiver
+  in a pool that is still open.
 
 ## Test vectors
 
@@ -306,7 +339,8 @@ address carries an Address Expiry Height states $\Delta$, and the expiry boundar
 two deltas; cases with no $h$ or no $t$ check `cannot_verify_expiry`. Each case also gives the next
 height at which its verdict could change, where there is one. Cases with `freezeHeights` give the
 pools frozen at $h$ as a freeze height per pool; since no freeze is set on any network, they use a
-made-up height, one block before, at and after it. Cases marked `"scope": "library"`
+made-up height, one block before, at and after it. Cases with `closedHeights` give the pools closed
+to note creation at $h$ the same way. Cases marked `"scope": "library"`
 exercise options of the reference implementation that this ZIP doesn't define (the
 `allowPublicFallback` option, and coinbase as a funding source); they are not conformance cases.
 
@@ -411,10 +445,10 @@ transaction can wait that long to be mined. The exact margin is left to wallets.
 **Why expiry comes before Receiver selection.** An expired address can't be paid whatever its
 Receivers, and the user's remedy (ask for a new address) is the same in every case.
 
-**Interaction with closing pools to note creation.** The draft in zips#1582 would close the
-*Sapling pool* to note creation at a future height. [^zips-1582] From that height, step 6 and the
-Sapling case of step 7 would return `cannot_pay_from_these_funds` for every funding pool. This ZIP
-would add that height to its inputs if that proposal is adopted.
+**Why a closed pool gets its own verdict.** `cannot_pay_from_these_funds` tells the user that other
+funds could pay; after a closure no funds can. `pool_frozen` would tell the user that the funds in
+that pool are stuck, but a closed pool can still be spent from. `pool_closed` says what the user can
+do: ask the recipient for an address that is still payable.
 
 
 # Reference implementation
@@ -423,8 +457,8 @@ would add that height to its inputs if that proposal is adopted.
 in ZIPs 316 (Revisions 0 and 2), 320 and 273, validates Sapling and Orchard Receiver keys, and is
 tested against the zcash-test-vectors for those ZIPs. Its `allowPublicFallback` option and its
 answers for coinbase are library features outside this ZIP. It takes the pools frozen at $h$ as freeze
-heights per pool, and the test vectors include frozen-pool cases with a made-up freeze height, since
-none is set on any network.
+heights per pool, and the pools closed to note creation at $h$ as closure heights per pool; the test
+vectors include cases for both with made-up heights, since none is set on any network.
 
 
 # Open issues
@@ -447,6 +481,8 @@ none is set on any network.
 * **Frozen pools.** The freeze draft is itself a Draft, and how restriction announcements are
   authenticated is still open there. [^draft-freeze] Should skipping a Receiver in a frozen pool be
   stated in that ZIP's requirements for wallets, or in ZIP 316, with this ZIP referring to it?
+* **Pools closed to note creation.** The closure draft is itself a Draft. [^zips-1582] Should it
+  state a rule for miner addresses, as the freeze draft does?
 
 
 # Acknowledgements
@@ -523,6 +559,8 @@ ZIP 316.
 [^zips-1610]: [zcash/zips issue 1610: ZIP 316: receiver selection for a Sapling + transparent Unified Address after NU8 when the Sender holds no Sapling funds](https://github.com/zcash/zips/issues/1610)
 
 [^zips-1582]: [zcash/zips pull request 1582: Draft ZIP: Closing the Sapling and Orchard Pools to Note Creation](https://github.com/zcash/zips/pull/1582)
+
+[^zips-1582-privacy]: [zcash/zips pull request 1582: Draft ZIP: Closing the Sapling and Orchard Pools to Note Creation — Privacy Implications](https://github.com/zcash/zips/pull/1582)
 
 [^draft-freeze]: [Draft ZIP: Emergency Freeze of Shielded Pools](draft-alchemydc-emergency-shielded-pool-freeze.md)
 

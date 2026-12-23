@@ -1,5 +1,34 @@
 # Changelog
 
+## 2.2.0 (unreleased)
+
+**Pools closed to note creation** (draft ZIP "Closing the Sapling and Orchard Pools to Note Creation", zcash/zips PR
+1582, open). Nothing changes unless you pass the new option.
+
+- `closedHeights` in the context: closure heights per pool (Sapling, Orchard, Ironwood). A pool is closed from its
+  height on; with no `height`, a pool that has a closure height counts as closed. Anything but a positive whole height
+  throws a `RangeError`.
+- A receiver whose landing pool is closed is skipped as if the address didn't have it, as for a frozen pool; the next
+  one is paid with `fallback: true`. Since NU6.3 an Orchard receiver lands in Ironwood, so closing the Orchard pool
+  leaves it payable.
+- New verdict `pool_closed`: every receiver the wallet could pay is in a closed pool (a Sapling address once the
+  Sapling pool is closed, from any funds). Code that switches over every verdict needs a case for it; it is only
+  returned when `closedHeights` is passed.
+- Funds in a closed pool can still pay. The verdict is unchanged, its `rule` adds the closure draft and its `message`
+  adds that no change can go back into that pool, so the total spent from it will be public.
+- A freeze of a pool wins over its closure; when receivers are skipped for both, the verdict is `pool_frozen` and the
+  message names both.
+- `recheckAt` includes a future closure height.
+- Messages: when a frozen or closed Orchard receiver is skipped and the Sapling receiver then can't be used after
+  NU8 (a block reward, or funds outside Sapling), the verdict's `message` and `rule` now name both reasons. Before,
+  they named only the Sapling one. Verdicts are unchanged.
+- Vectors: 108 new cases with `closedHeights` (507 in all); the 399 earlier cases, their order and their expected
+  results are unchanged. The 26 new coinbase cases are labelled `"scope": "library"` (129 in all). A coinbase case's
+  `note` now names each reason a receiver was skipped, from the verdict's rule: this corrects two earlier frozen-pool
+  cases whose note blamed the freeze for a Sapling receiver that ZIP 219 rules out.
+- Draft ZIP: a section on pools closed to note creation, the `pool_closed` verdict, and the reason it isn't
+  `cannot_pay_from_these_funds` (which tells the user other funds could pay).
+
 ## 2.1.0 (2026-12-23)
 
 **Outdated-app send errors** (from the Zcash Community Forum, t/60341: two real user errors after NU7 and NU8).
