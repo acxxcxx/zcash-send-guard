@@ -6,3 +6,5 @@ export { checkPayoutBatch, minerAddressFromUsername } from "./pool.ts";
 export type { HeldPayout } from "./pool.ts";
 export { explainSendError, checkTxUpgrade, upgradeAt, BRANCH_IDS } from "./upgrade.ts";
 export type { SendErrorExplanation, TxUpgradeCheck } from "./upgrade.ts";
+export { shouldAskAgain } from "./rebuild.ts";
+export type { Build, Side, AskAgain, AskAgainReason } from "./rebuild.ts";

@@ -1,0 +1,109 @@
+// Prints vectors/rebuild.json: build-time re-check cases any implementation can be checked against.
+// Each case is the same payment before and after a rebuild; expect.askAgain and expect.reason come
+// from shouldAskAgain (src/rebuild.ts), the same way make-vectors.ts fills expect from checkRecipient.
+// A short table of the before/after verdicts is written to stderr for review; only stdout is the file.
+
+import { shouldAskAgain, type Side } from "./rebuild.ts";
+import { checkRecipient, ACTIVATION } from "./guard.ts";
+import { encodeUnified } from "./decode.ts";
+import { base58CheckEncode, unhex } from "./primitives.ts";
+
+// Receiver bytes from zcash-test-vectors (ZIP 316 unified_address), as in make-vectors.ts.
+const ORCHARD = unhex("d4714ee761d1ae823b6972152e20957fefa3f6e3129ea4dfb0a9e98703a63dab929589d6dc51c970f935b3");
+const SAPLING = unhex("d8ef8293d26de832e7193f296ba1922d90f122c6135bc231eebd91efdb03b1a8606771cd4fd6480574d43e");
+const P2PKH = unhex("7bb83570b8fae146e03c5331a020b1e0892f631d");
+const t = { typecode: 0, data: P2PKH };
+const s = { typecode: 2, data: SAPLING };
+const o = { typecode: 3, data: ORCHARD };
+
+// A mainnet t1 P2PKH address (version 0x1cb8) from a 20-byte hash.
+const t1 = (hash: Uint8Array) => base58CheckEncode(Uint8Array.from([0x1c, 0xb8, ...hash]));
+const T1_A = t1(P2PKH);
+const T1_B = t1(unhex("1111111111111111111111111111111111111111"));
+
+// Addresses under test.
+const UA_PS = "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf"; // R0 UA, P2PKH + Sapling (zcash-test-vectors unified_address #0)
+const UA_TSO = encodeUnified("u", "main", [t, s, o]); // R0 UA, P2PKH + Sapling + Orchard
+const T1 = "t1V9mnyk5Z5cTNMCkLbaDwSskgJZucTLdgW"; // t1 P2PKH (zcash-test-vectors zip_0320 #0)
+
+const NU8 = ACTIVATION.nu8.main;
+const AFTER = 3_700_000; // comfortably after NU8 on mainnet
+const FREEZE = 3_700_050; // a made-up Ironwood freeze height (none is set on any network), as payability.json does
+
+// A default transaction: one recipient output, one change output, a 10000-zat fee, spending from T1_A.
+const build = (over: Partial<Side["build"]> = {}): Side["build"] => ({ tIn: [T1_A], recipientOutputs: 1, changeOutputs: 1, fee: 10000, ...over });
+
+interface RebuildCase { name: string; address: string; before: Side; after: Side; }
+
+// Each case changes exactly one thing across the rebuild, so expect.reason is unambiguous.
+const specs: RebuildCase[] = [
+  {
+    name: "P2PKH + Sapling UA from Ironwood, rebuilt across NU8: pay (Sapling) becomes cannot_pay_from_these_funds",
+    address: UA_PS,
+    before: { context: { network: "main", height: NU8 - 1, funds: "ironwood" }, build: build() },
+    after: { context: { network: "main", height: NU8, funds: "ironwood" }, build: build() },
+  },
+  {
+    name: "P2PKH + Sapling + Orchard UA from Sapling, Ironwood frozen at the build height: Receiver falls back orchard -> sapling",
+    address: UA_TSO,
+    before: { context: { network: "main", height: FREEZE - 1, funds: "sapling", freezeHeights: { ironwood: FREEZE } }, build: build() },
+    after: { context: { network: "main", height: FREEZE, funds: "sapling", freezeHeights: { ironwood: FREEZE } }, build: build() },
+  },
+  {
+    name: "t1 from transparent, same context, fee raised: re-check only",
+    address: T1,
+    before: { context: { network: "main", height: AFTER, funds: "transparent" }, build: build({ fee: 10000 }) },
+    after: { context: { network: "main", height: AFTER, funds: "transparent" }, build: build({ fee: 50000 }) },
+  },
+  {
+    name: "t1 from transparent, same context, fee lowered: re-check only",
+    address: T1,
+    before: { context: { network: "main", height: AFTER, funds: "transparent" }, build: build({ fee: 10000 }) },
+    after: { context: { network: "main", height: AFTER, funds: "transparent" }, build: build({ fee: 5000 }) },
+  },
+  {
+    name: "t1 from transparent, rebuild pulls in a UTXO from a new transparent address: ask again",
+    address: T1,
+    before: { context: { network: "main", height: AFTER, funds: "transparent" }, build: build({ tIn: [T1_A] }) },
+    after: { context: { network: "main", height: AFTER, funds: "transparent" }, build: build({ tIn: [T1_A, T1_B] }) },
+  },
+  {
+    name: "t1 from transparent, UTXOs reshuffled among addresses already in the payment: re-check only",
+    address: T1,
+    before: { context: { network: "main", height: AFTER, funds: "transparent" }, build: build({ tIn: [T1_A, T1_B] }) },
+    after: { context: { network: "main", height: AFTER, funds: "transparent" }, build: build({ tIn: [T1_B, T1_A] }) },
+  },
+  {
+    name: "t1 from transparent, one extra change output: re-check only",
+    address: T1,
+    before: { context: { network: "main", height: AFTER, funds: "transparent" }, build: build({ changeOutputs: 1 }) },
+    after: { context: { network: "main", height: AFTER, funds: "transparent" }, build: build({ changeOutputs: 2 }) },
+  },
+  {
+    name: "t1 from transparent, one extra recipient output: ask again",
+    address: T1,
+    before: { context: { network: "main", height: AFTER, funds: "transparent" }, build: build({ recipientOutputs: 1 }) },
+    after: { context: { network: "main", height: AFTER, funds: "transparent" }, build: build({ recipientOutputs: 2 }) },
+  },
+];
+
+const cases = specs.map((c) => ({ name: c.name, address: c.address, before: c.before, after: c.after, expect: shouldAskAgain(c.address, c.before, c.after) }));
+
+// Review table (stderr): confirm each rebuild changes what its name says.
+const show = (address: string, ctx: Side["context"]) => { const v = checkRecipient(address, ctx); return `${v.verdict}/${v.lands ?? "-"}/${v.receiver ?? "-"}`; };
+for (const c of cases) {
+  process.stderr.write(`${c.expect.askAgain ? "ASK " : "ok  "} ${c.expect.reason}\n     before ${show(c.address, c.before.context)}  after ${show(c.address, c.after.context)}  | ${c.name}\n`);
+}
+
+const description =
+  "Build-time re-check vectors (draft ZIP Recipient Payability, section \"Re-checking at build time\"). " +
+  "Each case is the same payment to one recipient before and after a rebuild. before/after each carry a payability " +
+  "context (as in payability.json) and a build: tIn is the set of transparent input addresses whose UTXOs are spent, " +
+  "recipientOutputs and changeOutputs are the output counts, fee is in zatoshi. expect.askAgain is whether the Sender " +
+  "must obtain the user's consent again (ZIP 315), and expect.reason is the first change that requires it. A Sender asks " +
+  "again when the verdict, the Receiver or the landing pool changes (the draft's current rule), when a transparent input " +
+  "comes from an address not already in before.tIn, or when a recipient output is added or removed; a changed fee, extra " +
+  "change outputs, and reshuffling UTXOs among addresses already in before.tIn need only a re-check. The fee, count and " +
+  "transparent-input triggers are being moved into a ZIP 315 issue; see https://forum.zcashcommunity.com/t/60330.";
+
+console.log(JSON.stringify({ description, source: "https://github.com/cryppit/zcash-send-guard", cases }, null, 2));
