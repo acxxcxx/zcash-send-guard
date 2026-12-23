@@ -13,15 +13,15 @@ interface Case {
 const { cases } = JSON.parse(readFileSync(new URL("../vectors/rebuild.json", import.meta.url), "utf8")) as { cases: Case[] };
 
 test("every committed rebuild vector matches the implementation", () => {
-  assert.ok(cases.length >= 10);
+  assert.ok(cases.length >= 14);
   for (const c of cases) {
     assert.deepEqual(shouldAskAgain(c.address, c.before, c.after), c.expect, c.name);
   }
 });
 
 test("a changed fee, extra change outputs, reshuffled inputs, or change to a known address are a re-check, not new consent", () => {
-  const recheckOnly = cases.filter((c) => /fee raised|fee lowered|reshuffled|extra change output|already spent from/.test(c.name));
-  assert.equal(recheckOnly.length, 5, "expected the fee, reshuffle and change carve-outs");
+  const recheckOnly = cases.filter((c) => /fee raised|fee lowered|reshuffled|extra change output|already spent from|a fresh change address replaces/.test(c.name));
+  assert.equal(recheckOnly.length, 6, "expected the fee, reshuffle and change carve-outs");
   for (const c of recheckOnly) {
     assert.equal(c.expect.askAgain, false, c.name);
     assert.equal(c.expect.reason, "nothing that needs consent changed", c.name);
@@ -34,7 +34,7 @@ test("a new transparent address or a new recipient output asks again", () => {
   assert.equal(newAddr.expect.askAgain, true);
   assert.equal(newAddr.expect.reason, "a new transparent address is linked");
 
-  const newChange = cases.find((c) => c.name.includes("transparent address not in the payment"));
+  const newChange = cases.find((c) => c.name.includes("used transparent address not in the payment"));
   assert.ok(newChange, "change to a new transparent address case");
   assert.equal(newChange.before.build.changeOutputs, newChange.after.build.changeOutputs, "only where the change goes differs");
   assert.deepEqual(newChange.expect, { askAgain: true, reason: "a new transparent address is linked" });
@@ -66,16 +66,30 @@ test("reshuffling the same transparent inputs is treated as the same set, regard
   assert.equal(reshuffle.expect.askAgain, false);
 });
 
-test("an address the confirmed payment already sent change to is not new, as change or as an input", () => {
-  const newChange = cases.find((c) => c.name.includes("transparent address not in the payment"));
-  assert.ok(newChange, "change to a new transparent address case");
-  const recheck = { askAgain: false, reason: "nothing that needs consent changed" };
+const linked = { askAgain: true, reason: "a new transparent address is linked" };
+const recheck = { askAgain: false, reason: "nothing that needs consent changed" };
 
-  const before = newChange.after; // the user confirmed change to this address
-  const [addr] = before.build.tChange;
-  assert.ok(addr);
-  assert.deepEqual(shouldAskAgain(newChange.address, before, before), recheck);
+test("change may go back to an address that only received change, but spending from it asks again", () => {
+  const spends = cases.find((c) => c.name.includes("only sent change to"));
+  assert.ok(spends, "input from a change address case");
+  assert.deepEqual(spends.expect, linked);
+  assert.deepEqual(shouldAskAgain(spends.address, spends.before, spends.before), recheck);
+});
 
-  const spendsIt: Side = { ...before, build: { ...before.build, tIn: [...before.build.tIn, addr], tChange: [] } };
-  assert.deepEqual(shouldAskAgain(newChange.address, before, spendsIt), recheck);
+test("a fresh change address is a re-check only when it replaces other transparent change", () => {
+  const replaces = cases.find((c) => c.name.includes("a fresh change address replaces"));
+  const usedInstead = cases.find((c) => c.name.includes("a used change address replaces"));
+  const fromShielded = cases.find((c) => c.name.includes("to a fresh transparent address"));
+  assert.ok(replaces && usedInstead && fromShielded, "fresh and used change cases");
+  assert.deepEqual(replaces.expect, recheck);
+  assert.deepEqual(usedInstead.expect, linked);
+  assert.deepEqual(fromShielded.expect, { askAgain: true, reason: "change is now public" });
+});
+
+test("a change address with no fresh flag counts as used", () => {
+  const replaces = cases.find((c) => c.name.includes("a fresh change address replaces"));
+  assert.ok(replaces, "fresh change case");
+  const after = structuredClone(replaces.after);
+  for (const c of after.build.tChange) delete (c as { fresh?: boolean }).fresh;
+  assert.deepEqual(shouldAskAgain(replaces.address, replaces.before, after), linked);
 });

@@ -1,4 +1,13 @@
 import { type SendContext } from "./guard.ts";
+/** A transparent address change is sent to. */
+export interface ChangeAddress {
+    address: string;
+    /**
+     * True only if the address was never seen on chain and never given to anyone, so it has no history to link.
+     * A wallet that isn't sure says false, and the user is asked.
+     */
+    fresh: boolean;
+}
 /**
  * The transaction facts a rebuild can change that bear on consent. Counts are split into the
  * recipient's outputs and the sender's own change, because only the former reveals more about the
@@ -11,8 +20,8 @@ export interface Build {
     recipientOutputs: number;
     /** The sender's own change outputs, shielded and transparent. The count alone never asks again. */
     changeOutputs: number;
-    /** Transparent addresses that change is sent to; empty when all change is shielded. A new entry links more of the user's history. */
-    tChange: string[];
+    /** Every transparent address change is sent to, fresh or not; empty when all change is shielded. */
+    tChange: ChangeAddress[];
     /** The fee in zatoshi. Never a reason to ask again here; confirming a higher cost is the caller's separate step. */
     fee: number;
 }
@@ -21,7 +30,7 @@ export interface Side {
     context: SendContext;
     build: Build;
 }
-export type AskAgainReason = "verdict changed" | "receiver changed" | "landing pool changed" | "a new transparent address is linked" | "a recipient output was added or removed" | "nothing that needs consent changed";
+export type AskAgainReason = "verdict changed" | "receiver changed" | "landing pool changed" | "a new transparent address is linked" | "change is now public" | "a recipient output was added or removed" | "nothing that needs consent changed";
 export interface AskAgain {
     askAgain: boolean;
     /** The first reason found, in the order the rule checks them; the "nothing…" reason when none applies. */

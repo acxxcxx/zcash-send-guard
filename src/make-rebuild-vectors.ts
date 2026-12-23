@@ -20,6 +20,10 @@ const o = { typecode: 3, data: ORCHARD };
 const t1 = (hash: Uint8Array) => base58CheckEncode(Uint8Array.from([0x1c, 0xb8, ...hash]));
 const T1_A = t1(P2PKH);
 const T1_B = t1(unhex("1111111111111111111111111111111111111111"));
+const T1_C = t1(unhex("2222222222222222222222222222222222222222"));
+
+const used = (address: string) => ({ address, fresh: false });
+const fresh = (address: string) => ({ address, fresh: true });
 
 // Addresses under test.
 const UA_PS = "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf"; // R0 UA, P2PKH + Sapling (zcash-test-vectors unified_address #0)
@@ -80,16 +84,40 @@ const specs: RebuildCase[] = [
     after: { context: { network: "main", height: AFTER, funds: "transparent" }, build: build({ changeOutputs: 2 }) },
   },
   {
-    name: "t1 from transparent, change moves from shielded to a transparent address not in the payment: ask again",
+    name: "t1 from transparent, change moves from shielded to a used transparent address not in the payment: ask again",
     address: T1,
     before: { context: { network: "main", height: AFTER, funds: "transparent" }, build: build({ tChange: [] }) },
-    after: { context: { network: "main", height: AFTER, funds: "transparent" }, build: build({ tChange: [T1_B] }) },
+    after: { context: { network: "main", height: AFTER, funds: "transparent" }, build: build({ tChange: [used(T1_B)] }) },
   },
   {
     name: "t1 from transparent, change moves from shielded to an address already spent from: re-check only",
     address: T1,
     before: { context: { network: "main", height: AFTER, funds: "transparent" }, build: build({ tChange: [] }) },
-    after: { context: { network: "main", height: AFTER, funds: "transparent" }, build: build({ tChange: [T1_A] }) },
+    after: { context: { network: "main", height: AFTER, funds: "transparent" }, build: build({ tChange: [used(T1_A)] }) },
+  },
+  {
+    name: "t1 from transparent, rebuild spends from an address the payment only sent change to: ask again",
+    address: T1,
+    before: { context: { network: "main", height: AFTER, funds: "transparent" }, build: build({ tChange: [used(T1_B)] }) },
+    after: { context: { network: "main", height: AFTER, funds: "transparent" }, build: build({ tIn: [T1_A, T1_B], tChange: [used(T1_B)] }) },
+  },
+  {
+    name: "t1 from transparent, a fresh change address replaces another transparent one: re-check only",
+    address: T1,
+    before: { context: { network: "main", height: AFTER, funds: "transparent" }, build: build({ tChange: [fresh(T1_B)] }) },
+    after: { context: { network: "main", height: AFTER, funds: "transparent" }, build: build({ tChange: [fresh(T1_C)] }) },
+  },
+  {
+    name: "t1 from transparent, a used change address replaces another transparent one: ask again",
+    address: T1,
+    before: { context: { network: "main", height: AFTER, funds: "transparent" }, build: build({ tChange: [fresh(T1_B)] }) },
+    after: { context: { network: "main", height: AFTER, funds: "transparent" }, build: build({ tChange: [used(T1_C)] }) },
+  },
+  {
+    name: "P2PKH + Sapling + Orchard UA from Ironwood, change moves from shielded to a fresh transparent address: ask again",
+    address: UA_TSO,
+    before: { context: { network: "main", height: AFTER, funds: "ironwood" }, build: build({ tIn: [], tChange: [] }) },
+    after: { context: { network: "main", height: AFTER, funds: "ironwood" }, build: build({ tIn: [], tChange: [fresh(T1_B)] }) },
   },
   {
     name: "t1 from transparent, one extra recipient output: ask again",
@@ -111,13 +139,15 @@ const description =
   "Build-time re-check vectors (draft ZIP Recipient Payability, section \"Re-checking at build time\"). " +
   "Each case is the same payment to one recipient before and after a rebuild. before/after each carry a payability " +
   "context (as in payability.json) and a build: tIn is the set of transparent input addresses whose UTXOs are spent, " +
-  "recipientOutputs and changeOutputs are the output counts, tChange is the set of transparent addresses change is sent " +
-  "to (empty when all change is shielded), fee is in zatoshi. expect.askAgain is whether the Sender " +
-  "must obtain the user's consent again (ZIP 315), and expect.reason is the first change that requires it. A Sender asks " +
-  "again when the verdict, the Receiver or the landing pool changes (the draft's current rule), when a transparent input " +
-  "comes from, or change goes to, an address not already in before.tIn or before.tChange, or when a recipient output is " +
-  "added or removed; a changed fee, extra change outputs that name no new transparent address, and reshuffling UTXOs among " +
-  "addresses already in the payment need only a re-check. Confirming a higher fee is a separate cost step, not covered " +
+  "recipientOutputs and changeOutputs are the output counts, tChange lists every transparent address change is sent to " +
+  "(empty when all change is shielded), fee is in zatoshi. In tChange, fresh is true only if the address was never seen on " +
+  "chain and never given to anyone; a wallet that isn't sure says false. expect.askAgain is whether the Sender must obtain " +
+  "the user's consent again (ZIP 315), and expect.reason is the first change that requires it. A Sender asks again when " +
+  "the verdict, the Receiver or the landing pool changes (the draft's current rule), when a transparent input comes from an " +
+  "address not in before.tIn, when change goes to an address in neither before.tIn nor before.tChange (unless it is fresh " +
+  "and before.tChange isn't empty), or when a recipient output is added or removed; a changed fee, extra change outputs " +
+  "that name no new transparent address, and reshuffling UTXOs among addresses in before.tIn need only a re-check. " +
+  "Confirming a higher fee is a separate cost step, not covered " +
   "here. expect is generated by shouldAskAgain in src/rebuild.ts, so matching it shows agreement with that implementation, " +
   "not an independent check of the rule. The fee, count and transparent-address rules are being moved into a ZIP 315 issue; see https://forum.zcashcommunity.com/t/60330.";
 

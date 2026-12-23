@@ -3,13 +3,16 @@
 // this decides whether the difference from what the user confirmed needs their consent again
 // ("ask again"), or only a silent re-check.
 //
-// The rule, as agreed on the Zcash Community Forum (topic 60330, posts #22–#27):
+// The rule, as agreed on the Zcash Community Forum (topic 60330, posts #22–#27) and in the review of
+// cryppit/zcash-send-guard#1:
 //   Ask again when what the payment reveals changes — the verdict, the Receiver, or the landing
-//   pool (the draft's current rule) — or when the rebuild links more of the user's history: a
-//   transparent input from, or change to, an address the user hadn't already agreed to, or a
-//   recipient-facing output added or removed. A lower or higher fee, extra change outputs that name
-//   no new transparent address, and reshuffling UTXOs among addresses already in the payment reveal
-//   nothing more, so a re-check is enough.
+//   pool (the draft's current rule) — or when the rebuild reveals more about the user:
+//   - a transparent input from an address the confirmed payment didn't spend from;
+//   - change to a transparent address not in the confirmed payment, unless that address is fresh and
+//     the confirmed payment already had transparent change;
+//   - a recipient-facing output added or removed.
+//   A lower or higher fee, extra change outputs that name no new transparent address, and reshuffling
+//   UTXOs among addresses already spent from reveal nothing more, so a re-check is enough.
 //
 // Only the privacy consent is decided here. Confirming a higher fee is a separate cost step that
 // lives outside this function: "the fee never asks again" does not mean "the fee is never confirmed".
@@ -19,6 +22,16 @@
 // checked against it, the same way vectors/payability.json does for checkRecipient.
 
 import { checkRecipient, type SendContext } from "./guard.ts";
+
+/** A transparent address change is sent to. */
+export interface ChangeAddress {
+  address: string;
+  /**
+   * True only if the address was never seen on chain and never given to anyone, so it has no history to link.
+   * A wallet that isn't sure says false, and the user is asked.
+   */
+  fresh: boolean;
+}
 
 /**
  * The transaction facts a rebuild can change that bear on consent. Counts are split into the
@@ -32,8 +45,8 @@ export interface Build {
   recipientOutputs: number;
   /** The sender's own change outputs, shielded and transparent. The count alone never asks again. */
   changeOutputs: number;
-  /** Transparent addresses that change is sent to; empty when all change is shielded. A new entry links more of the user's history. */
-  tChange: string[];
+  /** Every transparent address change is sent to, fresh or not; empty when all change is shielded. */
+  tChange: ChangeAddress[];
   /** The fee in zatoshi. Never a reason to ask again here; confirming a higher cost is the caller's separate step. */
   fee: number;
 }
@@ -49,6 +62,7 @@ export type AskAgainReason =
   | "receiver changed"
   | "landing pool changed"
   | "a new transparent address is linked"
+  | "change is now public"
   | "a recipient output was added or removed"
   | "nothing that needs consent changed";
 
@@ -80,18 +94,29 @@ export function shouldAskAgain(address: string, before: Side, after: Side): AskA
   if (a.receiver !== b.receiver) return { askAgain: true, reason: "receiver changed" };
   if (a.lands !== b.lands) return { askAgain: true, reason: "landing pool changed" };
 
-  // An address is already agreed to if the confirmed payment showed it on either side.
-  const alreadyAgreed = new Set([...before.build.tIn, ...before.build.tChange]);
-  if ([...after.build.tIn, ...after.build.tChange].some((addr) => !alreadyAgreed.has(addr))) {
+  // Spending from an address says more than sending change to it: it ties the address and its history to the
+  // other inputs. So a new input is compared only with the addresses the confirmed payment spent from, while
+  // change may go to any address the confirmed payment already showed.
+  const spent = new Set(before.build.tIn);
+  const shown = new Set([...before.build.tIn, ...before.build.tChange.map((c) => c.address)]);
+  const newChange = after.build.tChange.filter((c) => !shown.has(c.address));
+  if (after.build.tIn.some((addr) => !spent.has(addr)) || newChange.some((c) => c.fresh !== true)) {
     return { askAgain: true, reason: "a new transparent address is linked" };
+  }
+
+  // Only fresh addresses are left in newChange. One that replaces other transparent change reveals nothing more,
+  // but if all change was shielded, its amount can become public. (Change moved to an address in before.tIn is not
+  // new: that payment spends transparent coins, whose amounts are public already.)
+  if (newChange.length > 0 && before.build.tChange.length === 0) {
+    return { askAgain: true, reason: "change is now public" };
   }
 
   if (after.build.recipientOutputs !== before.build.recipientOutputs) {
     return { askAgain: true, reason: "a recipient output was added or removed" };
   }
 
-  // A higher or lower fee, extra change outputs, and reshuffling UTXOs among addresses already in
-  // the payment reveal nothing more: a re-check is enough, no new consent. The caller still confirms
+  // A higher or lower fee, extra change outputs, and reshuffling UTXOs among addresses already
+  // spent from reveal nothing more: a re-check is enough, no new consent. The caller still confirms
   // a higher fee as a cost.
   return { askAgain: false, reason: "nothing that needs consent changed" };
 }
