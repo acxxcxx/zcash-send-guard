@@ -13,15 +13,15 @@ interface Case {
 const { cases } = JSON.parse(readFileSync(new URL("../vectors/rebuild.json", import.meta.url), "utf8")) as { cases: Case[] };
 
 test("every committed rebuild vector matches the implementation", () => {
-  assert.ok(cases.length >= 14);
+  assert.ok(cases.length >= 17);
   for (const c of cases) {
     assert.deepEqual(shouldAskAgain(c.address, c.before, c.after), c.expect, c.name);
   }
 });
 
 test("a changed fee, extra change outputs, reshuffled inputs, or change to a known address are a re-check, not new consent", () => {
-  const recheckOnly = cases.filter((c) => /fee raised|fee lowered|reshuffled|extra change output|already spent from|a fresh change address replaces/.test(c.name));
-  assert.equal(recheckOnly.length, 6, "expected the fee, reshuffle and change carve-outs");
+  const recheckOnly = cases.filter((c) => /fee raised|fee lowered|reshuffled|extra change output|already spent from: re-check|to a fresh transparent address: re-check|a fresh change address replaces/.test(c.name));
+  assert.equal(recheckOnly.length, 7, "expected the fee, reshuffle and change carve-outs");
   for (const c of recheckOnly) {
     assert.equal(c.expect.askAgain, false, c.name);
     assert.equal(c.expect.reason, "nothing that needs consent changed", c.name);
@@ -76,14 +76,21 @@ test("change may go back to an address that only received change, but spending f
   assert.deepEqual(shouldAskAgain(spends.address, spends.before, spends.before), recheck);
 });
 
-test("a fresh change address is a re-check only when it replaces other transparent change", () => {
+test("a fresh change address links nothing, a used one does", () => {
   const replaces = cases.find((c) => c.name.includes("a fresh change address replaces"));
   const usedInstead = cases.find((c) => c.name.includes("a used change address replaces"));
-  const fromShielded = cases.find((c) => c.name.includes("to a fresh transparent address"));
-  assert.ok(replaces && usedInstead && fromShielded, "fresh and used change cases");
+  assert.ok(replaces && usedInstead, "fresh and used change cases");
   assert.deepEqual(replaces.expect, recheck);
   assert.deepEqual(usedInstead.expect, linked);
-  assert.deepEqual(fromShielded.expect, { askAgain: true, reason: "change is now public" });
+});
+
+test("transparent change where there was none asks again, whatever the address, unless every amount was public", () => {
+  const moves = cases.filter((c) => /change moves from shielded to (a fresh|an address already)/.test(c.name));
+  assert.equal(moves.length, 5, "fresh and known addresses, with public and hidden amounts");
+  for (const c of moves) {
+    const allPublic = c.before.context.funds === "transparent" && c.address.startsWith("t1");
+    assert.deepEqual(c.expect, allPublic ? recheck : { askAgain: true, reason: "change is now public" }, c.name);
+  }
 });
 
 test("a change address with no fresh flag counts as used", () => {

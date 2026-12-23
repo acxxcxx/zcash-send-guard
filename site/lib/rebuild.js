@@ -8,11 +8,13 @@
 //   Ask again when what the payment reveals changes — the verdict, the Receiver, or the landing
 //   pool (the draft's current rule) — or when the rebuild reveals more about the user:
 //   - a transparent input from an address the confirmed payment didn't spend from;
-//   - change to a transparent address not in the confirmed payment, unless that address is fresh and
-//     the confirmed payment already had transparent change;
+//   - change to a used transparent address that is not in the confirmed payment;
+//   - transparent change, to any address, when the confirmed payment had none, unless the change amount
+//     was public already (transparent funds paying a transparent receiver);
 //   - a recipient-facing output added or removed.
-//   A lower or higher fee, extra change outputs that name no new transparent address, and reshuffling
-//   UTXOs among addresses already spent from reveal nothing more, so a re-check is enough.
+//   A lower or higher fee, extra shielded change outputs, a fresh change address replacing another
+//   transparent one, and reshuffling UTXOs among addresses already spent from reveal nothing more, so
+//   a re-check is enough.
 //
 // Only the privacy consent is decided here. Confirming a higher fee is a separate cost step that
 // lives outside this function: "the fee never asks again" does not mean "the fee is never confirmed".
@@ -21,10 +23,10 @@
 // moved into a ZIP 315 issue); vectors/rebuild.json freezes the rule so any implementation can be
 // checked against it, the same way vectors/payability.json does for checkRecipient.
 import { checkRecipient } from "./guard.js";
-/** The parts of the verdict consent is bound to (draft ZIP: the verdict, the Receiver, the landing pool). */
+/** The parts of the verdict consent is bound to (draft ZIP: the verdict, the Receiver, the landing pool), and whether it pays publicly. */
 function confirmed(address, ctx) {
     const v = checkRecipient(address, ctx);
-    return { verdict: v.verdict, receiver: v.receiver ?? null, lands: v.lands ?? null };
+    return { verdict: v.verdict, receiver: v.receiver ?? null, lands: v.lands ?? null, public: v.public === true };
 }
 /**
  * Does a rebuild of a payment to `address` need the user's consent again?
@@ -52,16 +54,17 @@ export function shouldAskAgain(address, before, after) {
     if (after.build.tIn.some((addr) => !spent.has(addr)) || newChange.some((c) => c.fresh !== true)) {
         return { askAgain: true, reason: "a new transparent address is linked" };
     }
-    // Only fresh addresses are left in newChange. One that replaces other transparent change reveals nothing more,
-    // but if all change was shielded, its amount can become public. (Change moved to an address in before.tIn is not
-    // new: that payment spends transparent coins, whose amounts are public already.)
-    if (newChange.length > 0 && before.build.tChange.length === 0) {
+    // Transparent change where there was none makes the change amount public, whatever the address. When transparent
+    // funds pay a shielded receiver it gives away the payment amount too: before, only the total entering the pool
+    // showed. If transparent funds pay a transparent receiver, every amount was public already.
+    const amountsPublic = before.context.funds === "transparent" && b.public;
+    if (before.build.tChange.length === 0 && after.build.tChange.length > 0 && !amountsPublic) {
         return { askAgain: true, reason: "change is now public" };
     }
     if (after.build.recipientOutputs !== before.build.recipientOutputs) {
         return { askAgain: true, reason: "a recipient output was added or removed" };
     }
-    // A higher or lower fee, extra change outputs, and reshuffling UTXOs among addresses already
+    // A higher or lower fee, extra shielded change outputs, and reshuffling UTXOs among addresses already
     // spent from reveal nothing more: a re-check is enough, no new consent. The caller still confirms
     // a higher fee as a cost.
     return { askAgain: false, reason: "nothing that needs consent changed" };
