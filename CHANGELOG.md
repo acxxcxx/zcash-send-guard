@@ -1,5 +1,23 @@
 # Changelog
 
+## 2.4.0 (2026-12-24)
+
+**The amount crossing between pools** (contributed by acxxcxx in pull request #2; the rule was agreed in t/60330,
+posts 33 to 35).
+
+- New verdict field `crossingAmountPublic: true` on a `pay` whose funds are in another shielded pool than the one it
+  lands in (Sapling to Ironwood, Sapling to Orchard before NU6.3, Ironwood to Sapling before NU8): the pools' value
+  balances show the amount that crosses. The message gets a sentence saying so, and the rule cites ZIP 315. From a pool
+  closed to note creation both flags are set, and the message names only the total spent, which is the same amount.
+- `shouldAskAgain` returns the new reason `"the amount crossing between pools is now public"` when a rebuild takes the
+  funds from another pool so the payment starts to cross. A payment that already crossed when the user confirmed, or
+  no longer crosses, is a re-check only. Code that switches over every `AskAgainReason` needs a case for it.
+- Vectors: 6 new rebuild cases (27 in all); the 21 earlier cases are unchanged. `payability.json` now carries
+  `spentTotalPublic` (22 cases) and `crossingAmountPublic` (43 cases) next to `expect`, only where true; every `expect`
+  is unchanged.
+- Draft ZIP: "Re-checking at build time", "User interface", "Test vectors" and the acknowledgements cover the crossing
+  amount.
+
 ## 2.3.0 (2026-12-24)
 
 **A closure between confirming and building asks again** (follow-up to the build-time re-check, as agreed in t/60330

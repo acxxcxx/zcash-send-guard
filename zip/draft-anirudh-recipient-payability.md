@@ -245,7 +245,9 @@ landing in Sapling to `cannot_pay_from_these_funds`, and an address with a PQ re
   becomes payable, or lands in a different pool, is still not the payment the user confirmed.
   It also applies when the verdict, the Receiver and the landing pool are the same but the funding
   pool has closed to note creation since the user confirmed, so the total spent from it becomes
-  public (see [Pools closed to note creation]).
+  public (see [Pools closed to note creation]), or when the funds now come from another shielded pool
+  than the one the payment lands in and didn't before, so the amount crossing between the pools
+  becomes public (see [User interface]).
 * Consent to a public payment (`pay_public` or `pay_two_steps`) applies to the recipient string, the
   Receiver and the verdict it was given for. A Sender MUST NOT apply it to any other. ZIP 315
   allows blanket consent for some kinds of information; [^zip-0315-consent] this rule is narrower.
@@ -323,6 +325,11 @@ in a closed pool either, so the reference implementation pays a miner address's 
 * For `pay_public` and `pay_two_steps`, the Sender obtains the user's consent before the payment, as
   ZIP 315 describes for information leakage and for transfers between pools.
   [^zip-0315-leakage-consent] [^zip-0315-pools]
+* For `pay` from shielded funds to a Receiver in another shielded pool, the pools' value balances
+  show the amount that crosses between them: with the change back in the funding pool, the payment
+  plus the fee. The Sender SHOULD say so when it asks the user to confirm, as ZIP 315 describes for
+  transfers between pools. [^zip-0315-pools] Where the funding pool is closed to note creation, that
+  amount is the total spent, which the Sender already shows ([Pools closed to note creation]).
 * For `pool_frozen`, the Sender SHOULD say that the recipient's pool is frozen, not that the address
   is wrong, and suggest asking the recipient for an address with a Receiver in a pool that isn't
   frozen. When the funding pool is frozen, it SHOULD show those funds as frozen. [^draft-freeze-wallets]
@@ -344,7 +351,9 @@ two deltas; cases with no $h$ or no $t$ check `cannot_verify_expiry`. Each case 
 height at which its verdict could change, where there is one. Cases with `freezeHeights` give the
 pools frozen at $h$ as a freeze height per pool; since no freeze is set on any network, they use a
 made-up height, one block before, at and after it. Cases with `closedHeights` give the pools closed
-to note creation at $h$ the same way. Cases marked `"scope": "library"`
+to note creation at $h$ the same way. Next to the expected result, `spentTotalPublic` marks a
+payment from a pool closed to note creation and `crossingAmountPublic` a shielded payment that lands
+in another pool than its funds; each is present only where it is true. Cases marked `"scope": "library"`
 exercise options of the reference implementation that this ZIP doesn't define (the
 `allowPublicFallback` option, and coinbase as a funding source); they are not conformance cases.
 
@@ -494,8 +503,8 @@ vectors include cases for both with made-up heights, since none is set on any ne
 Thanks to anggadzatma, whose review on the Zcash Community Forum led to the section on re-checking at
 build time, consent bound to the Receiver, and the test vectors around activation heights; and to
 acxxcxx, whose review led to the order of steps 7.1 and 7.2, failing closed without the current
-time, the note on $\Delta$, the Testnet vectors, and the split between this ZIP, ZIP 315 and
-ZIP 316.
+time, the note on $\Delta$, the Testnet vectors, the split between this ZIP, ZIP 315 and
+ZIP 316, and asking again when a payment starts to cross between pools.
 
 
 # References
