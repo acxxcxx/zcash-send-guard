@@ -16,7 +16,9 @@
 //   - change to a used transparent address that is not in the confirmed payment;
 //   - transparent change, to any address, when the confirmed payment had none, unless the change amount
 //     was public already (transparent funds paying a transparent receiver);
-//   - a recipient-facing output added or removed.
+//   - a recipient-facing output added or removed;
+//   - shielded change that goes to another pool than the Sapling or Ironwood funds came from, where
+//     before it didn't: the pools' value balances then show it (posts #40–#43).
 //   A lower or higher fee, extra shielded change outputs, a fresh change address replacing another
 //   transparent one, and reshuffling UTXOs among addresses already spent from reveal nothing more, so
 //   a re-check is enough.
@@ -54,6 +56,11 @@ export interface Build {
   changeOutputs: number;
   /** Every transparent address change is sent to, fresh or not; empty when all change is shielded. */
   tChange: ChangeAddress[];
+  /**
+   * The set of shielded pools change is sent to; empty when there is no shielded change. A wallet that fills this in
+   * does so on both sides: a side without it is unknown, and the user is asked unless the other side settles it.
+   */
+  changePools?: ("sapling" | "orchard" | "ironwood")[];
   /** The fee in zatoshi. Never a reason to ask again here; confirming a higher cost is the caller's separate step. */
   fee: number;
 }
@@ -73,6 +80,7 @@ export type AskAgainReason =
   | "a new transparent address is linked"
   | "change is now public"
   | "a recipient output was added or removed"
+  | "change now leaves the funding pool"
   | "nothing that needs consent changed";
 
 export interface AskAgain {
@@ -85,6 +93,15 @@ export interface AskAgain {
 function confirmed(address: string, ctx: SendContext) {
   const v = checkRecipient(address, ctx);
   return { verdict: v.verdict, receiver: v.receiver ?? null, lands: v.lands ?? null, public: v.public === true, spentTotalPublic: v.spentTotalPublic === true, crossingAmountPublic: v.crossingAmountPublic === true };
+}
+
+/**
+ * Whether shielded change goes to another pool than the Sapling or Ironwood funds came from; `unknown` when
+ * changePools isn't filled in. Only for Sapling and Ironwood funds: transparent inputs are public already.
+ */
+function changeLeaves({ context: { funds }, build }: Side, unknown: boolean): boolean {
+  if (funds !== "sapling" && funds !== "ironwood") return false;
+  return build.changePools?.some((pool) => pool !== funds) ?? unknown;
 }
 
 /**
@@ -129,6 +146,14 @@ export function shouldAskAgain(address: string, before: Side, after: Side): AskA
 
   if (after.build.recipientOutputs !== before.build.recipientOutputs) {
     return { askAgain: true, reason: "a recipient output was added or removed" };
+  }
+
+  // Change that goes back into the funds' pool is hidden; change to another pool shows in the pools' value balances, on
+  // its own or, when the payment leaves too, as part of everything spent. The verdict can't tell: checkRecipient doesn't
+  // see the change. Checked last, so filling in changePools never replaces another reason.
+  const known = before.build.changePools !== undefined || after.build.changePools !== undefined;
+  if (known && changeLeaves(after, true) && !changeLeaves(before, false)) {
+    return { askAgain: true, reason: "change now leaves the funding pool" };
   }
 
   // A higher or lower fee, extra shielded change outputs, and reshuffling UTXOs among addresses already
