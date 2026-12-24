@@ -229,6 +229,9 @@ checkTxUpgrade(txHex, { network: "main", height: tipHeight + 1 });
 // Before sending: { ok: false, txUpgrade: "NU7", networkUpgrade: "NU8", message: "..." }
 ```
 
+Show the plain message first and the raw node error under it, smaller: users read the first, and support and
+developers search for the second. (Suggested by Dpeluola, who logs what Zcash users run into.)
+
 `checkTxUpgrade` is for the case with no error at all: a send that stays on "Sending..." because the server dropped a
 transaction built for an old upgrade. Checking before sending turns that into a clear message. It reads only the
 transaction's first 12 bytes; v4 and older transactions don't carry a branch ID, so it answers `ok: null` for them.
