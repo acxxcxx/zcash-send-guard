@@ -120,8 +120,11 @@ change. Use it to know when a re-check is urgent, never to skip one.
 
 **Say what becomes public.** A `pay` verdict can still reveal an amount. `spentTotalPublic: true` means the funds are in
 a pool closed to note creation, so the total spent from it is public. `crossingAmountPublic: true` means the payment
-lands in another shielded pool than its funds, so the amount crossing between the pools (the payment plus the fee) is
-public. The message says so; show it on the confirmation screen.
+lands in another shielded pool than its funds, so the amount crossing between the pools is public. That is the payment
+plus the fee only when the change goes back to the funds' pool; when the change goes to the landing pool too, it is
+everything spent from the funds' pool (librustzcash sends the change of a Sapling to Ironwood payment to Ironwood). The
+message says so; show the amount on the confirmation screen, taken from the transaction you built, not from the payment
+and the fee. (Pointed out by acxxcxx.)
 
 ## Context
 
