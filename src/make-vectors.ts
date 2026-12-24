@@ -48,7 +48,14 @@ const heights: [string, number][] = [["after NU8", NU8 + 100], ["before NU8", NU
 // H - 1 / H / H + 1 around each upgrade for receivers whose payability changes there ("before" is H - 1).
 const boundary: [string, number][] = [["at NU8", NU8], ["at NU8 + 1", NU8 + 1], ["at NU6.3", NU63], ["at NU6.3 + 1", NU63 + 1]];
 const expect = (v: ReturnType<typeof checkRecipient>) => ({ verdict: v.verdict, lands: v.lands ?? null, receiver: v.receiver ?? null, public: v.public ?? null, fallback: v.fallback ?? null, recheckAt: v.recheckAt ?? null });
-interface VectorCase { name: string; address: string; context: SendContext; expect: ReturnType<typeof expect> }
+// What becomes public beyond the verdict. Kept next to expect, not in it, so that comparing expect as a whole keeps
+// working; written only when true, so an absent flag means false.
+const flags = (v: { spentTotalPublic?: boolean; crossingAmountPublic?: boolean }) => ({
+  ...(v.spentTotalPublic ? { spentTotalPublic: true } : {}),
+  ...(v.crossingAmountPublic ? { crossingAmountPublic: true } : {}),
+});
+const result = (v: ReturnType<typeof checkRecipient>) => ({ expect: expect(v), ...flags(v) });
+interface VectorCase { name: string; address: string; context: SendContext; expect: ReturnType<typeof expect>; spentTotalPublic?: boolean; crossingAmountPublic?: boolean }
 const cases: VectorCase[] = [];
 const E_H = 2_296_784; // the expiry height in zcash-test-vectors unified_address_r2
 // Expiry height: nExpiryHeight = h + delta must not pass E_h. Both deltas are stated, so no default is assumed.
@@ -68,7 +75,7 @@ for (const [name, address] of Object.entries(A)) {
       if (/expiry time/.test(name)) ctx.time = 1_800_000_001;
       const v = checkRecipient(address, ctx);
       const label = delta !== undefined && funds === "coinbase" ? hn.replace(`; delta ${delta}`, "; coinbase, no delta") : hn;
-      cases.push({ name: `${name}; ${label}; from ${funds}`, address, context: ctx, expect: expect(v) });
+      cases.push({ name: `${name}; ${label}; from ${funds}`, address, context: ctx, ...result(v) });
     }
   }
 }
@@ -88,7 +95,7 @@ for (const [name, address, sender] of [
   for (const [hn, height] of at) {
     const ctx: SendContext = { network: "main", height, funds: "shielded" in sender ? "transparent" : "ironwood", sender };
     const v = checkRecipient(address as string, ctx);
-    cases.push({ name: `${name}; ${hn}; from ${ctx.funds}`, address, context: ctx, expect: expect(v) });
+    cases.push({ name: `${name}; ${hn}; from ${ctx.funds}`, address, context: ctx, ...result(v) });
   }
 }
 
@@ -97,10 +104,10 @@ for (const [name, address, sender] of [
 {
   const ctx: SendContext = { network: "main", height: NU8 + 100, funds: "ironwood" };
   const address = A["R2 zu, Orchard, expiry time 1800000000"];
-  cases.push({ name: "R2 zu, Orchard, expiry time 1800000000; no current time; after NU8; from ironwood", address, context: ctx, expect: expect(checkRecipient(address, ctx)) });
+  cases.push({ name: "R2 zu, Orchard, expiry time 1800000000; no current time; after NU8; from ironwood", address, context: ctx, ...result(checkRecipient(address, ctx)) });
   const name = "R2 zu, Orchard, expiry height 2296784 (zcash-test-vectors unified_address_r2)";
   const noHeight: SendContext = { network: "main", funds: "ironwood", expiryDelta: 120 };
-  cases.push({ name: `${name}; no height; from ironwood`, address: A[name], context: noHeight, expect: expect(checkRecipient(A[name] as string, noHeight)) });
+  cases.push({ name: `${name}; no height; from ironwood`, address: A[name], context: noHeight, ...result(checkRecipient(A[name] as string, noHeight)) });
 }
 
 // Testnet: H - 1 / H / H + 1 around NU6.3 and NU8 at Testnet's own heights, to catch a Mainnet table used on Testnet.
@@ -118,7 +125,7 @@ for (const [name, address] of Object.entries(T)) {
       if (funds === "ironwood" && height < ACTIVATION.nu6_3.test) continue;
       const ctx: SendContext = { network: "test", height, funds };
       const v = checkRecipient(address, ctx);
-      cases.push({ name: `${name}; ${hn}; from ${funds}`, address, context: ctx, expect: expect(v) });
+      cases.push({ name: `${name}; ${hn}; from ${funds}`, address, context: ctx, ...result(v) });
     }
   }
 }
@@ -129,7 +136,7 @@ for (const [name, address] of Object.entries(T)) {
   const F = NU8 + 50;
   const sets: [string, SendContext["freezeHeights"]][] = [["ironwood", { ironwood: F }], ["sapling", { sapling: F }], ["sapling + ironwood", { sapling: F, ironwood: F }]];
   const frozenAddrs = ["R0 UA, P2PKH + Sapling + Orchard", "R2 zu, Orchard only", "R0 UA, P2PKH + Sapling (zcash-test-vectors unified_address #0)", "Sapling zs1", "R2 tu, Orchard + PQ", "TEX (zcash-test-vectors zip_0320 #0)", "P2PKH t1 (zcash-test-vectors zip_0320 #0)"];
-  const add = (name: string, ctx: SendContext) => cases.push({ name, address: A[name.split("; ")[0] as string] as string, context: ctx, expect: expect(checkRecipient(A[name.split("; ")[0] as string] as string, ctx)) });
+  const add = (name: string, ctx: SendContext) => cases.push({ name, address: A[name.split("; ")[0] as string] as string, context: ctx, ...result(checkRecipient(A[name.split("; ")[0] as string] as string, ctx)) });
   for (const base of frozenAddrs) {
     for (const [sn, freezeHeights] of sets) {
       for (const funds of FUNDS) add(`${base}; frozen ${sn}; after NU8; from ${funds}`, { network: "main", height: NU8 + 100, funds, freezeHeights });
@@ -153,7 +160,7 @@ for (const [name, address] of Object.entries(T)) {
   const C = NU8 + 50;
   const sets: [string, SendContext["closedHeights"]][] = [["ironwood", { ironwood: C }], ["sapling", { sapling: C }], ["sapling + ironwood", { sapling: C, ironwood: C }]];
   const closedAddrs = ["R0 UA, P2PKH + Sapling + Orchard", "R2 zu, Orchard only", "R0 UA, P2PKH + Sapling (zcash-test-vectors unified_address #0)", "Sapling zs1", "R2 tu, Orchard + PQ", "TEX (zcash-test-vectors zip_0320 #0)", "P2PKH t1 (zcash-test-vectors zip_0320 #0)"];
-  const add = (name: string, ctx: SendContext) => cases.push({ name, address: A[name.split("; ")[0] as string] as string, context: ctx, expect: expect(checkRecipient(A[name.split("; ")[0] as string] as string, ctx)) });
+  const add = (name: string, ctx: SendContext) => cases.push({ name, address: A[name.split("; ")[0] as string] as string, context: ctx, ...result(checkRecipient(A[name.split("; ")[0] as string] as string, ctx)) });
   for (const base of closedAddrs) {
     for (const [sn, closedHeights] of sets) {
       for (const funds of FUNDS) add(`${base}; closed ${sn}; after NU8; from ${funds}`, { network: "main", height: NU8 + 100, funds, closedHeights });
@@ -188,7 +195,7 @@ const labelled = cases.map((c) => {
     if (rule.includes("ZIP 219")) parts.push(`Pays the transparent receiver because a coinbase can't pay Sapling after NU8 (ZIP 219), as Zebra does. Whether ZIP 316 allows this is open: ${ZIP_316_ISSUE}`);
     note = parts.join(" ");
   }
-  return { name: c.name, scope: "library", ...(note ? { note } : {}), address: c.address, context: c.context, expect: c.expect };
+  return { name: c.name, scope: "library", ...(note ? { note } : {}), address: c.address, context: c.context, expect: c.expect, ...flags(c) };
 });
 
-console.log(JSON.stringify({ description: "Recipient payability vectors (draft ZIP Recipient Payability). context.height is the height of the block the payment is mined in; every case whose address has an expiry height states context.expiryDelta (nExpiryHeight = height + expiryDelta; coinbase uses its own height); with no context.height or no context.time, an address with an expiry height or time gets cannot_verify_expiry; context.freezeHeights, when present, gives freeze heights per pool (draft ZIP Emergency Freeze of Shielded Pools; no height is set on any network, so these cases use a made-up one): a pool is frozen at every height at or above its freeze height, funds in a frozen pool pay nothing, and a receiver whose landing pool is frozen is skipped (expect.fallback true when another receiver is paid, verdict pool_frozen when none is left); context.closedHeights, when present, gives heights from which pools are closed to note creation (draft ZIP Closing the Sapling and Orchard Pools to Note Creation; also made-up heights): funds in a closed pool can still pay, a receiver whose landing pool is closed is skipped (verdict pool_closed when none is left), and a freeze of a pool wins over its closure; expect.recheckAt is the next height at which the verdict could change, or null; sender capabilities tex, revision2 and pq default to true. Cases with scope \"library\" are not conformance cases for the draft ZIP: coinbase as a funding source, and the library's allowPublicFallback option (default false), which pays a transparent receiver when a Sapling receiver can't be funded after NU8. The draft ZIP returns cannot_pay_from_these_funds there; the question is open for ZIP 316 at " + ZIP_316_ISSUE + ".", source: "https://github.com/cryppit/zcash-send-guard", cases: labelled }, null, 2));
+console.log(JSON.stringify({ description: "Recipient payability vectors (draft ZIP Recipient Payability). context.height is the height of the block the payment is mined in; every case whose address has an expiry height states context.expiryDelta (nExpiryHeight = height + expiryDelta; coinbase uses its own height); with no context.height or no context.time, an address with an expiry height or time gets cannot_verify_expiry; context.freezeHeights, when present, gives freeze heights per pool (draft ZIP Emergency Freeze of Shielded Pools; no height is set on any network, so these cases use a made-up one): a pool is frozen at every height at or above its freeze height, funds in a frozen pool pay nothing, and a receiver whose landing pool is frozen is skipped (expect.fallback true when another receiver is paid, verdict pool_frozen when none is left); context.closedHeights, when present, gives heights from which pools are closed to note creation (draft ZIP Closing the Sapling and Orchard Pools to Note Creation; also made-up heights): funds in a closed pool can still pay, a receiver whose landing pool is closed is skipped (verdict pool_closed when none is left), and a freeze of a pool wins over its closure; expect.recheckAt is the next height at which the verdict could change, or null; sender capabilities tex, revision2 and pq default to true. Next to expect, spentTotalPublic is true when the funds are in a closed pool, so the total spent from it is public, and crossingAmountPublic is true when a shielded payment lands in another pool than its funds, so the amount crossing between the pools is public; an absent flag means false. Cases with scope \"library\" are not conformance cases for the draft ZIP: coinbase as a funding source, and the library's allowPublicFallback option (default false), which pays a transparent receiver when a Sapling receiver can't be funded after NU8. The draft ZIP returns cannot_pay_from_these_funds there; the question is open for ZIP 316 at " + ZIP_316_ISSUE + ".", source: "https://github.com/cryppit/zcash-send-guard", cases: labelled }, null, 2));

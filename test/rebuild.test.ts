@@ -13,7 +13,7 @@ interface Case {
 const { cases } = JSON.parse(readFileSync(new URL("../vectors/rebuild.json", import.meta.url), "utf8")) as { cases: Case[] };
 
 test("every committed rebuild vector matches the implementation", () => {
-  assert.ok(cases.length >= 17);
+  assert.ok(cases.length >= 27);
   for (const c of cases) {
     assert.deepEqual(shouldAskAgain(c.address, c.before, c.after), c.expect, c.name);
   }
@@ -129,4 +129,28 @@ test("a pool already closed when the user confirmed doesn't ask again: the user 
   assert.ok(c, "already-closed case");
   assert.ok(c.before.context.height !== undefined && c.before.context.height >= (c.before.context.closedHeights?.sapling ?? Infinity), "closed on both sides");
   assert.deepEqual(c.expect, recheck);
+});
+
+const crossing = { askAgain: true, reason: "the amount crossing between pools is now public" };
+
+test("funds taken from another shielded pool ask again only when the payment starts to cross", () => {
+  const find = (part: string) => { const c = cases.find((x) => x.name.includes(part)); assert.ok(c, part); return c; };
+  for (const c of [find("the amount crossing into Ironwood is now public"), find("the amount crossing into Sapling is now public")]) {
+    assert.notEqual(c.before.context.funds, c.after.context.funds, c.name);
+    assert.deepEqual(c.expect, crossing, c.name);
+    assert.deepEqual(shouldAskAgain(c.address, c.after, c.before), recheck, "the reverse reveals less");
+  }
+  for (const c of [find("nothing crosses any more"), find("crossing when confirmed, rebuilt with a higher fee"), find("the amount was public already, re-check only")]) {
+    assert.deepEqual(c.expect, recheck, c.name);
+  }
+});
+
+test("the total spent is reported before the amount crossing, and both before a later reason", () => {
+  const closed = cases.find((c) => c.name.includes("to a closed Sapling pool"));
+  const open = cases.find((c) => c.name.includes("the amount crossing into Ironwood is now public"));
+  assert.ok(closed && open);
+  assert.deepEqual(closed.expect, { askAgain: true, reason: "the total spent is now public" });
+  const more = structuredClone(open.after);
+  more.build.recipientOutputs += 1;
+  assert.deepEqual(shouldAskAgain(open.address, open.before, more), crossing);
 });

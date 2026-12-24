@@ -10,6 +10,8 @@
 //   - the total spent becomes public: the funds' pool closed to note creation in between, so no
 //     change can go back into it (topic 60330, post #31: closures are left to this check, which
 //     must compare what becomes public, not only the verdict, Receiver and pool);
+//   - the amount crossing between pools becomes public: the rebuild takes the funds from another
+//     shielded pool than the one the payment lands in, where before it didn't (posts #33–#35);
 //   - a transparent input from an address the confirmed payment didn't spend from;
 //   - change to a used transparent address that is not in the confirmed payment;
 //   - transparent change, to any address, when the confirmed payment had none, unless the change amount
@@ -67,6 +69,7 @@ export type AskAgainReason =
   | "receiver changed"
   | "landing pool changed"
   | "the total spent is now public"
+  | "the amount crossing between pools is now public"
   | "a new transparent address is linked"
   | "change is now public"
   | "a recipient output was added or removed"
@@ -81,7 +84,7 @@ export interface AskAgain {
 /** The parts of the verdict consent is bound to (draft ZIP: the verdict, the Receiver, the landing pool), and whether it pays publicly. */
 function confirmed(address: string, ctx: SendContext) {
   const v = checkRecipient(address, ctx);
-  return { verdict: v.verdict, receiver: v.receiver ?? null, lands: v.lands ?? null, public: v.public === true, spentTotalPublic: v.spentTotalPublic === true };
+  return { verdict: v.verdict, receiver: v.receiver ?? null, lands: v.lands ?? null, public: v.public === true, spentTotalPublic: v.spentTotalPublic === true, crossingAmountPublic: v.crossingAmountPublic === true };
 }
 
 /**
@@ -102,6 +105,9 @@ export function shouldAskAgain(address: string, before: Side, after: Side): AskA
   // The same payment can reveal more with the same verdict: once the funds' pool is closed to note creation, no change
   // goes back into it, so the total spent from it is public. Only that direction asks; becoming private reveals less.
   if (a.spentTotalPublic && !b.spentTotalPublic) return { askAgain: true, reason: "the total spent is now public" };
+  // Likewise when the rebuild takes the funds from another shielded pool: the payment lands in the same place, but its
+  // value now crosses between pools, and their value balances show how much.
+  if (a.crossingAmountPublic && !b.crossingAmountPublic) return { askAgain: true, reason: "the amount crossing between pools is now public" };
 
   // Spending from an address says more than sending change to it: it ties the address and its history to the
   // other inputs. So a new input is compared only with the addresses the confirmed payment spent from, while

@@ -92,6 +92,12 @@ export interface Verdict {
    * visible on chain. Set only then; transparent funds, public anyway, don't set it.
    */
   spentTotalPublic?: boolean;
+  /**
+   * A shielded payment that lands in another pool than its funds, so the amount crossing between the pools is visible in
+   * their value balances. With the change back in the funds' pool that is the payment plus the fee. Set only on `pay`:
+   * other payments are public anyway. Can be set together with `spentTotalPublic`.
+   */
+  crossingAmountPublic?: boolean;
   /** A more preferred receiver in the Unified Address was skipped (because its pool is frozen, the sender can't build
    *  shielded outputs, or with `allowPublicFallback`). */
   fallback?: boolean;
@@ -129,7 +135,7 @@ const FUNDS_NAME: Record<Funds, string> = { transparent: "transparent", sapling:
 const FREEZE_RULE = "draft ZIP Emergency Freeze of Shielded Pools";
 const CLOSE_RULE = "draft ZIP Closing the Sapling and Orchard Pools to Note Creation";
 
-const POOL_NAME: Record<"sapling" | "ironwood", string> = { sapling: "Sapling", ironwood: "Ironwood" };
+const POOL_NAME = { sapling: "Sapling", orchard: "Orchard", ironwood: "Ironwood" } as const;
 const PAYS: ReadonlySet<VerdictCode> = new Set(["pay", "pay_public", "pay_two_steps"]);
 
 /** Whether a restriction height in `heights` applies to `pool` at `height` (with no height, the latest rules apply). */
@@ -155,6 +161,13 @@ export function checkRecipient(address: string, ctx: SendContext): Verdict {
   if ((ctx.funds === "sapling" || ctx.funds === "ironwood") && PAYS.has(v.verdict) && inEffect(ctx.closedHeights, ctx.funds, ctx.height)) {
     const name = POOL_NAME[ctx.funds];
     v = { ...v, spentTotalPublic: true, rule: `${v.rule}, ${CLOSE_RULE}`, message: `${v.message} Your ${name} funds can still be spent, but no change can go back into the ${name} pool, so the total of the ${name} notes spent will be public.` };
+  }
+  // A shielded payment into another pool shows the amount that crosses, in the pools' value balances. In a closed pool
+  // that amount is the total spent, which the message already says is public.
+  if ((ctx.funds === "sapling" || ctx.funds === "ironwood") && v.verdict === "pay" && v.lands !== ctx.funds) {
+    const [from, to] = [POOL_NAME[ctx.funds], POOL_NAME[v.lands as keyof typeof POOL_NAME]];
+    v = { ...v, crossingAmountPublic: true };
+    if (!v.spentTotalPublic) v = { ...v, rule: `${v.rule}, ZIP 315`, message: `${v.message} It crosses from the ${from} pool to the ${to} pool, so the amount that crosses will be public.` };
   }
   if (ctx.height === undefined || FIXED.has(v.verdict)) return v;
   const h = ctx.height;
