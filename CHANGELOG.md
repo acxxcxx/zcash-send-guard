@@ -1,5 +1,27 @@
 # Changelog
 
+## 2.5.0 (2026-12-24)
+
+**Change that leaves the funding pool** (contributed by acxxcxx in pull request #3; the rule was agreed in t/60330,
+posts 38 to 44).
+
+- New optional `Build` field `changePools`: the set of shielded pools change is sent to (empty when there is no
+  shielded change). Transparent change stays in `tChange`.
+- `shouldAskAgain` returns the new reason `"change now leaves the funding pool"` when Sapling or Ironwood funds pay and
+  shielded change goes to another pool than the funds came from, and didn't before. The pools' value balances then
+  show the change on its own, or, when the payment crosses too, everything spent instead of the payment plus the fee.
+  Change coming back to the funding pool is a re-check only, and transparent funds never set it (their inputs are
+  public already). With `changePools` on one side only, the user is asked unless that side settles it; with it on
+  neither side, nothing changes, so existing callers keep their results. The check runs last, so it never replaces
+  another reason. Code that switches over every `AskAgainReason` needs a case for it.
+- Vectors: 14 new rebuild cases (41 in all); the 27 earlier cases are unchanged. `payability.json` is unchanged.
+- Draft ZIP: the crossing amount is taken from the built transaction and covers change that leaves the funding pool
+  ("User interface", "Re-checking at build time"); the receiver order follows ZIP 316's Priority List; consent builds
+  on ZIP 315's per-transaction opt-in; new open issues for transparent funds paying a transparent address and for
+  ZIP 315's change-pool TODO.
+- Not covered yet: transparent funds paying a shielded receiver while the change leaves the pool the payment lands
+  in, which shows the payment amount (raised by acxxcxx in post 44).
+
 ## 2.4.0 (2026-12-24)
 
 **The amount crossing between pools** (contributed by acxxcxx in pull request #2; the rule was agreed in t/60330,

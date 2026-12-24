@@ -254,8 +254,9 @@ landing in Sapling to `cannot_pay_from_these_funds`, and an address with a PQ re
   It also applies when the verdict, the Receiver and the landing pool are the same but the funding
   pool has closed to note creation since the user confirmed, so the total spent from it becomes
   public (see [Pools closed to note creation]), or when the funds now come from another shielded pool
-  than the one the payment lands in and didn't before, so the amount crossing between the pools
-  becomes public (see [User interface]).
+  than the one the payment lands in and didn't before, or shielded change now goes to another pool
+  than Sapling or Ironwood funds came from and didn't before, so the amount crossing between the
+  pools becomes public (see [User interface]).
 * Consent to a public payment (`pay_public` or `pay_two_steps`) applies to the recipient string, the
   Receiver and the verdict it was given for. A Sender MUST NOT apply it to any other. ZIP 315
   allows blanket consent for some kinds of information, [^zip-0315-consent] but asks for
