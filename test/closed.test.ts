@@ -206,3 +206,35 @@ test("funds in a closed pool mark the verdict spentTotalPublic; nothing else doe
   assert.equal(checkRecipient(ZS, ctx("sapling", { sapling: C })).spentTotalPublic, undefined);
   assert.equal(checkRecipient(ZU, { network: "main", height: H, funds: "sapling" }).spentTotalPublic, undefined);
 });
+
+test("a shielded payment into another pool marks the verdict crossingAmountPublic and says so; nothing else does", () => {
+  const at = (funds: SendContext["funds"], height = H): SendContext => ({ network: "main", height, funds });
+  for (const [address, c, from, to] of [
+    [ZU, at("sapling"), "Sapling", "Ironwood"],
+    [ZU, at("sapling", NU63 - 1), "Sapling", "Orchard"],
+    [ZS, at("ironwood", NU8 - 1), "Ironwood", "Sapling"],
+  ] as const) {
+    const v = checkRecipient(address, c);
+    assert.equal(v.verdict, "pay");
+    assert.equal(v.crossingAmountPublic, true);
+    assert.equal(v.spentTotalPublic, undefined, "only what crosses is public, not the total spent");
+    assert.ok(v.message.includes(`It crosses from the ${from} pool to the ${to} pool, so the amount that crosses will be public.`), v.message);
+    assert.match(v.rule, /ZIP 315/);
+  }
+  // same pool, a payment that is public anyway, transparent funds or a block reward, or no payment: not set
+  for (const [address, c] of [
+    [ZU, at("ironwood")], [ZS, at("sapling")], [T1, at("sapling")], [TEX, at("ironwood")], [ZU, at("transparent")], [ZU, at("coinbase")], [ZS, at("ironwood")],
+  ] as const) {
+    const v = checkRecipient(address, c);
+    assert.equal(v.crossingAmountPublic, undefined, `${v.verdict} from ${c.funds}`);
+    assert.doesNotMatch(v.message, /crosses/);
+  }
+});
+
+test("from a closed pool into another one both flags are set, and the message says it once", () => {
+  const v = checkRecipient(ZU, ctx("sapling", { sapling: C }));
+  assert.equal(v.spentTotalPublic, true);
+  assert.equal(v.crossingAmountPublic, true);
+  assert.match(v.message, /the total of the Sapling notes spent will be public/);
+  assert.doesNotMatch(v.message, /crosses/, "the amount that crosses is that total");
+});

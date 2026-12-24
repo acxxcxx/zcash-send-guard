@@ -8,6 +8,8 @@ interface Case {
   address: string;
   context: SendContext;
   expect: { verdict: string; lands: string | null; receiver: string | null; public: boolean | null; fallback: boolean | null; recheckAt: number | null };
+  spentTotalPublic?: true;
+  crossingAmountPublic?: true;
 }
 const { cases } = JSON.parse(readFileSync(new URL("../vectors/payability.json", import.meta.url), "utf8")) as { cases: Case[] };
 
@@ -20,7 +22,26 @@ test("every committed payability vector matches the implementation", () => {
       c.expect,
       c.name,
     );
+    assert.deepEqual([v.spentTotalPublic, v.crossingAmountPublic], [c.spentTotalPublic, c.crossingAmountPublic], c.name);
   }
+});
+
+test("the flags next to expect follow from the context and the landing pool, and an absent flag means false", () => {
+  let total = 0, crossing = 0, both = 0;
+  for (const c of cases) {
+    const { funds, height, closedHeights } = c.context;
+    const shielded = funds === "sapling" || funds === "ironwood";
+    const closedAt = shielded ? closedHeights?.[funds] : undefined;
+    const spent = closedAt !== undefined && (height === undefined || height >= closedAt) && ["pay", "pay_public", "pay_two_steps"].includes(c.expect.verdict);
+    const crosses = shielded && ["sapling", "orchard", "ironwood"].includes(c.expect.lands ?? "") && c.expect.lands !== funds;
+    assert.equal(c.spentTotalPublic, spent ? true : undefined, c.name);
+    assert.equal(c.crossingAmountPublic, crosses ? true : undefined, c.name);
+    assert.ok(!("spentTotalPublic" in c.expect) && !("crossingAmountPublic" in c.expect), "kept out of expect");
+    if (spent) total++;
+    if (crosses) crossing++;
+    if (spent && crosses) both++;
+  }
+  assert.deepEqual([total, crossing, both], [22, 43, 3]);
 });
 
 test("cases outside the draft ZIP (the public fallback option, coinbase) are labelled scope: library", () => {

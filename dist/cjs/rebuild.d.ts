@@ -30,7 +30,7 @@ export interface Side {
     context: SendContext;
     build: Build;
 }
-export type AskAgainReason = "verdict changed" | "receiver changed" | "landing pool changed" | "the total spent is now public" | "a new transparent address is linked" | "change is now public" | "a recipient output was added or removed" | "nothing that needs consent changed";
+export type AskAgainReason = "verdict changed" | "receiver changed" | "landing pool changed" | "the total spent is now public" | "the amount crossing between pools is now public" | "a new transparent address is linked" | "change is now public" | "a recipient output was added or removed" | "nothing that needs consent changed";
 export interface AskAgain {
     askAgain: boolean;
     /** The first reason found, in the order the rule checks them; the "nothing…" reason when none applies. */

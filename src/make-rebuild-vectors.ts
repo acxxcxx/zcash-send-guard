@@ -6,7 +6,7 @@
 import { shouldAskAgain, type Side } from "./rebuild.ts";
 import { checkRecipient, ACTIVATION } from "./guard.ts";
 import { encodeUnified } from "./decode.ts";
-import { base58CheckEncode, unhex } from "./primitives.ts";
+import { base58CheckEncode, bech32Encode, unhex } from "./primitives.ts";
 
 // Receiver bytes from zcash-test-vectors (ZIP 316 unified_address), as in make-vectors.ts.
 const ORCHARD = unhex("d4714ee761d1ae823b6972152e20957fefa3f6e3129ea4dfb0a9e98703a63dab929589d6dc51c970f935b3");
@@ -29,6 +29,7 @@ const fresh = (address: string) => ({ address, fresh: true });
 const UA_PS = "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf"; // R0 UA, P2PKH + Sapling (zcash-test-vectors unified_address #0)
 const UA_TSO = encodeUnified("u", "main", [t, s, o]); // R0 UA, P2PKH + Sapling + Orchard
 const T1 = "t1V9mnyk5Z5cTNMCkLbaDwSskgJZucTLdgW"; // t1 P2PKH (zcash-test-vectors zip_0320 #0)
+const ZS = bech32Encode("zs", SAPLING, "bech32"); // Sapling zs1
 
 const NU8 = ACTIVATION.nu8.main;
 const AFTER = 3_700_000; // comfortably after NU8 on mainnet
@@ -168,6 +169,42 @@ const specs: RebuildCase[] = [
     before: { context: { network: "main", height: CLOSE, funds: "sapling", closedHeights: { sapling: CLOSE } }, build: build({ tIn: [], fee: 10000 }) },
     after: { context: { network: "main", height: CLOSE + 1, funds: "sapling", closedHeights: { sapling: CLOSE } }, build: build({ tIn: [], fee: 15000 }) },
   },
+  {
+    name: "P2PKH + Sapling + Orchard UA, funds switch from Ironwood to Sapling: the amount crossing into Ironwood is now public, ask again",
+    address: UA_TSO,
+    before: { context: { network: "main", height: AFTER, funds: "ironwood" }, build: build({ tIn: [] }) },
+    after: { context: { network: "main", height: AFTER, funds: "sapling" }, build: build({ tIn: [] }) },
+  },
+  {
+    name: "Sapling zs1 before NU8, funds switch from Sapling to Ironwood: the amount crossing into Sapling is now public, ask again",
+    address: ZS,
+    before: { context: { network: "main", height: NU8 - 1, funds: "sapling" }, build: build({ tIn: [] }) },
+    after: { context: { network: "main", height: NU8 - 1, funds: "ironwood" }, build: build({ tIn: [] }) },
+  },
+  {
+    name: "P2PKH + Sapling + Orchard UA, funds switch from Sapling to Ironwood: nothing crosses any more, re-check only",
+    address: UA_TSO,
+    before: { context: { network: "main", height: AFTER, funds: "sapling" }, build: build({ tIn: [] }) },
+    after: { context: { network: "main", height: AFTER, funds: "ironwood" }, build: build({ tIn: [] }) },
+  },
+  {
+    name: "P2PKH + Sapling + Orchard UA from Sapling funds, crossing when confirmed, rebuilt with a higher fee: re-check only",
+    address: UA_TSO,
+    before: { context: { network: "main", height: AFTER, funds: "sapling" }, build: build({ tIn: [], fee: 10000 }) },
+    after: { context: { network: "main", height: AFTER, funds: "sapling" }, build: build({ tIn: [], fee: 15000 }) },
+  },
+  {
+    name: "t1, funds switch from Ironwood to Sapling: the amount was public already, re-check only",
+    address: T1,
+    before: { context: { network: "main", height: AFTER, funds: "ironwood" }, build: build({ tIn: [] }) },
+    after: { context: { network: "main", height: AFTER, funds: "sapling" }, build: build({ tIn: [] }) },
+  },
+  {
+    name: "P2PKH + Sapling + Orchard UA, funds switch from Ironwood to a closed Sapling pool: the total spent and the amount crossing are both public now, ask again",
+    address: UA_TSO,
+    before: { context: { network: "main", height: CLOSE, funds: "ironwood", closedHeights: { sapling: CLOSE } }, build: build({ tIn: [] }) },
+    after: { context: { network: "main", height: CLOSE, funds: "sapling", closedHeights: { sapling: CLOSE } }, build: build({ tIn: [] }) },
+  },
 ];
 
 const cases = specs.map((c) => ({ name: c.name, address: c.address, before: c.before, after: c.after, expect: shouldAskAgain(c.address, c.before, c.after) }));
@@ -188,6 +225,7 @@ const description =
   "the user's consent again (ZIP 315), and expect.reason is the first change that requires it. A Sender asks again when " +
   "the verdict, the Receiver or the landing pool changes (the draft's current rule), when the funds' pool has closed to " +
   "note creation since the user confirmed, so the total spent becomes public (context.closedHeights, as in payability.json), " +
+  "when a shielded payment now takes its funds from another pool than the one it lands in and didn't before, so the amount crossing between pools becomes public, " +
   "when a transparent input comes from an " +
   "address not in before.tIn, when change goes to an address that isn't fresh and is in neither before.tIn nor " +
   "before.tChange, when before.tChange is empty and after.tChange isn't (unless transparent funds pay a transparent " +

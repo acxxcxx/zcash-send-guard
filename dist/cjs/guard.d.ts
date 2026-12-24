@@ -70,6 +70,12 @@ export interface Verdict {
      * visible on chain. Set only then; transparent funds, public anyway, don't set it.
      */
     spentTotalPublic?: boolean;
+    /**
+     * A shielded payment that lands in another pool than its funds, so the amount crossing between the pools is visible in
+     * their value balances. With the change back in the funds' pool that is the payment plus the fee. Set only on `pay`:
+     * other payments are public anyway. Can be set together with `spentTotalPublic`.
+     */
+    crossingAmountPublic?: boolean;
     /** A more preferred receiver in the Unified Address was skipped (because its pool is frozen, the sender can't build
      *  shielded outputs, or with `allowPublicFallback`). */
     fallback?: boolean;

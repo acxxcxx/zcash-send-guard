@@ -15,7 +15,7 @@ const COINBASE_TRANSPARENT = "Block rewards sent to a transparent address are pu
 const FUNDS_NAME = { transparent: "transparent", sapling: "Sapling", ironwood: "shielded (Ironwood)", coinbase: "block reward" };
 const FREEZE_RULE = "draft ZIP Emergency Freeze of Shielded Pools";
 const CLOSE_RULE = "draft ZIP Closing the Sapling and Orchard Pools to Note Creation";
-const POOL_NAME = { sapling: "Sapling", ironwood: "Ironwood" };
+const POOL_NAME = { sapling: "Sapling", orchard: "Orchard", ironwood: "Ironwood" };
 const PAYS = new Set(["pay", "pay_public", "pay_two_steps"]);
 /** Whether a restriction height in `heights` applies to `pool` at `height` (with no height, the latest rules apply). */
 function inEffect(heights, pool, height) {
@@ -40,6 +40,14 @@ export function checkRecipient(address, ctx) {
     if ((ctx.funds === "sapling" || ctx.funds === "ironwood") && PAYS.has(v.verdict) && inEffect(ctx.closedHeights, ctx.funds, ctx.height)) {
         const name = POOL_NAME[ctx.funds];
         v = { ...v, spentTotalPublic: true, rule: `${v.rule}, ${CLOSE_RULE}`, message: `${v.message} Your ${name} funds can still be spent, but no change can go back into the ${name} pool, so the total of the ${name} notes spent will be public.` };
+    }
+    // A shielded payment into another pool shows the amount that crosses, in the pools' value balances. In a closed pool
+    // that amount is the total spent, which the message already says is public.
+    if ((ctx.funds === "sapling" || ctx.funds === "ironwood") && v.verdict === "pay" && v.lands !== ctx.funds) {
+        const [from, to] = [POOL_NAME[ctx.funds], POOL_NAME[v.lands]];
+        v = { ...v, crossingAmountPublic: true };
+        if (!v.spentTotalPublic)
+            v = { ...v, rule: `${v.rule}, ZIP 315`, message: `${v.message} It crosses from the ${from} pool to the ${to} pool, so the amount that crosses will be public.` };
     }
     if (ctx.height === undefined || FIXED.has(v.verdict))
         return v;
