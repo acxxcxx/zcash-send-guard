@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.3.0 (unreleased)
+## 2.3.0 (2026-12-24)
 
 **A closure between confirming and building asks again** (follow-up to the build-time re-check, as agreed in t/60330
 post 31: closures are left to the payability check, which must compare what becomes public).
