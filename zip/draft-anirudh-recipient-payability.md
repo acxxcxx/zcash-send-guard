@@ -13,8 +13,8 @@
 The key words "MUST", "MUST NOT", "SHOULD", "SHOULD NOT", and "MAY" in this document are to be
 interpreted as described in BCP 14 [^BCP14] when, and only when, they appear in all capitals.
 
-The terms "Mainnet" and "Testnet" are to be interpreted as described in § 3.12 ‘Mainnet and
-Testnet’. [^protocol-networks]
+The terms "Mainnet" and "Testnet" are to be interpreted as described in ‘Mainnet and
+Testnet’ in the protocol specification. [^protocol-networks]
 
 The terms "Receiver", "Sender", "Producer", "Consumer", "Metadata Item", "Revision 0" and
 "Revision 2" are to be interpreted as described in ZIP 316. [^zip-0316] The terms "*Orchard pool*"
@@ -172,12 +172,20 @@ identifiers and are not translated.
 With `pay`, `pay_public` and `pay_two_steps`, the procedure also returns the Receiver chosen and the
 pool the payment lands in: Ironwood, Orchard, Sapling, transparent, or PQ.
 
+A verdict says whether a payment can be made, not whether the Sender's policy allows it. ZIP 315
+says a wallet MUST NOT send funds to a transparent address unless all of the source funds come from
+shielded pools, and SHOULD NOT spend transparent funds in a transaction with an external recipient
+without per-transaction consent. [^zip-0315-transparent] [^zip-0315-allowed] A Sender that follows
+ZIP 315 applies those rules after this procedure: `pay_public` from transparent funds is payable
+under consensus, and the Sender may still decline it. See [Open issues].
+
 ## Procedure
 
 1. Decode the recipient string as specified in the protocol specification, ZIP 316, ZIP 320 and
    ZIP 273. This includes validating every Sapling and Orchard Receiver's encoding: for Sapling, a
    valid diversifier and a $\mathsf{pk_d}$ in the prime-order subgroup other than the identity
-   (§ 5.6.3.1); for Orchard, a $\mathsf{pk_d}$ that decodes and is not the identity (§ 5.6.4.2).
+   (‘Sapling Payment Addresses’); for Orchard, a $\mathsf{pk_d}$ that decodes and is not the
+   identity (‘Orchard Raw Payment Addresses’).
    [^protocol-addresses] ZIP 316 requires Consumers to reject a Unified Address with any Item that
    fails these checks. [^zip-0316-consumers] If decoding fails, return `invalid`.
 2. If the address is for a different network, return `wrong_network`. If the funding pool is
@@ -204,10 +212,10 @@ pool the payment lands in: Ironwood, Orchard, Sapling, transparent, or PQ.
       `cannot_verify_expiry`, because ZIP 316 requires the address to be treated as expired once
       $t > E_t$ and that can't be ruled out; otherwise return `expired` if $t > E_t$.
       [^zip-0316-expiry]
-   4. Consider the Receivers in ZIP 316's priority order, with the PQ receiver after Orchard as
-      ZIP 273 specifies: [^zip-0273-receiver] Orchard, PQ, Sapling, then transparent. A Unified
-      Address with a PQ receiver has no Sapling or transparent Receiver, so the PQ receiver's place
-      relative to them never matters. Skip an Orchard or Sapling Receiver whose landing pool, as
+   4. Consider the Receivers in ZIP 316's Priority List: [^zip-0316-priority] Orchard, Sapling, PQ,
+      then transparent. ZIP 273 forbids a PQ receiver next to a Sapling or transparent Receiver and
+      prefers Orchard to it, [^zip-0273-receiver] so for any valid address this is Orchard, then PQ
+      or Sapling, then transparent. Skip an Orchard or Sapling Receiver whose landing pool, as
       given below, is frozen or closed to note creation at $h$, as if the address didn't have it
       (see [Frozen pools] and [Pools closed to note creation]). Choose
       the first remaining Receiver the Sender supports, as follows:
@@ -250,7 +258,9 @@ landing in Sapling to `cannot_pay_from_these_funds`, and an address with a PQ re
   becomes public (see [User interface]).
 * Consent to a public payment (`pay_public` or `pay_two_steps`) applies to the recipient string, the
   Receiver and the verdict it was given for. A Sender MUST NOT apply it to any other. ZIP 315
-  allows blanket consent for some kinds of information; [^zip-0315-consent] this rule is narrower.
+  allows blanket consent for some kinds of information, [^zip-0315-consent] but asks for
+  per-transaction opt-in for a transfer that reveals amounts on chain; [^zip-0315-pools] this rule
+  extends that to every public payment and binds it to the Receiver.
   It is meant to move to ZIP 315, as one of the cases where blanket consent is inappropriate; this
   draft will then refer to it there.
 * A Sender MAY compute, for a verdict at height $h$, the next payment height above $h$ at which the
@@ -325,11 +335,14 @@ in a closed pool either, so the reference implementation pays a miner address's 
 * For `pay_public` and `pay_two_steps`, the Sender obtains the user's consent before the payment, as
   ZIP 315 describes for information leakage and for transfers between pools.
   [^zip-0315-leakage-consent] [^zip-0315-pools]
-* For `pay` from shielded funds to a Receiver in another shielded pool, the pools' value balances
-  show the amount that crosses between them: with the change back in the funding pool, the payment
-  plus the fee. The Sender SHOULD say so when it asks the user to confirm, as ZIP 315 describes for
-  transfers between pools. [^zip-0315-pools] Where the funding pool is closed to note creation, that
-  amount is the total spent, which the Sender already shows ([Pools closed to note creation]).
+* When value crosses from a shielded funding pool into another pool, the pools' value balances show
+  how much crosses: the payment plus the fee when the payment lands in another pool and the change
+  goes back to the funding pool; everything spent from the funding pool when the change leaves it
+  too; the change alone when only the change leaves it. The Sender knows where its change goes when
+  it builds the transaction, so it SHOULD show that amount, taken from the transaction it built, and
+  obtain per-transaction consent, as ZIP 315 describes for transfers that reveal amounts on chain.
+  [^zip-0315-pools] Where the funding pool is closed to note creation, that amount is the total
+  spent, which the Sender already shows ([Pools closed to note creation]).
 * For `pool_frozen`, the Sender SHOULD say that the recipient's pool is frozen, not that the address
   is wrong, and suggest asking the recipient for an address with a Receiver in a pool that isn't
   frozen. When the funding pool is frozen, it SHOULD show those funds as frozen. [^draft-freeze-wallets]
@@ -341,7 +354,8 @@ in a closed pool either, so the reference implementation pays a miner address's 
 
 Test vectors are in `vectors/payability.json` in the reference implementation. Each case gives a
 recipient string, the context and the expected verdict, landing pool, Receiver and fallback flag.
-Addresses are taken from zcash-test-vectors where one exists, or built from their Receiver bytes.
+Addresses are taken from zcash-test-vectors where one exists, or built from their Receiver bytes;
+the PQ receivers come from the ZIP 333 test vectors. [^zip-0333]
 Every address with a Sapling Receiver is tested at $H - 1$, $H$ and $H + 1$ around the NU6.3 and NU8
 activation heights $H$, from every funding pool this ZIP defines, where an off-by-one would turn a correct refusal
 into a privacy downgrade. The same is done on Testnet at Testnet's activation heights, to catch an
@@ -427,7 +441,11 @@ is right for every Sender.
 
 **Why `cannot_pay_from_these_funds`, not a fallback.** ZIP 316 forbids skipping a supported
 Receiver, and Revision 2 exists in part because Senders falling back to transparent Receivers was a
-privacy risk. [^zip-0316-rev2] Whether a fallback with the user's consent should be allowed is for
+privacy risk. [^zip-0316-rev2] When Unified Addresses were designed, the expectation was that a
+UA-aware Sender pays a transparent Receiver only when it can't send to any shielded Receiver the
+address provides; otherwise it either pays or doesn't make the payment. [^zips-470] For address
+derivation, ZIP 316 now states that a failed check MUST NOT trigger fallback to a legacy receiver.
+[^zip-0316-uivk] Whether a fallback with the user's consent should be allowed for payments is for
 ZIP 316 to decide. [^zips-1610] Until it does, this ZIP refuses.
 
 **Why a PQ receiver in a Revision 0 address is accepted.** ZIP 273 forbids Producers from putting
@@ -481,6 +499,12 @@ vectors include cases for both with made-up heights, since none is set on any ne
   addresses within the *Orchard pool*. [^zip-2006] Can a single transaction spend Orchard-pool notes
   and pay a third party's Receiver in the *Ironwood pool*, or must the funds first be migrated
   (ZIP 318)?
+* **Transparent funds paying a transparent address.** ZIP 315's Draft forbids it, [^zip-0315-transparent]
+  while ZIP 320's two-transaction procedure and consensus allow it, and this ZIP returns `pay_public`.
+  Should this ZIP return a separate verdict for it, or leave it to the Sender's ZIP 315 policy as now?
+* **Where change goes.** ZIP 315 leaves "what pool should change go to?" as a TODO, with the proposal
+  "the most recent pool already involved in the transaction". [^zip-0315-change] That choice decides
+  how much a payment from shielded funds reveals ([User interface]); it belongs in ZIP 315.
 * **Payment requests.** ZIP 321 payment requests with several recipients may mix verdicts. Should a
   request be payable only when every recipient is payable from the same funding pool?
 * **Coinbase as a funding source.** The reference implementation also answers for block rewards (ZIPs 213, 219,
@@ -504,16 +528,17 @@ Thanks to anggadzatma, whose review on the Zcash Community Forum led to the sect
 build time, consent bound to the Receiver, and the test vectors around activation heights; and to
 acxxcxx, whose review led to the order of steps 7.1 and 7.2, failing closed without the current
 time, the note on $\Delta$, the Testnet vectors, the split between this ZIP, ZIP 315 and
-ZIP 316, and asking again when a payment starts to cross between pools.
+ZIP 316, asking again when a payment starts to cross between pools, and taking the crossing amount
+from the built transaction, since change can leave the funding pool too.
 
 
 # References
 
 [^BCP14]: [Information on BCP 14 — "RFC 2119: Key words for use in RFCs to Indicate Requirement Levels" and "RFC 8174: Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words"](https://www.rfc-editor.org/info/bcp14)
 
-[^protocol-networks]: [Zcash Protocol Specification, Version 2026.8.0 [NU6.3]. Section 3.12: Mainnet and Testnet](protocol/protocol.pdf#networks)
+[^protocol-networks]: [Zcash Protocol Specification, Version 2026.9.1. Section ‘Mainnet and Testnet’](protocol/protocol.pdf#networks)
 
-[^protocol-addresses]: [Zcash Protocol Specification, Version 2026.8.0 [NU6.3]. Section 5.6.3.1: Sapling Payment Addresses, and Section 5.6.4.2: Orchard Raw Payment Addresses](protocol/protocol.pdf#saplingpaymentaddrencoding)
+[^protocol-addresses]: [Zcash Protocol Specification, Version 2026.9.1. Sections ‘Sapling Payment Addresses’ and ‘Orchard Raw Payment Addresses’](protocol/protocol.pdf#saplingpaymentaddrencoding)
 
 [^zip-0203]: [ZIP 203: Transaction Expiry](zip-0203.rst)
 
@@ -547,6 +572,12 @@ ZIP 316, and asking again when a payment starts to cross between pools.
 
 [^zip-0315-pools]: [ZIP 315: Best Practices for Wallet Implementations — Information leakage for transfers between pools](zip-0315.rst#information-leakage-for-transfers-between-pools)
 
+[^zip-0315-allowed]: [ZIP 315: Best Practices for Wallet Implementations — Allowed transfers](zip-0315.rst#allowed-transfers)
+
+[^zip-0315-transparent]: [ZIP 315: Best Practices for Wallet Implementations — Motivation for choices reducing linkability](zip-0315.rst#motivation-for-choices-reducing-linkability)
+
+[^zip-0315-change]: [ZIP 315: Best Practices for Wallet Implementations — Information leakage for transfers between pools, "TODO: what pool should change go to?"](zip-0315.rst#information-leakage-for-transfers-between-pools)
+
 [^zip-0316]: [ZIP 316: Unified Addresses and Unified Viewing Keys](zip-0316.rst)
 
 [^zip-0316-priority]: [ZIP 316: Unified Addresses and Unified Viewing Keys — Encoding of Unified Addresses](zip-0316.rst#encoding-of-unified-addresses)
@@ -557,7 +588,11 @@ ZIP 316, and asking again when a payment starts to cross between pools.
 
 [^zip-0316-expiry]: [ZIP 316: Unified Addresses and Unified Viewing Keys — Address Expiration Metadata](zip-0316.rst#address-expiration-metadata)
 
+[^zip-0316-uivk]: [ZIP 316: Unified Addresses and Unified Viewing Keys — Deriving a Unified Address from a UIVK](zip-0316.rst#deriving-a-unified-address-from-a-uivk)
+
 [^zip-0316-rev2]: [ZIP 316: Unified Addresses and Unified Viewing Keys — Revision 2 rationale on transparent fallback](zip-0316.rst#rationale-for-removing-transparent-receivers-from-zu-unified-addresses)
+
+[^zip-0333]: [ZIP 333: Post-Quantum Transparent Key and Address Derivation](zip-0333.md)
 
 [^zip-0320]: [ZIP 320: Defining an Address Type to which funds can only be sent from Transparent Addresses](zip-0320.rst)
 
@@ -568,6 +603,8 @@ ZIP 316, and asking again when a payment starts to cross between pools.
 [^zip-2006]: [ZIP 2006: Restricting Transfers into the Orchard Pool](zip-2006.md)
 
 [^zips-1567]: [zcash/zips issue 1567: Guidance for wallets that meet a TEX address they can't pay](https://github.com/zcash/zips/issues/1567)
+
+[^zips-470]: [zcash/zips issue 470, comment by str4d, 13 April 2021](https://github.com/zcash/zips/issues/470#issuecomment-818345359)
 
 [^zips-1610]: [zcash/zips issue 1610: ZIP 316: receiver selection for a Sapling + transparent Unified Address after NU8 when the Sender holds no Sapling funds](https://github.com/zcash/zips/issues/1610)
 
