@@ -205,6 +205,92 @@ const specs: RebuildCase[] = [
     before: { context: { network: "main", height: CLOSE, funds: "ironwood", closedHeights: { sapling: CLOSE } }, build: build({ tIn: [] }) },
     after: { context: { network: "main", height: CLOSE, funds: "sapling", closedHeights: { sapling: CLOSE } }, build: build({ tIn: [] }) },
   },
+  // The pool change goes to. Sapling and Ironwood funds only; the payment is the same on both sides.
+  {
+    name: "P2PKH + Sapling + Orchard UA from Sapling funds, crossing when confirmed, change moves from Sapling to Ironwood: everything spent now crosses, ask again",
+    address: UA_TSO,
+    before: { context: { network: "main", height: AFTER, funds: "sapling" }, build: build({ tIn: [], changePools: ["sapling"] }) },
+    after: { context: { network: "main", height: AFTER, funds: "sapling" }, build: build({ tIn: [], changePools: ["ironwood"] }) },
+  },
+  {
+    name: "Sapling zs1 from Sapling funds, change moves from Sapling to Ironwood: only the change crosses, ask again",
+    address: ZS,
+    before: { context: { network: "main", height: AFTER, funds: "sapling" }, build: build({ tIn: [], changePools: ["sapling"] }) },
+    after: { context: { network: "main", height: AFTER, funds: "sapling" }, build: build({ tIn: [], changePools: ["ironwood"] }) },
+  },
+  {
+    name: "t1 from Sapling funds, change moves from Sapling to Ironwood: ask again",
+    address: T1,
+    before: { context: { network: "main", height: AFTER, funds: "sapling" }, build: build({ tIn: [], changePools: ["sapling"] }) },
+    after: { context: { network: "main", height: AFTER, funds: "sapling" }, build: build({ tIn: [], changePools: ["ironwood"] }) },
+  },
+  {
+    name: "t1, funds switch from Ironwood to Sapling and change still goes to Ironwood: it now leaves the funding pool, ask again",
+    address: T1,
+    before: { context: { network: "main", height: AFTER, funds: "ironwood" }, build: build({ tIn: [], changePools: ["ironwood"] }) },
+    after: { context: { network: "main", height: AFTER, funds: "sapling" }, build: build({ tIn: [], changePools: ["ironwood"] }) },
+  },
+  {
+    name: "t1 from Ironwood funds before NU8, change moves from Ironwood to Sapling: ask again",
+    address: T1,
+    before: { context: { network: "main", height: NU8 - 1, funds: "ironwood" }, build: build({ tIn: [], changePools: ["ironwood"] }) },
+    after: { context: { network: "main", height: NU8 - 1, funds: "ironwood" }, build: build({ tIn: [], changePools: ["sapling"] }) },
+  },
+  {
+    name: "t1 from Sapling funds, one of two change outputs moves to Ironwood: ask again",
+    address: T1,
+    before: { context: { network: "main", height: AFTER, funds: "sapling" }, build: build({ tIn: [], changeOutputs: 2, changePools: ["sapling"] }) },
+    after: { context: { network: "main", height: AFTER, funds: "sapling" }, build: build({ tIn: [], changeOutputs: 2, changePools: ["sapling", "ironwood"] }) },
+  },
+  {
+    name: "P2PKH + Sapling + Orchard UA from Sapling funds, change moves back from Ironwood to Sapling: re-check only",
+    address: UA_TSO,
+    before: { context: { network: "main", height: AFTER, funds: "sapling" }, build: build({ tIn: [], changePools: ["ironwood"] }) },
+    after: { context: { network: "main", height: AFTER, funds: "sapling" }, build: build({ tIn: [], changePools: ["sapling"] }) },
+  },
+  {
+    name: "P2PKH + Sapling + Orchard UA from Sapling funds, change going to Ironwood when confirmed, rebuilt with a higher fee: re-check only",
+    address: UA_TSO,
+    before: { context: { network: "main", height: AFTER, funds: "sapling" }, build: build({ tIn: [], changePools: ["ironwood"], fee: 10000 }) },
+    after: { context: { network: "main", height: AFTER, funds: "sapling" }, build: build({ tIn: [], changePools: ["ironwood"], fee: 15000 }) },
+  },
+  {
+    name: "t1 from transparent, change moves from a transparent address to Ironwood: re-check only",
+    address: T1,
+    before: { context: { network: "main", height: AFTER, funds: "transparent" }, build: build({ tChange: [fresh(T1_C)], changePools: [] }) },
+    after: { context: { network: "main", height: AFTER, funds: "transparent" }, build: build({ changePools: ["ironwood"] }) },
+  },
+  {
+    name: "P2PKH + Sapling + Orchard UA from Sapling funds, Sapling closes and change moves to Ironwood: the total spent is reported first, ask again",
+    address: UA_TSO,
+    before: { context: { network: "main", height: CLOSE - 1, funds: "sapling", closedHeights: { sapling: CLOSE } }, build: build({ tIn: [], changePools: ["sapling"] }) },
+    after: { context: { network: "main", height: CLOSE, funds: "sapling", closedHeights: { sapling: CLOSE } }, build: build({ tIn: [], changePools: ["ironwood"] }) },
+  },
+  // changePools on one side only: ask again, unless the side that has it settles it.
+  {
+    name: "P2PKH + Sapling + Orchard UA from Sapling funds, change goes to Ironwood after the rebuild, its pool when confirmed unknown: ask again",
+    address: UA_TSO,
+    before: { context: { network: "main", height: AFTER, funds: "sapling" }, build: build({ tIn: [] }) },
+    after: { context: { network: "main", height: AFTER, funds: "sapling" }, build: build({ tIn: [], changePools: ["ironwood"] }) },
+  },
+  {
+    name: "P2PKH + Sapling + Orchard UA from Sapling funds, change goes to Sapling when confirmed, its pool after the rebuild unknown: ask again",
+    address: UA_TSO,
+    before: { context: { network: "main", height: AFTER, funds: "sapling" }, build: build({ tIn: [], changePools: ["sapling"] }) },
+    after: { context: { network: "main", height: AFTER, funds: "sapling" }, build: build({ tIn: [] }) },
+  },
+  {
+    name: "P2PKH + Sapling + Orchard UA from Sapling funds, change goes to Sapling after the rebuild, its pool when confirmed unknown: re-check only",
+    address: UA_TSO,
+    before: { context: { network: "main", height: AFTER, funds: "sapling" }, build: build({ tIn: [] }) },
+    after: { context: { network: "main", height: AFTER, funds: "sapling" }, build: build({ tIn: [], changePools: ["sapling"] }) },
+  },
+  {
+    name: "P2PKH + Sapling + Orchard UA from Sapling funds, change goes to Ironwood when confirmed, its pool after the rebuild unknown: re-check only",
+    address: UA_TSO,
+    before: { context: { network: "main", height: AFTER, funds: "sapling" }, build: build({ tIn: [], changePools: ["ironwood"] }) },
+    after: { context: { network: "main", height: AFTER, funds: "sapling" }, build: build({ tIn: [] }) },
+  },
 ];
 
 const cases = specs.map((c) => ({ name: c.name, address: c.address, before: c.before, after: c.after, expect: shouldAskAgain(c.address, c.before, c.after) }));
@@ -220,7 +306,8 @@ const description =
   "Each case is the same payment to one recipient before and after a rebuild. before/after each carry a payability " +
   "context (as in payability.json) and a build: tIn is the set of transparent input addresses whose UTXOs are spent, " +
   "recipientOutputs and changeOutputs are the output counts, tChange lists every transparent address change is sent to " +
-  "(empty when all change is shielded), fee is in zatoshi. In tChange, fresh is true only if the address was never seen on " +
+  "(empty when all change is shielded), changePools is the set of shielded pools change is sent to " +
+  "(optional; an absent changePools means unknown), fee is in zatoshi. In tChange, fresh is true only if the address was never seen on " +
   "chain and never given to anyone; a wallet that isn't sure says false. expect.askAgain is whether the Sender must obtain " +
   "the user's consent again (ZIP 315), and expect.reason is the first change that requires it. A Sender asks again when " +
   "the verdict, the Receiver or the landing pool changes (the draft's current rule), when the funds' pool has closed to " +
@@ -229,7 +316,9 @@ const description =
   "when a transparent input comes from an " +
   "address not in before.tIn, when change goes to an address that isn't fresh and is in neither before.tIn nor " +
   "before.tChange, when before.tChange is empty and after.tChange isn't (unless transparent funds pay a transparent " +
-  "receiver, so the change amount was public already), or when a recipient output is added or removed; a changed fee, " +
+  "receiver, so the change amount was public already), when a recipient output is added or removed, or when Sapling or Ironwood funds pay and shielded change " +
+  "goes to another pool than context.funds and didn't before, so its amount becomes public (with changePools on one side only, " +
+  "unless that side shows that no change leaves after the rebuild or that some already did before; with it on neither side, never); a changed fee, " +
   "extra shielded change outputs, a fresh change address replacing another transparent one, and reshuffling UTXOs among " +
   "addresses in before.tIn need only a re-check. " +
   "Confirming a higher fee is a separate cost step, not covered " +
