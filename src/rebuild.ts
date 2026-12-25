@@ -18,7 +18,9 @@
 //     was public already (transparent funds paying a transparent receiver);
 //   - a recipient-facing output added or removed;
 //   - shielded change that goes to another pool than the Sapling or Ironwood funds came from, where
-//     before it didn't: the pools' value balances then show it (posts #40–#43).
+//     before it didn't: the pools' value balances then show it (posts #40–#43);
+//   - the payment amount becomes public: transparent funds pay a shielded receiver, and no change goes
+//     to the pool the payment lands in any more, where before some did (posts #44–#48).
 //   A lower or higher fee, extra shielded change outputs, a fresh change address replacing another
 //   transparent one, and reshuffling UTXOs among addresses already spent from reveal nothing more, so
 //   a re-check is enough.
@@ -81,6 +83,7 @@ export type AskAgainReason =
   | "change is now public"
   | "a recipient output was added or removed"
   | "change now leaves the funding pool"
+  | "the payment amount is now public"
   | "nothing that needs consent changed";
 
 export interface AskAgain {
@@ -102,6 +105,11 @@ function confirmed(address: string, ctx: SendContext) {
 function changeLeaves({ context: { funds }, build }: Side, unknown: boolean): boolean {
   if (funds !== "sapling" && funds !== "ironwood") return false;
   return build.changePools?.some((pool) => pool !== funds) ?? unknown;
+}
+
+/** Whether some change goes to the pool the payment lands in; `unknown` when changePools isn't filled in. */
+function changeJoins({ build }: Side, lands: string | null, unknown: boolean): boolean {
+  return build.changePools?.some((pool) => pool === lands) ?? unknown;
 }
 
 /**
@@ -154,6 +162,13 @@ export function shouldAskAgain(address: string, before: Side, after: Side): AskA
   const known = before.build.changePools !== undefined || after.build.changePools !== undefined;
   if (known && changeLeaves(after, true) && !changeLeaves(before, false)) {
     return { askAgain: true, reason: "change now leaves the funding pool" };
+  }
+
+  // From transparent funds the total entering the landing pool is public, so only change into that pool hides how much of
+  // it is the payment. It can go elsewhere, or be dropped: the inputs match exactly, or it is dust and goes to the fee.
+  const shielding = after.context.funds === "transparent" && a.verdict === "pay";
+  if (known && shielding && changeJoins(before, a.lands, true) && !changeJoins(after, a.lands, false)) {
+    return { askAgain: true, reason: "the payment amount is now public" };
   }
 
   // A higher or lower fee, extra shielded change outputs, and reshuffling UTXOs among addresses already
