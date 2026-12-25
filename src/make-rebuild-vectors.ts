@@ -291,6 +291,98 @@ const specs: RebuildCase[] = [
     before: { context: { network: "main", height: AFTER, funds: "sapling" }, build: build({ tIn: [], changePools: ["ironwood"] }) },
     after: { context: { network: "main", height: AFTER, funds: "sapling" }, build: build({ tIn: [] }) },
   },
+  // Transparent funds paying a shielded receiver: only change into the pool the payment lands in hides the payment amount.
+  {
+    name: "P2PKH + Sapling + Orchard UA from transparent, the inputs now match exactly and no change is left: the payment amount is now public, ask again",
+    address: UA_TSO,
+    before: { context: { network: "main", height: AFTER, funds: "transparent" }, build: build({ tIn: [T1_A, T1_B], changePools: ["ironwood"] }) },
+    after: { context: { network: "main", height: AFTER, funds: "transparent" }, build: build({ tIn: [T1_A], changeOutputs: 0, changePools: [] }) },
+  },
+  {
+    name: "P2PKH + Sapling + Orchard UA from transparent, change below dust is dropped into the fee: the payment amount is now public, ask again",
+    address: UA_TSO,
+    before: { context: { network: "main", height: AFTER, funds: "transparent" }, build: build({ changePools: ["ironwood"], fee: 10000 }) },
+    after: { context: { network: "main", height: AFTER, funds: "transparent" }, build: build({ changeOutputs: 0, changePools: [], fee: 10600 }) },
+  },
+  {
+    name: "P2PKH + Sapling + Orchard UA from transparent before NU8, the change to Ironwood now goes to Sapling: the payment amount is now public, ask again",
+    address: UA_TSO,
+    before: { context: { network: "main", height: NU8 - 1, funds: "transparent" }, build: build({ changePools: ["ironwood"] }) },
+    after: { context: { network: "main", height: NU8 - 1, funds: "transparent" }, build: build({ changePools: ["sapling"] }) },
+  },
+  {
+    name: "Sapling zs1 from transparent before NU8, the change to Sapling now goes to Ironwood: the payment amount is now public, ask again",
+    address: ZS,
+    before: { context: { network: "main", height: NU8 - 1, funds: "transparent" }, build: build({ changePools: ["sapling"] }) },
+    after: { context: { network: "main", height: NU8 - 1, funds: "transparent" }, build: build({ changePools: ["ironwood"] }) },
+  },
+  {
+    name: "P2PKH + Sapling + Orchard UA from transparent, change to a transparent address stays and the change to Ironwood is dropped: the payment amount is now public, ask again",
+    address: UA_TSO,
+    before: { context: { network: "main", height: AFTER, funds: "transparent" }, build: build({ changeOutputs: 2, tChange: [fresh(T1_C)], changePools: ["ironwood"] }) },
+    after: { context: { network: "main", height: AFTER, funds: "transparent" }, build: build({ tChange: [fresh(T1_C)], changePools: [] }) },
+  },
+  {
+    name: "P2PKH + Sapling + Orchard UA from transparent, change moves from Ironwood to a fresh transparent address: the change is reported first, ask again",
+    address: UA_TSO,
+    before: { context: { network: "main", height: AFTER, funds: "transparent" }, build: build({ changePools: ["ironwood"] }) },
+    after: { context: { network: "main", height: AFTER, funds: "transparent" }, build: build({ tChange: [fresh(T1_C)], changePools: [] }) },
+  },
+  {
+    name: "P2PKH + Sapling + Orchard UA from transparent, no change when confirmed, some to Ironwood after the rebuild: re-check only",
+    address: UA_TSO,
+    before: { context: { network: "main", height: AFTER, funds: "transparent" }, build: build({ changeOutputs: 0, changePools: [] }) },
+    after: { context: { network: "main", height: AFTER, funds: "transparent" }, build: build({ changePools: ["ironwood"] }) },
+  },
+  {
+    name: "P2PKH + Sapling + Orchard UA from transparent, no change when confirmed, rebuilt with a higher fee: re-check only",
+    address: UA_TSO,
+    before: { context: { network: "main", height: AFTER, funds: "transparent" }, build: build({ changeOutputs: 0, changePools: [], fee: 10000 }) },
+    after: { context: { network: "main", height: AFTER, funds: "transparent" }, build: build({ changeOutputs: 0, changePools: [], fee: 15000 }) },
+  },
+  {
+    name: "t1 from transparent, change to Ironwood is dropped: every amount was public already, re-check only",
+    address: T1,
+    before: { context: { network: "main", height: AFTER, funds: "transparent" }, build: build({ changePools: ["ironwood"] }) },
+    after: { context: { network: "main", height: AFTER, funds: "transparent" }, build: build({ changeOutputs: 0, changePools: [] }) },
+  },
+  // The same with changePools on one side only, or on neither.
+  {
+    name: "P2PKH + Sapling + Orchard UA from transparent, change goes to Ironwood when confirmed, its pool after the rebuild unknown: ask again",
+    address: UA_TSO,
+    before: { context: { network: "main", height: AFTER, funds: "transparent" }, build: build({ changePools: ["ironwood"] }) },
+    after: { context: { network: "main", height: AFTER, funds: "transparent" }, build: build() },
+  },
+  {
+    name: "P2PKH + Sapling + Orchard UA from transparent, no shielded change after the rebuild, its pool when confirmed unknown: ask again",
+    address: UA_TSO,
+    before: { context: { network: "main", height: AFTER, funds: "transparent" }, build: build() },
+    after: { context: { network: "main", height: AFTER, funds: "transparent" }, build: build({ changeOutputs: 0, changePools: [] }) },
+  },
+  {
+    name: "P2PKH + Sapling + Orchard UA from transparent, change goes to Ironwood after the rebuild, its pool when confirmed unknown: re-check only",
+    address: UA_TSO,
+    before: { context: { network: "main", height: AFTER, funds: "transparent" }, build: build() },
+    after: { context: { network: "main", height: AFTER, funds: "transparent" }, build: build({ changePools: ["ironwood"] }) },
+  },
+  {
+    name: "P2PKH + Sapling + Orchard UA from transparent, no shielded change when confirmed, its pool after the rebuild unknown: re-check only",
+    address: UA_TSO,
+    before: { context: { network: "main", height: AFTER, funds: "transparent" }, build: build({ changeOutputs: 0, changePools: [] }) },
+    after: { context: { network: "main", height: AFTER, funds: "transparent" }, build: build() },
+  },
+  {
+    name: "t1 from transparent, no shielded change after the rebuild, its pool when confirmed unknown: every amount was public already, re-check only",
+    address: T1,
+    before: { context: { network: "main", height: AFTER, funds: "transparent" }, build: build() },
+    after: { context: { network: "main", height: AFTER, funds: "transparent" }, build: build({ changeOutputs: 0, changePools: [] }) },
+  },
+  {
+    name: "P2PKH + Sapling + Orchard UA from transparent, changePools on neither side, rebuilt with a higher fee: re-check only",
+    address: UA_TSO,
+    before: { context: { network: "main", height: AFTER, funds: "transparent" }, build: build({ fee: 10000 }) },
+    after: { context: { network: "main", height: AFTER, funds: "transparent" }, build: build({ fee: 15000 }) },
+  },
 ];
 
 const cases = specs.map((c) => ({ name: c.name, address: c.address, before: c.before, after: c.after, expect: shouldAskAgain(c.address, c.before, c.after) }));
@@ -316,9 +408,11 @@ const description =
   "when a transparent input comes from an " +
   "address not in before.tIn, when change goes to an address that isn't fresh and is in neither before.tIn nor " +
   "before.tChange, when before.tChange is empty and after.tChange isn't (unless transparent funds pay a transparent " +
-  "receiver, so the change amount was public already), when a recipient output is added or removed, or when Sapling or Ironwood funds pay and shielded change " +
+  "receiver, so the change amount was public already), when a recipient output is added or removed, when Sapling or Ironwood funds pay and shielded change " +
   "goes to another pool than context.funds and didn't before, so its amount becomes public (with changePools on one side only, " +
-  "unless that side shows that no change leaves after the rebuild or that some already did before; with it on neither side, never); a changed fee, " +
+  "unless that side shows that no change leaves after the rebuild or that some already did before; with it on neither side, never), or when transparent funds pay a shielded receiver and no change " +
+  "goes to the pool the payment lands in, where before some did, so the payment amount becomes public (with changePools on one side only, " +
+  "unless that side shows that some still does after the rebuild or that none did before; with it on neither side, never); a changed fee, " +
   "extra shielded change outputs, a fresh change address replacing another transparent one, and reshuffling UTXOs among " +
   "addresses in before.tIn need only a re-check. " +
   "Confirming a higher fee is a separate cost step, not covered " +
