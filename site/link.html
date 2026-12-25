@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zcash Payment Link Checker</title>
+<meta name="description" content="Paste a zcash: payment link (ZIP 321): see what it asks for, whether wallets will accept it, and whether your funds can pay each payment. Runs in your browser, no network calls.">
+<style>
+  :root {
+    --bg: #f6f7f2; --card: #ffffff; --ink: #11151c; --muted: #5a6270; --line: #dfe3d6;
+    --accent: #4d7c0f; --ok: #2f7d32; --warn: #a15c00; --bad: #b3261e; --chip: #eef2e4;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0b0f17; --card: #121826; --ink: #e8ecf3; --muted: #97a0b0; --line: #232c3d;
+      --accent: #b5f23d; --ok: #7bd88f; --warn: #f2b84b; --bad: #ff7b72; --chip: #1a2233;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0b0f17; --card: #121826; --ink: #e8ecf3; --muted: #97a0b0; --line: #232c3d;
+    --accent: #b5f23d; --ok: #7bd88f; --warn: #f2b84b; --bad: #ff7b72; --chip: #1a2233;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 28px; margin: 0 0 4px; letter-spacing: -0.01em; }
+  .lede { color: var(--muted); margin: 0 0 24px; }
+  label { font-weight: 600; display: block; margin-bottom: 6px; }
+  textarea { width: 100%; min-height: 96px; padding: 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font: 14px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; word-break: break-all; resize: vertical; }
+  textarea:focus, select:focus, input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px 20px; margin: 12px 0 4px; align-items: center; }
+  select, input[type=number] { padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font: inherit; }
+  input[type=number] { width: 140px; }
+  .samples { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
+  .samples button { border: 1px solid var(--line); background: var(--chip); color: var(--ink); border-radius: 999px; padding: 4px 12px; font: 13px system-ui, sans-serif; cursor: pointer; }
+  details { margin: 12px 0; color: var(--muted); }
+  details label { display: inline; font-weight: 400; color: var(--ink); }
+  .caps { display: grid; gap: 6px; margin-top: 8px; }
+  #out { margin-top: 24px; display: grid; gap: 12px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .card h2 { font-size: 15px; margin: 0 0 6px; color: var(--muted); font-weight: 600; }
+  .verdict { font-weight: 700; font-size: 17px; }
+  .v-ok { color: var(--ok); } .v-warn { color: var(--warn); } .v-bad { color: var(--bad); }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 8px 0; }
+  dt { color: var(--muted); }
+  dd { margin: 0; overflow-wrap: anywhere; }
+  .addr { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; word-break: break-all; }
+  .label { display: inline-block; background: var(--chip); border-radius: 6px; padding: 0 8px; }
+  ul { margin: 6px 0 0; padding-left: 20px; }
+  .rule { color: var(--muted); font-size: 13px; }
+  .note { color: var(--muted); font-size: 14px; margin-top: 28px; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.92em; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Zcash payment link checker</h1>
+  <p class="lede">Paste a <code>zcash:</code> payment link (ZIP 321). See what it asks for, whether wallets will accept it, and whether your funds can pay each payment. Everything runs in this page: nothing you paste is sent anywhere.</p>
+
+  <label for="uri">Payment link</label>
+  <textarea id="uri" spellcheck="false" autocomplete="off" placeholder="zcash:u1…?amount=0.25&amp;memo=…"></textarea>
+  <div class="samples" aria-label="Examples">
+    <button type="button" data-s="good">Shop order with a memo</button>
+    <button type="button" data-s="old">Old u1 link after NU8</button>
+    <button type="button" data-s="memo">Memo to a TEX address</button>
+    <button type="button" data-s="multi">Two payments</button>
+  </div>
+
+  <div class="row">
+    <span><label for="funds" style="display:inline">Paying from</label> <select id="funds"><option value="ironwood">shielded (Ironwood) funds</option><option value="sapling">Sapling funds</option><option value="transparent">transparent funds</option></select></span>
+    <span><label for="net" style="display:inline">Network</label> <select id="net"><option value="main">Mainnet</option><option value="test">Testnet</option></select></span>
+    <span><label for="height" style="display:inline">Block height</label> <input id="height" type="number" min="0" placeholder="latest rules"></span>
+  </div>
+
+  <details>
+    <summary>My wallet can't…</summary>
+    <div class="caps">
+      <span><input type="checkbox" id="c-tex"> <label for="c-tex">pay TEX addresses (ZIP 320)</label></span>
+      <span><input type="checkbox" id="c-sh"> <label for="c-sh">send shielded payments (transparent only, like many exchanges)</label></span>
+      <span><input type="checkbox" id="c-r2"> <label for="c-r2">read new <code>zu</code>/<code>tu</code> addresses (ZIP 316 Revision 2)</label></span>
+      <span><input type="checkbox" id="c-pq"> <label for="c-pq">pay post-quantum addresses (ZIP 273)</label></span>
+    </div>
+  </details>
+
+  <div id="out" aria-live="polite"></div>
+
+  <p class="note">A link is marked invalid where ZIP 321 says so, or where wallets built on librustzcash's zip321 crate refuse it; each reason says which. Each payment then gets the same verdict as the <a href="./">address checker</a>. Labels and messages come from whoever made the link: check the address, not the label. Open source, MIT: <a href="https://github.com/cryppit/zcash-send-guard">cryppit/zcash-send-guard</a>. Read-only: it never sees keys or balances.</p>
+</main>
+<script type="module">
+  import { checkPaymentRequest } from "./lib/index.js";
+
+  const $ = (id) => document.getElementById(id);
+  const TONE = { pay: "v-ok", pay_public: "v-warn", pay_two_steps: "v-warn" };
+  const WORDS = {
+    pay: "Can pay: lands shielded", pay_public: "Can pay: lands public", pay_two_steps: "Can pay in two steps: lands public",
+    cannot_pay_from_these_funds: "Can't pay from these funds", wallet_cannot_pay: "This wallet can't pay it", not_yet_payable: "Not payable yet",
+    pool_frozen: "Pool frozen", pool_closed: "Pool closed", expired: "Expired", cannot_verify_expiry: "Can't check its expiry: enter the height",
+    wrong_network: "Wrong network", unsupported_address: "Unsupported address", invalid: "Invalid address",
+  };
+  const UA = "u1m2p65qdnhexpfcmejjf6hjqd485xwfsrlf3cvc6wx5xhwrcq8myrdlqyhdpklz5d87ct0epfty0cr9d6q9fqtycx0j3vdhc2tzmkeejhtdqj3zrjqk3dd5ufpqkmueg89e6a6alvpaaxcx4fxsxqk4yj7g8dayn94d3afrsx66m3vq4rk03hc0ufmtkcm8wca7xja42f9kjau9708z7";
+  const OLD_UA = "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf";
+  const TEX = "tex10wur2u9clts5dcpu2vc6qg93uzyj7cca2xm732";
+  const T1 = "t1V9mnyk5Z5cTNMCkLbaDwSskgJZucTLdgW";
+  const SAMPLES = {
+    good: `zcash:${UA}?amount=0.25&memo=T3JkZXIgMTA0Mg&message=Thanks%20for%20your%20order&label=Corner%20Shop`,
+    old: `zcash:${OLD_UA}?amount=1&label=Donations`,
+    memo: `zcash:${TEX}?amount=1&memo=aGk`,
+    multi: `zcash:?address=${UA}&amount=1&address.1=${T1}&amount.1=0.5`,
+  };
+  document.querySelectorAll(".samples button").forEach((b) => b.addEventListener("click", () => {
+    $("uri").value = SAMPLES[b.dataset.s];
+    $("net").value = "main";
+    run();
+  }));
+
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const zecOf = (z) => { const s = z.toString().padStart(9, "0"); const w = s.slice(0, -8); const f = s.slice(-8).replace(/0+$/, ""); return f ? `${w}.${f}` : w; };
+  const list = (items) => `<ul>${items.map((p) => `<li>${esc(p.message)}</li>`).join("")}</ul>`;
+
+  function run() {
+    const uri = $("uri").value.trim();
+    const out = $("out");
+    if (!uri) { out.innerHTML = ""; return; }
+    const h = $("height").value.trim();
+    const ctx = {
+      network: $("net").value,
+      funds: $("funds").value,
+      time: Math.floor(Date.now() / 1000),
+      sender: { shielded: !$("c-sh").checked, tex: !$("c-tex").checked, revision2: !$("c-r2").checked, pq: !$("c-pq").checked },
+    };
+    if (h !== "") ctx.height = Number(h);
+    let r;
+    try { r = checkPaymentRequest(uri, ctx); }
+    catch (e) { out.innerHTML = `<section class="card"><div class="verdict v-bad">Can't check with these settings</div><div>${esc(e.message)}</div></section>`; return; }
+
+    if (!r.request.ok) {
+      out.innerHTML = `<section class="card"><h2>The link</h2><div class="verdict v-bad">Invalid: wallets should refuse this link</div>${list(r.request.problems)}</section>`;
+      return;
+    }
+    const n = r.payments.length;
+    const head = n === 0
+      ? `<div class="verdict v-warn">Valid, but it asks for no payment</div>`
+      : `<div class="verdict ${r.payable ? "v-ok" : "v-bad"}">${r.payable ? "Valid, and these funds can pay it" : n === 1 ? "Valid, but these funds can't pay it" : "Valid, but these funds can't pay all of it"}</div>
+         <div>${n} payment${n === 1 ? "" : "s"}, ${esc(zecOf(r.totalZatoshis))} ZEC in total${r.payments.some((p) => p.payment.zatoshis === null) ? " plus amounts the payer chooses" : ""}.</div>`;
+    const notes = r.notes.length ? `<div class="rule">Notes:</div>${list(r.notes)}` : "";
+    out.innerHTML = `<section class="card"><h2>The link</h2>${head}${notes}</section>` + r.payments.map(({ payment: p, verdict: v, memoLost }) => `
+      <section class="card">
+        <h2>Payment${n > 1 ? ` ${p.index === 0 ? "(no index)" : p.index}` : ""}</h2>
+        <div class="verdict ${TONE[v.verdict] ?? "v-bad"}">${esc(WORDS[v.verdict] ?? v.verdict)}</div>
+        <dl>
+          <dt>To</dt><dd class="addr">${esc(p.address)}</dd>
+          ${p.label !== null ? `<dt>Label</dt><dd><span class="label">${esc(p.label)}</span> <span class="rule">(set by the link, not checked)</span></dd>` : ""}
+          <dt>Amount</dt><dd>${p.amount !== null ? `${esc(p.amount)} ZEC` : "not set: the payer chooses"}</dd>
+          ${p.memo !== null ? `<dt>Memo</dt><dd>${p.memoText !== null ? esc(p.memoText) || "(empty)" : `${p.memo.length} bytes, not text`}</dd>` : ""}
+          ${p.message !== null ? `<dt>Message</dt><dd>${esc(p.message)}</dd>` : ""}
+          ${p.other.length ? `<dt>Ignored</dt><dd>${p.other.map((o) => `<code>${esc(o.name)}=${esc(o.value)}</code>`).join(", ")}</dd>` : ""}
+        </dl>
+        <div>${esc(v.message)}</div>
+        ${memoLost ? `<div class="v-warn">The memo can't be delivered: this payment goes to a receiver that can't carry one.</div>` : ""}
+        <div class="rule">${esc(v.rule ?? "")}</div>
+      </section>`).join("");
+  }
+
+  for (const id of ["uri", "funds", "net", "height", "c-sh", "c-tex", "c-r2", "c-pq"]) $(id).addEventListener("input", run);
+</script>
+</body>
+</html>

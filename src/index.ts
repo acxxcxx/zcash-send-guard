@@ -8,3 +8,5 @@ export { explainSendError, checkTxUpgrade, upgradeAt, BRANCH_IDS } from "./upgra
 export type { SendErrorExplanation, TxUpgradeCheck } from "./upgrade.ts";
 export { shouldAskAgain } from "./rebuild.ts";
 export type { Build, ChangeAddress, Side, AskAgain, AskAgainReason } from "./rebuild.ts";
+export { parsePaymentRequest, checkPaymentRequest } from "./zip321.ts";
+export type { PaymentRequest, PaymentRequestCheck, CheckedPayment, RequestedPayment, Zip321Problem, Zip321Code } from "./zip321.ts";

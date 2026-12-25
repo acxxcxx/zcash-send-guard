@@ -285,6 +285,37 @@ The verdict, Receiver, landing-pool and closure rules are in the draft ZIP. The 
 agreed in the forum review of the draft ([t/60330](https://forum.zcashcommunity.com/t/60330)) and are ahead of its text.
 Contributed by acxxcxx in pull requests #1, #2 and #3.
 
+## Payment links (ZIP 321)
+
+A `zcash:` payment link (ZIP 321) asks a wallet to build one transaction paying one or more addresses, with amounts,
+memos, labels and messages. `parsePaymentRequest` reads one and says exactly what it asks for, or refuses it with every
+problem found. `checkPaymentRequest` then gives each payment the same verdict as `checkRecipient`.
+
+```ts
+import { parsePaymentRequest, checkPaymentRequest } from "zcash-send-guard";
+
+parsePaymentRequest("zcash:u1…?amount=0.25&memo=T3JkZXIgMTA0Mg&label=Corner%20Shop");
+// { ok: true, payments: [{ index: 0, address: "u1…", zatoshis: 25000000n, amount: "0.25",
+//   memoText: "Order 1042", label: "Corner Shop", message: null, other: [] }], notes: [] }
+
+checkPaymentRequest(link, { network: "main", height: tipHeight + 1, funds: "transparent" });
+// { request, payments: [{ payment, verdict, memoLost }], totalZatoshis, payable, notes }
+```
+
+A link is refused where ZIP 321 says it must be, or where wallets built on librustzcash's zip321 crate refuse it, and
+each problem says which. librustzcash is the stricter of the two in a few places: it reads only a lowercase `zcash:`
+and lowercase parameter names, every parameter needs `=`, empty query items are refused, every `req-` parameter is
+refused (so a ZIP 321 `req-asset` Custom Asset link is refused too), and a zero amount to a transparent address is
+refused. Unknown parameters without `req-` are ignored, as ZIP 321 says, and listed in `notes`; a name that only differs
+in case from a real one (`AMOUNT=5`) gets its own note, because wallets ignore it silently. `memoLost` is set when the
+link has a memo but the payment would go to a receiver that can't carry one. `payable` is true only when the link is
+valid, asks for at least one payment, the amounts add up to at most 21,000,000 ZEC, and every payment can be made from
+these funds.
+
+The browser page `site/link.html` does the same: paste a link, pick the funds, see each payment. Labels and messages
+are whatever the link's maker wrote, so the page shows them apart from the address and marks them as unchecked.
+Cases come from ZIP 321 (zcash/zips 7b9e678) and librustzcash's zip321 tests (790911f7cc), in `test/zip321.test.ts`.
+
 ## CLI
 
 ```

@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.shouldAskAgain = exports.BRANCH_IDS = exports.upgradeAt = exports.checkTxUpgrade = exports.explainSendError = exports.minerAddressFromUsername = exports.checkPayoutBatch = exports.encodeUnified = exports.decodeRecipient = exports.ACTIVATION = exports.whoCanPay = exports.checkRecipient = void 0;
+exports.checkPaymentRequest = exports.parsePaymentRequest = exports.shouldAskAgain = exports.BRANCH_IDS = exports.upgradeAt = exports.checkTxUpgrade = exports.explainSendError = exports.minerAddressFromUsername = exports.checkPayoutBatch = exports.encodeUnified = exports.decodeRecipient = exports.ACTIVATION = exports.whoCanPay = exports.checkRecipient = void 0;
 var guard_ts_1 = require("./guard.js");
 Object.defineProperty(exports, "checkRecipient", { enumerable: true, get: function () { return guard_ts_1.checkRecipient; } });
 Object.defineProperty(exports, "whoCanPay", { enumerable: true, get: function () { return guard_ts_1.whoCanPay; } });
@@ -18,3 +18,6 @@ Object.defineProperty(exports, "upgradeAt", { enumerable: true, get: function ()
 Object.defineProperty(exports, "BRANCH_IDS", { enumerable: true, get: function () { return upgrade_ts_1.BRANCH_IDS; } });
 var rebuild_ts_1 = require("./rebuild.js");
 Object.defineProperty(exports, "shouldAskAgain", { enumerable: true, get: function () { return rebuild_ts_1.shouldAskAgain; } });
+var zip321_ts_1 = require("./zip321.js");
+Object.defineProperty(exports, "parsePaymentRequest", { enumerable: true, get: function () { return zip321_ts_1.parsePaymentRequest; } });
+Object.defineProperty(exports, "checkPaymentRequest", { enumerable: true, get: function () { return zip321_ts_1.checkPaymentRequest; } });

@@ -1,5 +1,26 @@
 # Changelog
 
+## Unreleased
+
+**Payment links (ZIP 321).**
+
+- New `parsePaymentRequest(uri)`: reads a `zcash:` payment link and returns each payment (index, address, amount in
+  zatoshis and ZEC, memo bytes and text, label, message, ignored parameters), or every problem found, each with a code,
+  the payment index and whether ZIP 321 or librustzcash's zip321 crate is the reason.
+- New `checkPaymentRequest(uri, ctx)`: the same, plus `checkRecipient`'s verdict for each payment, `memoLost`, the total,
+  and `payable`.
+- New page `site/link.html`, linked from the address checker.
+- 24 tests in `test/zip321.test.ts`, including every valid and invalid example in ZIP 321 and librustzcash's cases.
+
+**The payment amount becomes public** (contributed by acxxcxx in pull request #4; agreed in t/60330, posts 44 to 48).
+
+- `shouldAskAgain` returns the new reason `"the payment amount is now public"` when transparent funds pay a shielded
+  receiver and change went to the pool the payment lands in before but none does now: the inputs match exactly, the
+  change is dropped as dust, or it goes elsewhere. There is no exception for dust. With `changePools` on one side only,
+  it asks unless that side settles it; on neither side nothing changes. It runs last, so "change is now public" still
+  comes first. Code that switches over every `AskAgainReason` needs a case for it.
+- Vectors: 15 new rebuild cases (56 in all); the 41 earlier cases are unchanged.
+
 ## 2.5.0 (2026-12-24)
 
 **Change that leaves the funding pool** (contributed by acxxcxx in pull request #3; the rule was agreed in t/60330,
