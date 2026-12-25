@@ -10,7 +10,7 @@
 - New `checkPaymentRequest(uri, ctx)`: the same, plus `checkRecipient`'s verdict for each payment, `memoLost`, the total,
   and `payable`.
 - New page `site/link.html`, linked from the address checker.
-- 24 tests in `test/zip321.test.ts`, including every valid and invalid example in ZIP 321 and librustzcash's cases.
+- 25 tests in `test/zip321.test.ts`, including every valid and invalid example in ZIP 321 and librustzcash's cases.
 
 **The payment amount becomes public** (contributed by acxxcxx in pull request #4; agreed in t/60330, posts 44 to 48).
 

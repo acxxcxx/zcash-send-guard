@@ -296,7 +296,7 @@ import { parsePaymentRequest, checkPaymentRequest } from "zcash-send-guard";
 
 parsePaymentRequest("zcash:u1…?amount=0.25&memo=T3JkZXIgMTA0Mg&label=Corner%20Shop");
 // { ok: true, payments: [{ index: 0, address: "u1…", zatoshis: 25000000n, amount: "0.25",
-//   memoText: "Order 1042", label: "Corner Shop", message: null, other: [] }], notes: [] }
+//   memo: Uint8Array(10), memoText: "Order 1042", label: "Corner Shop", message: null, other: [] }], notes: [] }
 
 checkPaymentRequest(link, { network: "main", height: tipHeight + 1, funds: "transparent" });
 // { request, payments: [{ payment, verdict, memoLost }], totalZatoshis, payable, notes }

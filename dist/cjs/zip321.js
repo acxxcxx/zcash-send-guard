@@ -24,6 +24,10 @@ const QCHAR_SET = /^[A-Za-z0-9\-._~!$'()*+,;:@%]*$/;
 const PCT_OK = /^(?:[^%]|%[0-9A-Fa-f]{2})*$/;
 const utf8 = new TextDecoder("utf-8", { fatal: true });
 const LIBRUSTZCASH = "Wallets built on librustzcash's zip321 crate refuse it.";
+/** Why a qchar value can't be read: a broken %-escape (ZIP 321's grammar) or invalid UTF-8 (librustzcash). */
+const textProblem = (name, value) => PCT_OK.test(value)
+    ? `The value of "${name}" isn't valid UTF-8 once its %-escapes are decoded. ${LIBRUSTZCASH}`
+    : `The value of "${name}" has a "%" that isn't followed by two hex digits (ZIP 321).`;
 const QCHAR_MSG = (name) => `The value of "${name}" has a character a payment link can't contain (ZIP 321 allows letters, digits, -._~!$'()*+,;:@ and %-escapes).`;
 function base64urlDecode(s) {
     if (s.length % 4 === 1)
@@ -226,7 +230,7 @@ function parsePaymentRequest(uri) {
             }
             const t = PCT_OK.test(r.value) ? decodeText(r.value) : null;
             if (t === null)
-                problems.push({ code: "bad_text", index, param: r.name, message: `The ${key} has a broken %-escape or isn't valid UTF-8.` });
+                problems.push({ code: "bad_text", index, param: r.name, message: textProblem(r.name, r.value) });
             return t;
         };
         const label = text("label");
@@ -241,7 +245,7 @@ function parsePaymentRequest(uri) {
             }
             const t = PCT_OK.test(r.value) ? decodeText(r.value) : null;
             if (t === null) {
-                problems.push({ code: "bad_text", index, param: r.name, message: `The value of "${r.name}" has a broken %-escape or isn't valid UTF-8. ${LIBRUSTZCASH}` });
+                problems.push({ code: "bad_text", index, param: r.name, message: textProblem(r.name, r.value) });
                 continue;
             }
             other.push({ name: r.name, value: t });

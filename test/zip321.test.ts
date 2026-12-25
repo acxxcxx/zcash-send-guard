@@ -232,3 +232,23 @@ test("payment indexes need not be sequential, and payments come back in index or
   const r = ok(parsePaymentRequest(`zcash:?address.9999=${T_TEST}&amount.9999=1&address.7=${ZS_TEST}&amount.7=2`));
   assert.deepEqual(r.payments.map((p) => p.index), [7, 9999]);
 });
+
+test("a broken %-escape is refused for ZIP 321's grammar; invalid UTF-8 is what librustzcash refuses", () => {
+  for (const uri of [`zcash:${ZS_TEST}?message=%G1`, `zcash:${ZS_TEST}?foo=%G1`]) {
+    const r = parsePaymentRequest(uri);
+    assert.equal(r.ok, false);
+    if (r.ok) continue;
+    const p = r.problems.find((x) => x.code === "bad_text");
+    assert.ok(p, uri);
+    assert.match(p.message, /ZIP 321/, uri);
+    assert.doesNotMatch(p.message, /librustzcash/, `${uri}: librustzcash keeps a broken escape as text`);
+  }
+  for (const uri of [`zcash:${ZS_TEST}?message=%C3`, `zcash:${ZS_TEST}?foo=%C3`]) {
+    const r = parsePaymentRequest(uri);
+    assert.equal(r.ok, false);
+    if (r.ok) continue;
+    const p = r.problems.find((x) => x.code === "bad_text");
+    assert.ok(p, uri);
+    assert.match(p.message, /librustzcash/, uri);
+  }
+});
